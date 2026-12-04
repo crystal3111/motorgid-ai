@@ -14,6 +14,14 @@
   <link rel="stylesheet" href="common.css">
   <!-- Стили только этой страницы -->
   <link rel="stylesheet" href="styles.css">
+  <script type="importmap">
+{
+  "imports": {
+    "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+  }
+}
+</script>
 </head>
 <body>
   <!-- ...всё содержимое как раньше... -->
@@ -21,7 +29,7 @@
   <!-- Общие скрипты (для всех страниц) -->
   <script src="common.js" defer></script>
   <!-- Скрипт только этой страницы -->
-  <script src="script.js" defer></script>
+ <script type="module" src="script.js"></script>
 </body>
 
 <!-- ============================================================
@@ -136,11 +144,23 @@
       </div>
 
       <!-- Правая колонка — 3D CAD-визуализация -->
-      <div class="blueprint-wrap">
-        <div class="blueprint-topbar">
-          <span>CAD-модель · инженерный профиль 02</span>
-          <span class="blueprint-dots"><i></i><i></i><i></i></span>
-        </div>
+<div class="blueprint-wrap">
+  <div class="blueprint-topbar">
+    <span>CAD-сцена · инженерный профиль 03</span>
+    <span class="blueprint-dots"><i></i><i></i><i></i></span>
+  </div>
+
+  <div class="car-3d-container" id="car3dContainer"
+       aria-label="Интерактивная 3D-модель автомобиля. Зажмите и потяните, чтобы вращать."></div>
+
+  <div class="blueprint-caption">
+    <div class="body-label-group">
+      <span class="body-label-key">Кузов</span>
+      <span class="body-label" id="heroBodyLabel">Бизнес-седан</span>
+    </div>
+    <div class="body-dots" id="heroBodyDots" role="tablist" aria-label="Класс кузова"></div>
+  </div>
+</div>
 
         <div class="blueprint-stage" id="heroStage">
           <svg id="heroBlueprintSvg" class="blueprint-svg"
