@@ -1,0 +1,2 @@
+styles.css (только для index.html)
+script.js (только для index.html)

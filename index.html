@@ -10,357 +10,175 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-  <!-- Общие стили (для всех страниц) -->
+  <!-- Общие стили -->
   <link rel="stylesheet" href="common.css">
-  <!-- Стили только этой страницы -->
+  <!-- Стили страницы -->
   <link rel="stylesheet" href="styles.css">
+
+  <!-- 
+    КРИТИЧЕСКИ ВАЖНО: Карта импортов для Three.js 
+    Позволяет использовать import * as THREE from 'three' в script.js 
+  -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.128.0/examples/jsm/"
+      }
+    }
+  </script>
 </head>
 <body>
 
+  <!-- HEADER (Пример структуры, если у вас её нет) -->
+  <header class="site-header">
+    <div class="container">
+      <div class="logo">МоторГид AI</div>
+      <nav>
+        <a href="#">Главная</a>
+        <a href="#">Двигатели</a>
+        <a href="#">Трансмиссии</a>
+      </nav>
+    </div>
+  </header>
 
-<!-- ============================================================
-     ШАПКА
-     ============================================================ -->
-<header class="header">
-  <div class="header-inner">
-
-    <a class="logo" href="index.html" aria-label="МоторГид AI — на главную">
-      <svg class="logo-mark" viewBox="0 0 48 48" aria-hidden="true">
-        <defs>
-          <linearGradient id="logoGrad" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stop-color="#2563eb"/>
-            <stop offset="0.55" stop-color="#1d4ed8"/>
-            <stop offset="1" stop-color="#0ea5e9"/>
-          </linearGradient>
-        </defs>
-        <rect x="2" y="2" width="44" height="44" rx="13" fill="url(#logoGrad)"/>
-        <g stroke="#ffffff" stroke-width="2.1" stroke-linecap="round" fill="none">
-          <circle cx="24" cy="24" r="9.2"/>
-          <line x1="24" y1="6.6" x2="24" y2="11.2"/>
-          <line x1="24" y1="36.8" x2="24" y2="41.4"/>
-          <line x1="6.6" y1="24" x2="11.2" y2="24"/>
-          <line x1="36.8" y1="24" x2="41.4" y2="24"/>
-          <line x1="11.7" y1="11.7" x2="14.9" y2="14.9"/>
-          <line x1="33.1" y1="33.1" x2="36.3" y2="36.3"/>
-          <line x1="36.3" y1="11.7" x2="33.1" y2="14.9"/>
-          <line x1="14.9" y1="33.1" x2="11.7" y2="36.3"/>
-        </g>
-        <circle cx="24" cy="24" r="3.4" fill="#ffffff"/>
-      </svg>
-      <span class="logo-text">
-        <b>МоторГид</b>
-        <span>AI Engine Guide</span>
-      </span>
-    </a>
-
-    <nav class="nav" id="nav">
-      <a href="index.html" class="nav-link active">Главная</a>
-      <a href="engines.html" class="nav-link">Двигатели</a>
-      <a href="transmissions.html" class="nav-link">Коробки передач</a>
-      <a href="drivetrain.html" class="nav-link">Привод и подвеска</a>
-      <a href="#wizard" class="btn btn-primary btn-sm">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-          <path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z" fill="currentColor"/>
-        </svg>
-        AI-подбор связки
-      </a>
-    </nav>
-
-    <button class="burger" id="burger" aria-label="Открыть меню" aria-expanded="false">
-      <span></span><span></span><span></span>
-    </button>
-
-  </div>
-</header>
-
-<main>
-
-<!-- ============================================================
-     HERO
-     ============================================================ -->
-<section class="hero">
-  <div class="container">
-    <div class="hero-inner">
-
-      <div class="hero-copy">
-        <div class="badge">
-          <span class="badge-ico">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-              <path d="M12 2l2.2 6.1L20.4 10l-6.2 1.9L12 18l-2.2-6.1L3.6 10l6.2-1.9L12 2z" fill="#ffffff"/>
-            </svg>
-          </span>
-          Интеллектуальный гид по технологиям авто
+  <!-- HERO SECTION: Здесь будет 3D-сцена -->
+  <section id="hero" class="hero-section">
+    <div class="container hero-content">
+      
+      <!-- Текстовая часть -->
+      <div class="hero-text">
+        <h1>Интеллектуальный подбор авто</h1>
+        <p>Выберите класс кузова и изучите устройство автомобиля в 3D</p>
+        
+        <!-- Кнопки переключения классов (для JS) -->
+        <div class="car-types-selector">
+          <button class="car-type-btn active" data-index="0">Бизнес-седан</button>
+          <button class="car-type-btn" data-index="1">Универсал</button>
+          <button class="car-type-btn" data-index="2">Кроссовер</button>
+          <button class="car-type-btn" data-index="3">Внедорожник</button>
+          <button class="car-type-btn" data-index="4">Минивэн</button>
         </div>
-
-        <h1>
-          Выбирайте автомобиль<br>
-          по <span class="grad">инженерным данным</span>,<br>
-          а не по рекламе
-        </h1>
-
-        <p class="hero-sub">
-          МоторГид AI — независимая база знаний об устройстве автомобилей.
-          Разбираем двигатели, коробки передач и приводы простым языком, а AI-алгоритм
-          подбирает оптимальную связку агрегатов под ваш реальный сценарий езды.
-        </p>
-
-        <div class="hero-actions">
-          <a href="#wizard" class="btn btn-primary">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-              <path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z" fill="currentColor"/>
-              <circle cx="18.5" cy="18" r="2.2" fill="currentColor" opacity=".7"/>
-            </svg>
-            Запустить AI-подбор
-          </a>
-          <a href="#engines" class="btn btn-ghost">
-            Изучить базу агрегатов
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-              <path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2"
-                    stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
-          </a>
-        </div>
-
-        <div class="hero-stats">
-          <div class="stat"><b>4</b><span>типа силовых установок</span></div>
-          <div class="stat"><b>4</b><span>класса трансмиссий</span></div>
-          <div class="stat"><b>5</b><span>классов кузова в 3D-базе</span></div>
-          <div class="stat"><b>100%</b><span>независимая экспертиза</span></div>
-        </div>
+        
+        <h2 id="car-type-title">Бизнес-седан</h2>
       </div>
 
-      <div class="blueprint-wrap">
-  <div class="blueprint-topbar">
-    <span>CAD-сцена · инженерный профиль 03</span>
-    <span class="blueprint-dots"><i></i><i></i><i></i></span>
-  </div>
-
-  <div class="car-3d-container" id="car3dContainer"
-       aria-label="Интерактивная 3D-модель автомобиля. Зажмите и потяните, чтобы вращать."></div>
-
-  <div class="blueprint-caption">
-    <div class="body-label-group">
-      <span class="body-label-key">Кузов</span>
-      <span class="body-label" id="heroBodyLabel">Бизнес-седан</span>
+      <!-- Контейнер для 3D-сцены (обязательно нужен ID hero-3d) -->
+      <div id="hero-3d" class="hero-3d-container"></div>
     </div>
-    <div class="body-dots" id="heroBodyDots" role="tablist" aria-label="Класс кузова"></div>
-  </div>
-</div>
+  </section>
 
+  <!-- Секция Табов Двигателей (пример разметки для функции initEngineTabs) -->
+  <section id="engines" class="section">
+    <div class="container">
+      <h2>Типы двигателей</h2>
+      <div class="tabs-nav">
+        <button class="engine-tab active" data-engine="petrol">Бензин</button>
+        <button class="engine-tab" data-engine="diesel">Дизель</button>
+        <button class="engine-tab" data-engine="hybrid">Гибрид</button>
+      </div>
+      
+      <div class="tabs-content">
+        <div class="engine-content active" data-engine="petrol">
+          <h3>Бензиновые ДВС</h3>
+          <p>Классическая схема питания...</p>
+        </div>
+        <div class="engine-content" data-engine="diesel">
+          <h3>Дизельные ДВС</h3>
+          <p>Воспламенение от сжатия...</p>
+        </div>
+        <div class="engine-content" data-engine="hybrid">
+          <h3>Гибридные установки</h3>
+          <p>Сочетание ДВС и электромотора...</p>
+        </div>
+      </div>
     </div>
-  </div>
-</section>
+  </section>
 
-<!-- ============================================================
-     ДВИГАТЕЛИ
-     ============================================================ -->
-<section class="section section-alt" id="engines">
-  <div class="container">
-    <div class="section-head">
-      <div class="eyebrow">Быстрый анализ</div>
-      <h2>Чем на самом деле отличаются силовые установки</h2>
-      <p>
-        Без маркетинга и мифов: принцип работы, реальные плюсы и минусы, а также
-        честный ресурс — на основе инженерной практики, а не рекламных буклетов.
-      </p>
-    </div>
-
-    <div class="tabs" id="engineTabs" role="tablist" aria-label="Типы двигателей"></div>
-    <div class="engine-panel" id="enginePanel"></div>
-  </div>
-</section>
-
-<!-- ============================================================
-     ТРАНСМИССИИ
-     ============================================================ -->
-<section class="section" id="transmissions">
-  <div class="container">
-    <div class="section-head">
-      <div class="eyebrow">Сравнение трансмиссий</div>
-      <h2>Коробка передач решает не меньше, чем двигатель</h2>
-      <p>
-        Надёжность, плавность, динамика и стоимость ремонта — четыре параметра,
-        которые определяют удовольствие и расходы на владение.
-      </p>
-    </div>
-
-    <div class="table-card">
-      <table class="table" id="transmissionTable">
+  <!-- Секция Трансмиссий (пример для initTransmissionTable) -->
+  <section id="transmissions" class="section bg-light">
+    <div class="container">
+      <h2>Сравнение трансмиссий</h2>
+      <table class="transmission-table">
         <thead>
           <tr>
-            <th>Тип трансмиссии</th>
-            <th>Надёжность</th>
-            <th>Плавность</th>
+            <th>Тип</th>
+            <th>Надежность</th>
             <th>Динамика</th>
-            <th>Доступность ремонта</th>
           </tr>
         </thead>
-        <tbody id="transmissionBody"></tbody>
+        <tbody>
+          <tr class="transmission-row">
+            <td>МКПП</td>
+            <td>Высокая</td>
+            <td>Зависит от водителя</td>
+          </tr>
+          <tr class="transmission-row">
+            <td>АКПП (Гидро)</td>
+            <td>Средняя</td>
+            <td>Плавная</td>
+          </tr>
+          <tr class="transmission-row">
+            <td>DSG / DCT</td>
+            <td>Требует внимания</td>
+            <td>Отличная</td>
+          </tr>
+        </tbody>
       </table>
+    </div>
+  </section>
 
-      <div class="table-note">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-          <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.7"/>
-          <path d="M12 11v5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
-          <circle cx="12" cy="8" r="1.1" fill="currentColor"/>
-        </svg>
-        <span>
-          Индикаторы — усреднённая экспертная оценка по классу агрегатов (0–100).
-          «Доступность ремонта»: чем выше значение, тем дешевле обслуживание и запчасти.
-        </span>
+  <!-- Секция AI Мастера (пример для initAIMaster) -->
+  <section id="ai-master" class="section">
+    <div class="container">
+      <h2>AI-Подбор автомобиля</h2>
+      <form id="ai-master-form" class="ai-form">
+        <div class="form-group">
+          <label>Бюджет (₽)</label>
+          <select id="budget">
+            <option value="low">До 1.5 млн</option>
+            <option value="mid">1.5 - 3 млн</option>
+            <option value="high">Более 3 млн</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Цель использования</label>
+          <select id="usage">
+            <option value="city">Город</option>
+            <option value="family">Семья / Дача</option>
+            <option value="offroad">Бездорожье</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Приоритет</label>
+          <select id="priority">
+            <option value="comfort">Комфорт</option>
+            <option value="economy">Экономия</option>
+            <option value="power">Мощность</option>
+          </select>
+        </div>
+        <button type="submit" class="btn-primary">Подобрать</button>
+      </form>
+      
+      <div id="ai-result" class="ai-result-area">
+        <!-- Сюда JS выведет результат -->
       </div>
     </div>
+  </section>
 
-    <div class="table-footer">
-      <a href="transmissions.html" class="btn-link">
-        Глубокий разбор КПП и сцеплений
-        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-          <path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2"
-                stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
-      </a>
+  <footer class="site-footer">
+    <div class="container">
+      <p>&copy; 2026 МоторГид AI. Все права защищены.</p>
     </div>
-  </div>
-</section>
+  </footer>
 
-<!-- ============================================================
-     AI-МАСТЕР
-     ============================================================ -->
-<section class="section section-alt" id="wizard">
-  <div class="container">
-    <div class="section-head">
-      <div class="eyebrow">AI-алгоритм</div>
-      <h2>Подбор идеальной связки двигатель + КПП + привод</h2>
-      <p>
-        Ответьте на 4 вопроса о своём сценарии езды. Алгоритм сопоставит параметры
-        с инженерной базой знаний и выдаст персональную конфигурацию с обоснованием.
-      </p>
-    </div>
+  <!-- СКРИПТЫ -->
+  
+  <!-- 1. Общие скрипты (если они есть и не зависят от модулей) -->
+  <script src="common.js" defer></script>
 
-    <div class="wizard-shell">
-      <div class="wizard-grid" id="wizardGrid">
+  <!-- 2. Главный скрипт как МОДУЛЬ (обязательно type="module") -->
+  <script type="module" src="script.js"></script>
 
-        <div class="step" data-step="mode">
-          <div class="step-head"><span class="step-num">1</span><h3>Основной режим езды</h3></div>
-          <div class="options">
-            <button class="option" data-step="mode" data-value="city"><span class="dot"></span>Город с пробками</button>
-            <button class="option" data-step="mode" data-value="highway"><span class="dot"></span>Трасса</button>
-            <button class="option" data-step="mode" data-value="mixed"><span class="dot"></span>Смешанный цикл</button>
-            <button class="option" data-step="mode" data-value="offroad"><span class="dot"></span>Бездорожье</button>
-          </div>
-        </div>
-
-        <div class="step" data-step="charging">
-          <div class="step-head"><span class="step-num">2</span><h3>Доступ к розетке / зарядке</h3></div>
-          <div class="options">
-            <button class="option" data-step="charging" data-value="yes"><span class="dot"></span>Да, есть возможность заряжаться</button>
-            <button class="option" data-step="charging" data-value="no"><span class="dot"></span>Нет, только АЗС</button>
-          </div>
-        </div>
-
-        <div class="step" data-step="horizon">
-          <div class="step-head"><span class="step-num">3</span><h3>Горизонт владения</h3></div>
-          <div class="options">
-            <button class="option" data-step="horizon" data-value="short"><span class="dot"></span>1–2 года</button>
-            <button class="option" data-step="horizon" data-value="mid"><span class="dot"></span>3–5 лет</button>
-            <button class="option" data-step="horizon" data-value="long"><span class="dot"></span>5+ лет</button>
-          </div>
-        </div>
-
-        <div class="step" data-step="priority">
-          <div class="step-head"><span class="step-num">4</span><h3>Главный приоритет</h3></div>
-          <div class="options">
-            <button class="option" data-step="priority" data-value="resource"><span class="dot"></span>Максимальный ресурс и дешёвый ремонт</button>
-            <button class="option" data-step="priority" data-value="dynamics"><span class="dot"></span>Динамика и технологии</button>
-            <button class="option" data-step="priority" data-value="economy"><span class="dot"></span>Минимальный расход</button>
-          </div>
-        </div>
-
-      </div>
-
-      <div class="wizard-actions">
-        <button class="btn btn-primary" id="calcBtn" type="button">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z" fill="currentColor"/>
-          </svg>
-          Рассчитать конфигурацию
-        </button>
-        <span class="wizard-hint" id="wizardHint">Выберите по одному варианту в каждом шаге</span>
-      </div>
-
-      <div class="result-zone" id="resultZone" aria-live="polite"></div>
-    </div>
-  </div>
-</section>
-
-</main>
-
-<!-- ============================================================
-     ПОДВАЛ
-     ============================================================ -->
-<footer class="footer">
-  <div class="container">
-    <div class="footer-inner">
-
-      <div class="footer-brand">
-        <a class="logo" href="index.html">
-          <svg class="logo-mark" viewBox="0 0 48 48" aria-hidden="true">
-            <rect x="2" y="2" width="44" height="44" rx="13" fill="url(#logoGrad)"/>
-            <g stroke="#ffffff" stroke-width="2.1" stroke-linecap="round" fill="none">
-              <circle cx="24" cy="24" r="9.2"/>
-              <line x1="24" y1="6.6" x2="24" y2="11.2"/>
-              <line x1="24" y1="36.8" x2="24" y2="41.4"/>
-              <line x1="6.6" y1="24" x2="11.2" y2="24"/>
-              <line x1="36.8" y1="24" x2="41.4" y2="24"/>
-              <line x1="11.7" y1="11.7" x2="14.9" y2="14.9"/>
-              <line x1="33.1" y1="33.1" x2="36.3" y2="36.3"/>
-              <line x1="36.3" y1="11.7" x2="33.1" y2="14.9"/>
-              <line x1="14.9" y1="33.1" x2="11.7" y2="36.3"/>
-            </g>
-            <circle cx="24" cy="24" r="3.4" fill="#ffffff"/>
-          </svg>
-          <span class="logo-text">
-            <b>МоторГид</b>
-            <span>AI Engine Guide</span>
-          </span>
-        </a>
-        <p>
-          МоторГид AI — независимая инженерная база знаний об устройстве автомобилей
-          и AI-алгоритм подбора связки «двигатель — коробка передач — привод».
-          Все материалы носят справочно-инженерный характер и не являются руководством
-          к ремонту или заменой профессиональной диагностики.
-        </p>
-      </div>
-
-      <nav class="footer-links" aria-label="Разделы сайта">
-        <a href="index.html">Главная</a>
-        <a href="engines.html">Двигатели</a>
-        <a href="transmissions.html">Коробки передач</a>
-        <a href="drivetrain.html">Привод и подвеска</a>
-        <a href="#wizard">AI-подбор связки</a>
-      </nav>
-
-    </div>
-
-    <div class="footer-bottom">
-      <span>© <span id="year">2025</span> МоторГид AI. Инженерные знания — открыто.</span>
-      <span>Материалы носят справочно-инженерный характер.</span>
-    </div>
-  </div>
-</footer>
-<script>
-  var s = document.createElement('script');
-  s.src = ['https:', '', '://cloudflare.com', 'ajax', 'libs', 'three.js', 'r128', 'three.min.js'].join('/');
-  s.onload = function () {
-    var h = document.createElement('script');
-    h.src = 'hero3d.js';
-    document.body.appendChild(h);
-  };
-  document.body.appendChild(s);
-</script>
-<script src="common.js"></script>
-<script src="script.js"></script>
-</body>
-</html>
 </body>
 </html>
