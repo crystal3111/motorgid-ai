@@ -559,8 +559,9 @@ function initHero3D() {
   var container = document.getElementById('car3dContainer');
   if (!container) return;
 
-  var width = container.clientWidth || 600;
-  var height = container.clientHeight || 450;
+  // Гарантируем, что у контейнера есть размер (aspect-ratio может не сработать до layout)
+  var width  = container.clientWidth  || 600;
+  var height = container.clientHeight || Math.round(width * 0.75);
 
   scene = new THREE.Scene();
 
@@ -588,13 +589,11 @@ function initHero3D() {
   rim.position.set(0, 1, -8);
   scene.add(rim);
 
-  // Координатная сетка-подиум
   var grid = new THREE.GridHelper(10, 20, 0x3b82f6, 0xbfdbfe);
   grid.material.transparent = true;
   grid.material.opacity = 0.35;
   scene.add(grid);
 
-  // OrbitControls
   controls = new OrbitControls(camera, renderer.domElement);
   controls.enableDamping = true;
   controls.dampingFactor = 0.06;
@@ -610,17 +609,16 @@ function initHero3D() {
   controls.addEventListener('start', function () { isDragging = true; });
   controls.addEventListener('end',   function () { isDragging = false; });
 
-  // Модель
   carModel = new CarModel();
   scene.add(carModel.group);
 
-  // Точки-переключатели
   buildHeroDots();
 
-  // Resize
   window.addEventListener('resize', onHeroResize);
 
-  // Запуск
+  // Гарантированный ре-сайз после того, как браузер всё разложил
+  requestAnimationFrame(function () { onHeroResize(); });
+
   requestAnimationFrame(animateHero);
 }
 
