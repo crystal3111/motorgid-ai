@@ -881,3 +881,259 @@ if (document.readyState === 'loading') {
 } else {
   initHero3D();
 }
+
+/* ==========================================================
+   CHASSIS CONFIGURATOR — ENGINEERING VIEW
+   ========================================================== */
+(function () {
+  'use strict';
+
+  // ---------- Инженерная база узлов ----------
+  const SPECS = {
+    engine: {
+      title: 'ДВС · Поперечный 4-цилиндровый',
+      efficiency: '35–40% (бензин) / 42–45% (дизель)',
+      weight: '120–160 кг (без навесного)',
+      life: '250 000 – 350 000 км',
+      plus: 'Отработанная за 100 лет технология, предсказуемый ресурс, ремонтопригодность в любом сервисе.',
+      risk: 'Термонагруженность, зависимость КПД от оборотов, необходимость замены масла/фильтров каждые 10–15 тыс. км.'
+    },
+    gearbox: {
+      title: 'АКПП · 8-ступенчатый гидротрансформатор',
+      efficiency: '92–94% (прямая передача)',
+      weight: '85–110 кг',
+      life: '200 000 – 300 000 км при замене масла раз в 60 тыс.',
+      plus: 'Плавность, высокий передаваемый момент, отработанная диагностика.',
+      risk: 'Чувствительность к перегреву, стоимость капитального ремонта — 120–250 тыс. ₽.'
+    },
+    clutch: {
+      title: 'Муфта подключения полного привода (TOD/Haldex)',
+      efficiency: '96–98% в зацеплении',
+      weight: '18–25 кг',
+      life: '150 000 – 200 000 км',
+      plus: 'Автоматическое распределение момента, компактность, быстрый отклик.',
+      risk: 'Перегрев при длительном буксовании, износ фрикционов, стоимость замены — 60–120 тыс. ₽.'
+    },
+    'rear-diff': {
+      title: 'Задний редуктор / межосевой дифференциал',
+      efficiency: '95–97%',
+      weight: '20–30 кг',
+      life: '300 000+ км',
+      plus: 'Минимальные потери, высокая надёжность при своевременной замене масла.',
+      risk: 'Требует регулярного обслуживания, шум при износе пары главная/сателлиты.'
+    },
+    battery: {
+      title: 'Тяговая HV-батарея (NMC / LFP)',
+      efficiency: '92–95% (цикл заряд-разряд)',
+      weight: '280–550 кг (зависит от ёмкости)',
+      life: '1500–3000 циклов до 80% SoH',
+      plus: 'Низкий центр тяжести, рекуперация, нулевые локальные выбросы.',
+      risk: 'Деградация при экстремальных температурах, высокая стоимость замены — от 400 тыс. ₽.'
+    },
+    'motor-front': {
+      title: 'Электромотор · передняя ось',
+      efficiency: '93–96%',
+      weight: '35–55 кг',
+      life: '500 000+ км',
+      plus: 'Мгновенный крутящий момент с 0 об/мин, компактность, минимум движущихся частей.',
+      risk: 'Зависит от состояния инвертора, сложность ремонта статора/обмоток.'
+    },
+    'motor-rear': {
+      title: 'Электромотор · задняя ось',
+      efficiency: '93–96%',
+      weight: '40–65 кг',
+      life: '500 000+ км',
+      plus: 'Реализует режим e-AWD без механической связи с передней осью.',
+      risk: 'Дополнительная масса на задней оси, необходимость охлаждения.'
+    },
+    steering: {
+      title: 'Рулевая рейка с ЭУР',
+      efficiency: '—',
+      weight: '9–12 кг',
+      life: '150 000 – 250 000 км',
+      plus: 'Точное управление, адаптивное усиление.',
+      risk: 'Износ сайлент-блоков, течи рейки, стоимость замены — 40–90 тыс. ₽.'
+    },
+    exhaust: {
+      title: 'Выхлопная трасса (катколлектор + ГПФ + глушитель)',
+      efficiency: '—',
+      weight: '18–28 кг',
+      life: '120 000 – 200 000 км',
+      plus: 'Снижение токсичности, соответствие Euro 6d / Euro 7.',
+      risk: 'Коррозия, засорение сажевого фильтра, стоимость замены катализатора — от 80 тыс. ₽.'
+    },
+    'wheel-fl': { title: 'Колесо · переднее левое', efficiency: '—', weight: '12–16 кг (шина+диск)', life: '40 000 – 70 000 км (шина)', plus: 'Контактное пятно, передача тяги и торможения.', risk: 'Износ шин, риск грыж, балансировка каждые 10–15 тыс. км.' },
+    'wheel-fr': { title: 'Колесо · переднее правое', efficiency: '—', weight: '12–16 кг', life: '40 000 – 70 000 км', plus: 'Парное с левым, одинаковые нагрузки.', risk: 'Повышенный износ при нарушении развал-схождения.' },
+    'wheel-rl': { title: 'Колесо · заднее левое', efficiency: '—', weight: '12–16 кг', life: '40 000 – 70 000 км', plus: 'Меньшая нагрузка при разгоне — больший ресурс.', risk: 'Коррозия ступичного подшипника.' },
+    'wheel-rr': { title: 'Колесо · заднее правое', efficiency: '—', weight: '12–16 кг', life: '40 000 – 70 000 км', plus: 'Аналогично левому заднему.', risk: 'Повышенный износ при агрессивной езде.' }
+  };
+
+  // ---------- Маппинг пресет → видимость выхлопа ----------
+  const EXHAUST_VISIBLE = { fwd: true, '4wd': true, hybrid: false, ev: false };
+  const PRESET_LABELS = {
+    fwd: 'ICE_FWD',
+    '4wd': 'DIESEL_4WD',
+    hybrid: 'HYBRID_PHEV',
+    ev: 'BEV_eAWD'
+  };
+
+  // ---------- DOM ----------
+  const configurator = document.getElementById('chassisConfigurator');
+  if (!configurator) return; // блока нет на странице — выходим
+
+  const presetButtons = configurator.querySelectorAll('.preset');
+  const powertrains = configurator.querySelectorAll('.powertrain');
+  const exhaust = configurator.querySelector('#exhaust');
+  const displayPresetLabel = document.getElementById('displayPresetLabel');
+
+  const specPanel = document.getElementById('specPanel');
+  const specClose = document.getElementById('specClose');
+  const specTitle = document.getElementById('specTitle');
+  const specEfficiency = document.getElementById('specEfficiency');
+  const specWeight = document.getElementById('specWeight');
+  const specLife = document.getElementById('specLife');
+  const specPlus = document.getElementById('specPlus');
+  const specRisk = document.getElementById('specRisk');
+  const specTag = document.getElementById('specTag');
+
+  // ---------- Переключение пресетов ----------
+  function setPreset(presetKey, { fromWizard = false } = {}) {
+    if (!PRESET_LABELS[presetKey]) return;
+
+    presetButtons.forEach(btn => {
+      const isActive = btn.dataset.preset === presetKey;
+      btn.classList.toggle('preset--active', isActive);
+      btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
+    });
+
+    powertrains.forEach(g => {
+      g.classList.toggle('hidden', g.dataset.preset !== presetKey);
+    });
+
+    if (exhaust) {
+      exhaust.classList.toggle('hidden', !EXHAUST_VISIBLE[presetKey]);
+    }
+
+    if (displayPresetLabel) {
+      displayPresetLabel.textContent = 'PRESET: ' + PRESET_LABELS[presetKey];
+    }
+
+    // Сбрасываем панель справки при смене пресета
+    if (specPanel && !fromWizard) {
+      specPanel.classList.add('hidden');
+    }
+  }
+
+  presetButtons.forEach(btn => {
+    btn.addEventListener('click', () => setPreset(btn.dataset.preset));
+  });
+
+  // ---------- Интерактивные подсказки ----------
+  function showSpec(nodeKey) {
+    const data = SPECS[nodeKey];
+    if (!data || !specPanel) return;
+
+    specTag.textContent = 'NODE · ' + nodeKey.toUpperCase().replace('-', '_');
+    specTitle.textContent = data.title;
+    specEfficiency.textContent = data.efficiency;
+    specWeight.textContent = data.weight;
+    specLife.textContent = data.life;
+    specPlus.textContent = data.plus;
+    specRisk.textContent = data.risk;
+
+    specPanel.classList.remove('hidden');
+  }
+
+  configurator.querySelectorAll('[data-node]').forEach(el => {
+    el.addEventListener('click', e => {
+      e.stopPropagation();
+      showSpec(el.dataset.node);
+    });
+    el.addEventListener('mouseenter', () => {
+      // Лёгкая подсветка подписи
+      el.style.cursor = 'pointer';
+    });
+  });
+
+  if (specClose) {
+    specClose.addEventListener('click', () => specPanel.classList.add('hidden'));
+  }
+
+  // Клик вне узлов — закрываем панель
+  document.addEventListener('click', e => {
+    if (!specPanel || specPanel.classList.contains('hidden')) return;
+    if (e.target.closest('[data-node]') || e.target.closest('.spec-panel')) return;
+    specPanel.classList.add('hidden');
+  });
+
+  // ---------- Интеграция с AI-мастером (wizard) ----------
+  // Ожидаемая разметка в блоке #wizard:
+  //   <input type="radio" name="mode" value="city"> и т.д.
+  //   <input type="radio" name="charging" value="yes">
+  //   <input type="radio" name="horizon" value="5+">
+  //   <input type="radio" name="priority" value="resource">
+  //
+  // Алгоритм сопоставляет ответы с пресетом:
+  //   city + yes + 5+ + efficiency  → ev
+  //   city + yes + 3-5 + tech        → hybrid
+  //   track + no + any + dynamics    → 4wd
+  //   иначе                          → fwd
+
+  function computeRecommendedPreset() {
+    const get = name => {
+      const el = document.querySelector(`#wizard input[name="${name}"]:checked`);
+      return el ? el.value : null;
+    };
+
+    const mode = get('mode');
+    const charging = get('charging');
+    const horizon = get('horizon');
+    const priority = get('priority');
+
+    // Электромобиль: городской цикл + есть розетка + долгий горизонт + экономия
+    if (mode === 'city' && charging === 'yes' && horizon === '5+' && priority === 'consumption') {
+      return 'ev';
+    }
+    // Гибрид: город/смешанный + розетка + технологии
+    if (charging === 'yes' && (mode === 'city' || mode === 'mixed') && priority === 'tech') {
+      return 'hybrid';
+    }
+    // Полный привод: трасса/бездорожье + динамика
+    if ((mode === 'track' || mode === 'offroad') && priority === 'dynamics') {
+      return '4wd';
+    }
+    // Бездорожье + ресурс — тоже 4WD
+    if (mode === 'offroad' && priority === 'resource') {
+      return '4wd';
+    }
+    // По умолчанию — классический FWD
+    return 'fwd';
+  }
+
+  // Подписываемся на кнопку «Рассчитать конфигурацию»
+  const wizard = document.getElementById('wizard');
+  if (wizard) {
+    const calcBtn = wizard.querySelector('[data-calculate], button[type="submit"], .wizard__calculate');
+    if (calcBtn) {
+      calcBtn.addEventListener('click', () => {
+        const recommended = computeRecommendedPreset();
+        setPreset(recommended, { fromWizard: true });
+
+        // Плавно прокручиваем к конфигуратору, чтобы пользователь увидел результат
+        setTimeout(() => {
+          configurator.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }, 400);
+      });
+    }
+  }
+
+  // ---------- Инициализация ----------
+  setPreset('fwd');
+
+  // Экспортируем API для внешнего использования (например, из других модулей)
+  window.MotorGuideChassis = {
+    setPreset,
+    showSpec,
+    getRecommended: computeRecommendedPreset
+  };
+})();
