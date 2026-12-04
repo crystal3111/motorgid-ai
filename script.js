@@ -1,593 +1,902 @@
-=========================================================================
-   МоторГид AI — script.js (index.html)
-   Включает:
-     1) Hero 3D-сцена на Three.js
-     2) Табы двигателей
-     3) Таблица трансмиссий
-     4) AI-мастер подбора
-   ========================================================================= */
+/**
+ * МоторГид AI — скрипт главной страницы (index.html).
+ * Отвечает за: 3D-визуализацию hero, табы двигателей, таблицу трансмиссий, AI-мастер.
+ * Не трогает общее меню/год — это в common.js.
+ */
+(function () {
+  "use strict";
 
-import * as THREE from 'three';
-import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+  /* =========================================================
+     УТИЛИТЫ
+     ========================================================= */
+  var $ = function (sel, root) { return (root || document).querySelector(sel); };
+  var $$ = function (sel, root) {
+    return Array.prototype.slice.call((root || document).querySelectorAll(sel));
+  };
 
-/* =========================================================================
-   УТИЛИТЫ
-   ========================================================================= */
-var $$ = function (sel, root) {
-  return Array.prototype.slice.call((root || document).querySelectorAll(sel));
-};
-var lerp = function (a, b, t) { return a + (b - a) * t; };
-var easeInOut = function (t) {
-  return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
-};
+  /* =========================================================
+     1. HERO — 3D CAD-ВИЗУАЛИЗАЦИЯ
+     ========================================================= */
+  var FAR = [40, -28];
+  var MORPH_DURATION = 900;
+  var AUTO_DELAY = 3500;
+  var REF_WHEEL_R = 50;
 
-/* =========================================================================
-   1. HERO — 3D-СЦЕНА THREE.JS
-   ========================================================================= */
-
-/* ---- Данные пяти европейских классов ---- */
-var CAR_TYPES = [
-  {
-    name: "Бизнес-седан",
-    stations: [
-      { x: -2.45, y: [0.25, 0.35, 0.55, 0.62], w: [0.40, 0.55, 0.52, 0.35] },
-      { x: -2.25, y: [0.20, 0.30, 0.62, 0.72], w: [0.60, 0.75, 0.72, 0.55] },
-      { x: -1.95, y: [0.15, 0.28, 0.72, 0.82], w: [0.72, 0.88, 0.85, 0.72] },
-      { x: -1.40, y: [0.15, 0.28, 0.82, 0.90], w: [0.78, 0.92, 0.88, 0.78] },
-      { x: -0.50, y: [0.15, 0.28, 0.85, 0.95], w: [0.78, 0.92, 0.90, 0.78] },
-      { x:  0.20, y: [0.15, 0.28, 0.88, 1.42], w: [0.78, 0.92, 0.90, 0.72] },
-      { x:  1.00, y: [0.15, 0.28, 0.88, 1.42], w: [0.78, 0.92, 0.90, 0.72] },
-      { x:  1.70, y: [0.15, 0.28, 0.86, 1.35], w: [0.76, 0.90, 0.88, 0.70] },
-      { x:  2.15, y: [0.20, 0.30, 0.82, 0.92], w: [0.70, 0.85, 0.82, 0.68] },
-      { x:  2.45, y: [0.25, 0.35, 0.70, 0.75], w: [0.50, 0.65, 0.62, 0.45] }
-    ],
-    wheelFront: -1.45, wheelRear: 1.50,
-    wheelRadius: 0.35, wheelWidth: 0.25
-  },
-  {
-    name: "Универсал / Shooting Brake",
-    stations: [
-      { x: -2.50, y: [0.25, 0.35, 0.55, 0.62], w: [0.40, 0.55, 0.52, 0.35] },
-      { x: -2.30, y: [0.20, 0.30, 0.62, 0.72], w: [0.60, 0.75, 0.72, 0.55] },
-      { x: -2.00, y: [0.15, 0.28, 0.72, 0.82], w: [0.72, 0.88, 0.85, 0.72] },
-      { x: -1.40, y: [0.15, 0.28, 0.82, 0.90], w: [0.78, 0.92, 0.88, 0.78] },
-      { x: -0.50, y: [0.15, 0.28, 0.85, 0.95], w: [0.78, 0.92, 0.90, 0.78] },
-      { x:  0.20, y: [0.15, 0.28, 0.88, 1.42], w: [0.78, 0.92, 0.90, 0.72] },
-      { x:  1.00, y: [0.15, 0.28, 0.88, 1.42], w: [0.78, 0.92, 0.90, 0.72] },
-      { x:  1.70, y: [0.15, 0.28, 0.86, 1.35], w: [0.76, 0.90, 0.88, 0.70] },
-      { x:  2.20, y: [0.15, 0.28, 0.82, 1.25], w: [0.72, 0.86, 0.84, 0.68] },
-      { x:  2.60, y: [0.15, 0.28, 0.75, 1.15], w: [0.68, 0.82, 0.80, 0.65] },
-      { x:  2.85, y: [0.20, 0.30, 0.65, 0.95], w: [0.60, 0.75, 0.72, 0.58] }
-    ],
-    wheelFront: -1.50, wheelRear: 1.60,
-    wheelRadius: 0.36, wheelWidth: 0.26
-  },
-  {
-    name: "Кроссовер",
-    stations: [
-      { x: -2.40, y: [0.30, 0.40, 0.60, 0.68], w: [0.42, 0.58, 0.55, 0.38] },
-      { x: -2.20, y: [0.25, 0.35, 0.68, 0.78], w: [0.62, 0.78, 0.75, 0.58] },
-      { x: -1.90, y: [0.20, 0.32, 0.78, 0.88], w: [0.75, 0.92, 0.88, 0.75] },
-      { x: -1.40, y: [0.20, 0.32, 0.88, 0.96], w: [0.82, 0.98, 0.94, 0.82] },
-      { x: -0.50, y: [0.20, 0.32, 0.92, 1.02], w: [0.82, 0.98, 0.94, 0.82] },
-      { x:  0.20, y: [0.20, 0.32, 0.95, 1.48], w: [0.82, 0.98, 0.94, 0.78] },
-      { x:  1.00, y: [0.20, 0.32, 0.95, 1.48], w: [0.82, 0.98, 0.94, 0.78] },
-      { x:  1.70, y: [0.20, 0.32, 0.92, 1.42], w: [0.80, 0.96, 0.92, 0.76] },
-      { x:  2.15, y: [0.25, 0.35, 0.88, 1.05], w: [0.75, 0.90, 0.86, 0.72] },
-      { x:  2.45, y: [0.30, 0.40, 0.75, 0.85], w: [0.55, 0.70, 0.68, 0.50] }
-    ],
-    wheelFront: -1.45, wheelRear: 1.55,
-    wheelRadius: 0.38, wheelWidth: 0.28
-  },
-  {
-    name: "Рамный внедорожник",
-    stations: [
-      { x: -2.50, y: [0.35, 0.45, 0.65, 0.72], w: [0.45, 0.62, 0.58, 0.42] },
-      { x: -2.30, y: [0.30, 0.40, 0.72, 0.82], w: [0.65, 0.82, 0.78, 0.62] },
-      { x: -2.00, y: [0.25, 0.38, 0.82, 0.92], w: [0.78, 0.95, 0.92, 0.78] },
-      { x: -1.40, y: [0.25, 0.38, 0.92, 1.02], w: [0.85, 1.02, 0.98, 0.85] },
-      { x: -0.50, y: [0.25, 0.38, 0.95, 1.05], w: [0.85, 1.02, 0.98, 0.85] },
-      { x:  0.20, y: [0.25, 0.38, 0.98, 1.55], w: [0.85, 1.02, 0.98, 0.82] },
-      { x:  1.00, y: [0.25, 0.38, 0.98, 1.55], w: [0.85, 1.02, 0.98, 0.82] },
-      { x:  1.70, y: [0.25, 0.38, 0.95, 1.50], w: [0.83, 1.00, 0.96, 0.80] },
-      { x:  2.20, y: [0.30, 0.40, 0.90, 1.15], w: [0.78, 0.95, 0.90, 0.75] },
-      { x:  2.50, y: [0.35, 0.45, 0.78, 0.92], w: [0.58, 0.75, 0.72, 0.55] }
-    ],
-    wheelFront: -1.55, wheelRear: 1.65,
-    wheelRadius: 0.42, wheelWidth: 0.30
-  },
-  {
-    name: "Минивэн",
-    stations: [
-      { x: -2.35, y: [0.32, 0.42, 0.62, 0.70], w: [0.44, 0.60, 0.56, 0.40] },
-      { x: -2.15, y: [0.28, 0.38, 0.70, 0.80], w: [0.64, 0.80, 0.76, 0.60] },
-      { x: -1.85, y: [0.22, 0.35, 0.80, 0.90], w: [0.76, 0.94, 0.90, 0.76] },
-      { x: -1.40, y: [0.22, 0.35, 0.90, 1.00], w: [0.84, 1.02, 0.98, 0.84] },
-      { x: -0.50, y: [0.22, 0.35, 0.94, 1.04], w: [0.84, 1.02, 0.98, 0.84] },
-      { x:  0.20, y: [0.22, 0.35, 0.96, 1.58], w: [0.84, 1.02, 0.98, 0.82] },
-      { x:  1.00, y: [0.22, 0.35, 0.96, 1.58], w: [0.84, 1.02, 0.98, 0.82] },
-      { x:  1.70, y: [0.22, 0.35, 0.94, 1.55], w: [0.82, 1.00, 0.96, 0.80] },
-      { x:  2.20, y: [0.22, 0.35, 0.88, 1.45], w: [0.78, 0.96, 0.92, 0.76] },
-      { x:  2.55, y: [0.28, 0.38, 0.72, 1.20], w: [0.68, 0.85, 0.80, 0.65] },
-      { x:  2.75, y: [0.32, 0.42, 0.58, 0.90], w: [0.52, 0.68, 0.65, 0.50] }
-    ],
-    wheelFront: -1.40, wheelRear: 1.60,
-    wheelRadius: 0.37, wheelWidth: 0.27
-  }
-];
-
-/* ---- Создание геометрии кузова из stations ---- */
-function createCarBody(carType) {
-  var group = new THREE.Group();
-  var stations = carType.stations;
-  
-  // Создаем wireframe каркас
-  var material = new THREE.LineBasicMaterial({ 
-    color: 0x00aaff, 
-    linewidth: 2,
-    transparent: true,
-    opacity: 0.8
-  });
-  
-  // Создаем поперечные сечения
-  for (var i = 0; i < stations.length; i++) {
-    var station = stations[i];
-    var points = [];
-    
-    // Нижняя линия (пол)
-    points.push(new THREE.Vector3(station.x, station.y[0], -station.w[0]));
-    points.push(new THREE.Vector3(station.x, station.y[0], station.w[0]));
-    
-    // Левая боковая линия
-    points.push(new THREE.Vector3(station.x, station.y[0], -station.w[0]));
-    points.push(new THREE.Vector3(station.x, station.y[1], -station.w[1]));
-    points.push(new THREE.Vector3(station.x, station.y[2], -station.w[2]));
-    points.push(new THREE.Vector3(station.x, station.y[3], -station.w[3]));
-    
-    // Крыша
-    points.push(new THREE.Vector3(station.x, station.y[3], -station.w[3]));
-    points.push(new THREE.Vector3(station.x, station.y[3], station.w[3]));
-    
-    // Правая боковая линия
-    points.push(new THREE.Vector3(station.x, station.y[3], station.w[3]));
-    points.push(new THREE.Vector3(station.x, station.y[2], station.w[2]));
-    points.push(new THREE.Vector3(station.x, station.y[1], station.w[1]));
-    points.push(new THREE.Vector3(station.x, station.y[0], station.w[0]));
-    
-    var geometry = new THREE.BufferGeometry().setFromPoints(points);
-    var line = new THREE.Line(geometry, material);
-    group.add(line);
-  }
-  
-  // Создаем продольные линии (соединяем соседние сечения)
-  for (var i = 0; i < stations.length - 1; i++) {
-    var s1 = stations[i];
-    var s2 = stations[i + 1];
-    
-    // Нижние продольные линии
-    var bottomLeft = [
-      new THREE.Vector3(s1.x, s1.y[0], -s1.w[0]),
-      new THREE.Vector3(s2.x, s2.y[0], -s2.w[0])
-    ];
-    var bottomRight = [
-      new THREE.Vector3(s1.x, s1.y[0], s1.w[0]),
-      new THREE.Vector3(s2.x, s2.y[0], s2.w[0])
-    ];
-    
-    // Боковые продольные линии (нижняя часть)
-    var sideLeft1 = [
-      new THREE.Vector3(s1.x, s1.y[1], -s1.w[1]),
-      new THREE.Vector3(s2.x, s2.y[1], -s2.w[1])
-    ];
-    var sideRight1 = [
-      new THREE.Vector3(s1.x, s1.y[1], s1.w[1]),
-      new THREE.Vector3(s2.x, s2.y[1], s2.w[1])
-    ];
-    
-    // Боковые продольные линии (средняя часть)
-    var sideLeft2 = [
-      new THREE.Vector3(s1.x, s1.y[2], -s1.w[2]),
-      new THREE.Vector3(s2.x, s2.y[2], -s2.w[2])
-    ];
-    var sideRight2 = [
-      new THREE.Vector3(s1.x, s1.y[2], s1.w[2]),
-      new THREE.Vector3(s2.x, s2.y[2], s2.w[2])
-    ];
-    
-    // Крыша продольные линии
-    var roofLeft = [
-      new THREE.Vector3(s1.x, s1.y[3], -s1.w[3]),
-      new THREE.Vector3(s2.x, s2.y[3], -s2.w[3])
-    ];
-    var roofRight = [
-      new THREE.Vector3(s1.x, s1.y[3], s1.w[3]),
-      new THREE.Vector3(s2.x, s2.y[3], s2.w[3])
-    ];
-    
-    var lines = [bottomLeft, bottomRight, sideLeft1, sideRight1, 
-                 sideLeft2, sideRight2, roofLeft, roofRight];
-    
-    for (var j = 0; j < lines.length; j++) {
-      var geometry = new THREE.BufferGeometry().setFromPoints(lines[j]);
-      var line = new THREE.Line(geometry, material);
-      group.add(line);
-    }
-  }
-  
-  return group;
-}
-
-/* ---- Создание колес ---- */
-function createWheels(carType) {
-  var group = new THREE.Group();
-  var wheelMaterial = new THREE.LineBasicMaterial({ 
-    color: 0xff6600,
-    transparent: true,
-    opacity: 0.9
-  });
-  
-  var radius = carType.wheelRadius;
-  var width = carType.wheelWidth;
-  
-  // Передние колеса
-  var wheelPositions = [
-    { x: carType.wheelFront, z: -width * 2 },
-    { x: carType.wheelFront, z: width * 2 },
-    { x: carType.wheelRear, z: -width * 2 },
-    { x: carType.wheelRear, z: width * 2 }
+  var BODIES = [
+    { name: "Бизнес-седан",
+      pts: [[115,300],[98,288],[88,240],[105,205],[175,185],[230,160],
+            [335,160],[390,185],[420,205],[448,225],[458,285],[442,300]],
+      wf: [200, 290, 48], wr: [400, 290, 48] },
+    { name: "Универсал / Shooting Brake",
+      pts: [[115,300],[98,288],[88,240],[105,205],[175,185],[230,160],
+            [400,155],[450,175],[465,195],[475,220],[480,285],[465,300]],
+      wf: [200, 290, 48], wr: [400, 290, 48] },
+    { name: "Среднеразмерный кроссовер",
+      pts: [[115,290],[100,278],[88,225],[105,185],[175,160],[230,130],
+            [350,130],[400,155],[430,180],[455,205],[465,275],[450,290]],
+      wf: [195, 285, 55], wr: [395, 285, 55] },
+    { name: "Рамный внедорожник",
+      pts: [[125,285],[110,270],[105,210],[115,175],[165,165],[185,130],
+            [390,130],[420,165],[425,175],[445,195],[448,270],[440,285]],
+      wf: [185, 280, 58], wr: [405, 280, 58] },
+    { name: "Бизнес-минивэн",
+      pts: [[120,295],[105,282],[90,225],[110,180],[155,155],[195,125],
+            [420,125],[455,155],[470,175],[478,200],[480,285],[465,295]],
+      wf: [195, 285, 50], wr: [400, 285, 50] }
   ];
-  
-  for (var i = 0; i < wheelPositions.length; i++) {
-    var pos = wheelPositions[i];
-    
-    // Создаем цилиндр колеса (wireframe)
-    var wheelGeometry = new THREE.CylinderGeometry(radius, radius, width, 16, 1, true);
-    var wheel = new THREE.LineSegments(
-      new THREE.WireframeGeometry(wheelGeometry),
-      wheelMaterial
-    );
-    wheel.rotation.z = Math.PI / 2;
-    wheel.position.set(pos.x, radius, pos.z);
-    group.add(wheel);
-    
-    // Добавляем диск колеса
-    var diskGeometry = new THREE.CircleGeometry(radius * 0.7, 8);
-    var disk = new THREE.LineLoop(
-      new THREE.BufferGeometry().setFromPoints(
-        Array.from({ length: 9 }, function(_, idx) {
-          var angle = (idx / 8) * Math.PI * 2;
-          return new THREE.Vector3(
-            Math.cos(angle) * radius * 0.7,
-            Math.sin(angle) * radius * 0.7,
-            0
-          );
-        })
-      ),
-      wheelMaterial
-    );
-    disk.rotation.y = Math.PI / 2;
-    disk.position.set(pos.x, radius, pos.z);
-    group.add(disk);
-  }
-  
-  return group;
-}
 
-/* ---- Создание агрегатов (рентген) ---- */
-function createComponents(carType) {
-  var group = new THREE.Group();
-  var componentMaterial = new THREE.LineBasicMaterial({ 
-    color: 0x00ff88,
-    transparent: true,
-    opacity: 0.6
-  });
-  
-  // Двигатель (передняя часть)
-  var engineGeometry = new THREE.BoxGeometry(0.8, 0.5, 0.6);
-  var engine = new THREE.LineSegments(
-    new THREE.WireframeGeometry(engineGeometry),
-    componentMaterial
-  );
-  engine.position.set(-1.8, 0.5, 0);
-  group.add(engine);
-  
-  // Трансмиссия (центр)
-  var transmissionGeometry = new THREE.BoxGeometry(1.2, 0.3, 0.4);
-  var transmission = new THREE.LineSegments(
-    new THREE.WireframeGeometry(transmissionGeometry),
-    componentMaterial
-  );
-  transmission.position.set(0, 0.35, 0);
-  group.add(transmission);
-  
-  // Топливный бак (задняя часть)
-  var tankGeometry = new THREE.BoxGeometry(0.6, 0.25, 0.8);
-  var tank = new THREE.LineSegments(
-    new THREE.WireframeGeometry(tankGeometry),
-    componentMaterial
-  );
-  tank.position.set(1.8, 0.3, 0);
-  group.add(tank);
-  
-  // Выхлопная система
-  var exhaustPoints = [
-    new THREE.Vector3(-1.4, 0.25, 0.3),
-    new THREE.Vector3(0, 0.25, 0.3),
-    new THREE.Vector3(1.5, 0.25, 0.3),
-    new THREE.Vector3(2.2, 0.25, 0.3)
-  ];
-  var exhaustGeometry = new THREE.BufferGeometry().setFromPoints(exhaustPoints);
-  var exhaust = new THREE.Line(exhaustGeometry, componentMaterial);
-  group.add(exhaust);
-  
-  return group;
-}
+  var svg = document.getElementById("heroBlueprintSvg");
+  var stage = document.getElementById("heroStage");
+  var labelEl = document.getElementById("heroBodyLabel");
+  var dotsEl = document.getElementById("heroBodyDots");
 
-/* ---- Инициализация 3D-сцены ---- */
-function initHeroScene() {
-  var container = document.getElementById('hero-3d');
-  if (!container) return;
-  
-  // Сцена
-  var scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x0a0a1a);
-  
-  // Камера
-  var camera = new THREE.PerspectiveCamera(
-    45,
-    container.clientWidth / container.clientHeight,
-    0.1,
-    100
-  );
-  camera.position.set(5, 3, 5);
-  camera.lookAt(0, 0.5, 0);
-  
-  // Рендерер
-  var renderer = new THREE.WebGLRenderer({ 
-    antialias: true,
-    alpha: true
-  });
-  renderer.setSize(container.clientWidth, container.clientHeight);
-  renderer.setPixelRatio(window.devicePixelRatio);
-  container.appendChild(renderer.domElement);
-  
-  // Освещение
-  var ambientLight = new THREE.AmbientLight(0xffffff, 0.6);
-  scene.add(ambientLight);
-  
-  var directionalLight = new THREE.DirectionalLight(0xffffff, 0.8);
-  directionalLight.position.set(5, 10, 5);
-  scene.add(directionalLight);
-  
-  // Controls
-  var controls = new OrbitControls(camera, renderer.domElement);
-  controls.enableDamping = true;
-  controls.dampingFactor = 0.05;
-  controls.minDistance = 3;
-  controls.maxDistance = 15;
-  controls.maxPolarAngle = Math.PI / 2;
-  
-  // Создание автомобиля
-  var currentCarIndex = 0;
-  var carGroup = new THREE.Group();
-  scene.add(carGroup);
-  
-  function buildCar(index) {
-    // Очищаем предыдущую модель
-    while (carGroup.children.length > 0) {
-      carGroup.remove(carGroup.children[0]);
-    }
-    
-    var carType = CAR_TYPES[index];
-    
-    // Добавляем кузов
-    var body = createCarBody(carType);
-    carGroup.add(body);
-    
-    // Добавляем колеса
-    var wheels = createWheels(carType);
-    carGroup.add(wheels);
-    
-    // Добавляем агрегаты
-    var components = createComponents(carType);
-    carGroup.add(components);
-    
-    // Обновляем название
-    var titleEl = document.getElementById('car-type-title');
-    if (titleEl) {
-      titleEl.textContent = carType.name;
-    }
-  }
-  
-  buildCar(currentCarIndex);
-  
-  // Переключение типов автомобилей
-  var buttons = $$('.car-type-btn');
-  buttons.forEach(function(btn, idx) {
-    btn.addEventListener('click', function() {
-      buttons.forEach(function(b) { b.classList.remove('active'); });
-      btn.classList.add('active');
-      currentCarIndex = idx;
-      buildCar(idx);
-    });
-  });
-  
-  // Анимация
-  var rotationSpeed = 0.005;
-  var autoRotate = true;
-  
-  function animate() {
-    requestAnimationFrame(animate);
-    
-    if (autoRotate) {
-      carGroup.rotation.y += rotationSpeed;
-    }
-    
-    controls.update();
-    renderer.render(scene, camera);
-  }
-  
-  animate();
-  
-  // Адаптивность
-  window.addEventListener('resize', function() {
-    camera.aspect = container.clientWidth / container.clientHeight;
-    camera.updateProjectionMatrix();
-    renderer.setSize(container.clientWidth, container.clientHeight);
-  });
-  
-  // Остановка вращения при взаимодействии
-  controls.addEventListener('start', function() {
-    autoRotate = false;
-  });
-  
-  controls.addEventListener('end', function() {
-    setTimeout(function() {
-      autoRotate = true;
-    }, 3000);
-  });
-}
+  if (svg && stage && labelEl) {
+    var el = {
+      nearSil:      document.getElementById("hNearSil"),
+      farSil:       document.getElementById("hFarSil"),
+      frontFace:    document.getElementById("hFrontFace"),
+      rearFace:     document.getElementById("hRearFace"),
+      roofFace:     document.getElementById("hRoofFace"),
+      beltLine:     document.getElementById("hBeltLine"),
+      bPillar:      document.getElementById("hBPillar"),
+      hoodLine:     document.getElementById("hHoodLine"),
+      ledStrip:     document.getElementById("hLedStrip"),
+      grille:       document.getElementById("hGrille"),
+      battery:      document.getElementById("hBattery"),
+      batteryL1:    document.getElementById("hBatteryL1"),
+      batteryL2:    document.getElementById("hBatteryL2"),
+      batteryL3:    document.getElementById("hBatteryL3"),
+      engine:       document.getElementById("hEngine"),
+      transmission: document.getElementById("hTransmission"),
+      flow1:        document.getElementById("hFlow1"),
+      flow2:        document.getElementById("hFlow2"),
+      flow3:        document.getElementById("hFlow3"),
+      maskFront:    document.getElementById("hMaskFront"),
+      maskRear:     document.getElementById("hMaskRear")
+    };
 
-/* =========================================================================
-   2. ТАБЫ ДВИГАТЕЛЕЙ
-   ========================================================================= */
-function initEngineTabs() {
-  var tabs = $$('.engine-tab');
-  var contents = $$('.engine-content');
-  
-  tabs.forEach(function(tab) {
-    tab.addEventListener('click', function() {
-      var target = tab.getAttribute('data-engine');
-      
-      tabs.forEach(function(t) { t.classList.remove('active'); });
-      tab.classList.add('active');
-      
-      contents.forEach(function(content) {
-        if (content.getAttribute('data-engine') === target) {
-          content.classList.add('active');
-        } else {
-          content.classList.remove('active');
+    var clonePts = function (a) { return a.map(function (p) { return [p[0], p[1]]; }); };
+    var lerp = function (a, b, t) { return a + (b - a) * t; };
+    var toPoints = function (pts) {
+      return pts.map(function (p) {
+        return p[0].toFixed(1) + "," + p[1].toFixed(1);
+      }).join(" ");
+    };
+    var easeInOut = function (t) {
+      return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+    };
+
+    var currentIndex = 0;
+    var currentPts = clonePts(BODIES[0].pts);
+    var currentWF = [BODIES[0].wf[0], BODIES[0].wf[1], BODIES[0].wf[2]];
+    var currentWR = [BODIES[0].wr[0], BODIES[0].wr[1], BODIES[0].wr[2]];
+
+    var morphFrom = null, morphTo = null, morphStart = 0, morphActive = false;
+    var autoTimer = null;
+
+    /* --- построение колеса --- */
+    function buildWheelContent(wrapper) {
+      var NS = "http://www.w3.org/2000/svg";
+      var rotor = wrapper.querySelector(".wheel-rotor");
+      if (!rotor || rotor.dataset.built) return;
+      rotor.dataset.built = "1";
+
+      var R = REF_WHEEL_R;
+      var NSFN = function (tag, attrs) {
+        var n = document.createElementNS(NS, tag);
+        Object.keys(attrs).forEach(function (k) { n.setAttribute(k, attrs[k]); });
+        rotor.appendChild(n);
+        return n;
+      };
+
+      NSFN("circle", { r: R, fill: "rgba(15,23,42,0.45)", stroke: "#1e3a8a", "stroke-width": "2.4" });
+      NSFN("circle", { r: R * 0.72, fill: "rgba(37,99,235,0.12)", stroke: "#3b82f6", "stroke-width": "1.4" });
+
+      for (var i = 0; i < 5; i++) {
+        var a = (i * 36) * Math.PI / 180;
+        NSFN("line", {
+          x1: (Math.cos(a) * -R * 0.66).toFixed(2),
+          y1: (Math.sin(a) * -R * 0.66).toFixed(2),
+          x2: (Math.cos(a) *  R * 0.66).toFixed(2),
+          y2: (Math.sin(a) *  R * 0.66).toFixed(2),
+          stroke: "#3b82f6", "stroke-width": "1.2", "stroke-linecap": "round"
+        });
+      }
+
+      NSFN("circle", { r: R * 0.15, fill: "#1e3a8a", stroke: "#60a5fa", "stroke-width": "1" });
+      NSFN("circle", { r: R * 0.35, fill: "none", stroke: "#60a5fa", "stroke-width": "0.7", opacity: "0.6" });
+    }
+
+    function updateWheel(id, wf) {
+      var node = document.getElementById(id);
+      if (!node) return;
+      var s = wf[2] / REF_WHEEL_R;
+      node.setAttribute("transform",
+        "translate(" + wf[0].toFixed(2) + ", " + wf[1].toFixed(2) +
+        ") scale(" + s.toFixed(3) + ")");
+    }
+
+    function updateInternals() {
+      var pts = currentPts;
+      var p3 = pts[3], p4 = pts[4];
+
+      var engCx = (p3[0] + p4[0]) / 2 - 5;
+      var engCy = (p3[1] + p4[1]) / 2 + 32;
+      var engW = 52, engH = 32;
+
+      el.engine.setAttribute("points", toPoints([
+        [engCx - engW / 2, engCy - engH / 2],
+        [engCx + engW / 2, engCy - engH / 2 + 5],
+        [engCx + engW / 2, engCy + engH / 2 + 5],
+        [engCx - engW / 2, engCy + engH / 2]
+      ]));
+
+      var trX = engCx + engW / 2;
+      el.transmission.setAttribute("points", toPoints([
+        [trX,      engCy - engH / 2 + 5],
+        [trX + 22, engCy - 4],
+        [trX + 22, engCy + engH / 2 - 4],
+        [trX,      engCy + engH / 2]
+      ]));
+
+      var batX = currentWF[0] + 22;
+      var batW = currentWR[0] - currentWF[0] - 46;
+      var batY = currentWF[1] + 6;
+      var batH = 10;
+
+      el.battery.setAttribute("points", toPoints([
+        [batX,        batY],
+        [batX + batW, batY],
+        [batX + batW, batY + batH],
+        [batX,        batY + batH]
+      ]));
+
+      [0.28, 0.5, 0.72].forEach(function (k, i) {
+        var line = [el.batteryL1, el.batteryL2, el.batteryL3][i];
+        line.setAttribute("x1", (batX + batW * k).toFixed(1));
+        line.setAttribute("y1", batY);
+        line.setAttribute("x2", (batX + batW * k).toFixed(1));
+        line.setAttribute("y2", batY + batH);
+      });
+    }
+
+    function updateFlows() {
+      var batCx = currentWF[0] + 85;
+      var batCy = currentWF[1] + 6;
+
+      el.flow1.setAttribute("d",
+        "M " + (batCx - 30).toFixed(1) + " " + batCy.toFixed(1) +
+        " Q " + (currentWF[0] + 20).toFixed(1) + " " + (batCy - 25).toFixed(1) +
+        " " + currentWF[0].toFixed(1) + " " + currentWF[1].toFixed(1));
+
+      el.flow2.setAttribute("d",
+        "M " + (batCx + 100).toFixed(1) + " " + batCy.toFixed(1) +
+        " Q " + (currentWR[0] - 25).toFixed(1) + " " + (batCy - 25).toFixed(1) +
+        " " + currentWR[0].toFixed(1) + " " + currentWR[1].toFixed(1));
+
+      el.flow3.setAttribute("d",
+        "M " + (batCx - 20).toFixed(1) + " " + batCy.toFixed(1) +
+        " Q " + (currentWF[0] + 55).toFixed(1) + " " + (batCy - 55).toFixed(1) +
+        " " + (currentWF[0] + 30).toFixed(1) + " " + (currentWF[1] - 45).toFixed(1));
+    }
+
+    function render() {
+      var pts = currentPts;
+      var far = pts.map(function (p) { return [p[0] + FAR[0], p[1] + FAR[1]]; });
+
+      el.nearSil.setAttribute("points", toPoints(pts));
+      el.farSil.setAttribute("points",  toPoints(far));
+
+      el.frontFace.setAttribute("points", toPoints([pts[0], pts[2], far[2], far[0]]));
+      el.rearFace.setAttribute("points",  toPoints([pts[8], pts[11], far[11], far[8]]));
+      el.roofFace.setAttribute("points",  toPoints([pts[5], pts[6], far[6], far[5]]));
+
+      var beltY = pts[5][1] + (pts[0][1] - pts[5][1]) * 0.55;
+      el.beltLine.setAttribute("x1", (pts[4][0] + 14).toFixed(1));
+      el.beltLine.setAttribute("y1", beltY.toFixed(1));
+      el.beltLine.setAttribute("x2", (pts[7][0] - 10).toFixed(1));
+      el.beltLine.setAttribute("y2", (beltY + 6).toFixed(1));
+
+      var bX = (pts[5][0] + pts[6][0]) / 2;
+      var bYTop = (pts[5][1] + pts[6][1]) / 2 + 6;
+      el.bPillar.setAttribute("x1", bX.toFixed(1));
+      el.bPillar.setAttribute("y1", bYTop.toFixed(1));
+      el.bPillar.setAttribute("x2", bX.toFixed(1));
+      el.bPillar.setAttribute("y2", beltY.toFixed(1));
+
+      el.hoodLine.setAttribute("x1", pts[3][0].toFixed(1));
+      el.hoodLine.setAttribute("y1", (pts[3][1] + 8).toFixed(1));
+      el.hoodLine.setAttribute("x2", pts[4][0].toFixed(1));
+      el.hoodLine.setAttribute("y2", (pts[4][1] + 8).toFixed(1));
+
+      var p2 = pts[2], p2f = far[2];
+      el.ledStrip.setAttribute("x1", (p2[0] + 8).toFixed(1));
+      el.ledStrip.setAttribute("y1", (p2[1] + 9).toFixed(1));
+      el.ledStrip.setAttribute("x2", (p2f[0] - 8).toFixed(1));
+      el.ledStrip.setAttribute("y2", (p2f[1] + 9).toFixed(1));
+
+      el.grille.setAttribute("x1", (p2[0] + 14).toFixed(1));
+      el.grille.setAttribute("y1", (p2[1] + 24).toFixed(1));
+      el.grille.setAttribute("x2", (p2f[0] - 14).toFixed(1));
+      el.grille.setAttribute("y2", (p2f[1] + 24).toFixed(1));
+
+      updateWheel("hNearWheelFront", currentWF);
+      updateWheel("hNearWheelRear",  currentWR);
+      updateWheel("hFarWheelFront",  [currentWF[0] + FAR[0], currentWF[1] + FAR[1], currentWF[2]]);
+      updateWheel("hFarWheelRear",   [currentWR[0] + FAR[0], currentWR[1] + FAR[1], currentWR[2]]);
+
+      el.maskFront.setAttribute("cx", currentWF[0]);
+      el.maskFront.setAttribute("cy", currentWF[1]);
+      el.maskFront.setAttribute("r",  currentWF[2] * 1.18);
+      el.maskRear.setAttribute("cx", currentWR[0]);
+      el.maskRear.setAttribute("cy", currentWR[1]);
+      el.maskRear.setAttribute("r",  currentWR[2] * 1.18);
+
+      updateInternals();
+      updateFlows();
+    }
+
+    function startMorph(toIdx) {
+      if (morphActive) return;
+      morphFrom = {
+        pts: clonePts(currentPts),
+        wf: [currentWF[0], currentWF[1], currentWF[2]],
+        wr: [currentWR[0], currentWR[1], currentWR[2]]
+      };
+      morphTo = {
+        pts: clonePts(BODIES[toIdx].pts),
+        wf: [BODIES[toIdx].wf[0], BODIES[toIdx].wf[1], BODIES[toIdx].wf[2]],
+        wr: [BODIES[toIdx].wr[0], BODIES[toIdx].wr[1], BODIES[toIdx].wr[2]]
+      };
+      morphStart = performance.now();
+      morphActive = true;
+      currentIndex = toIdx;
+
+      labelEl.textContent = BODIES[toIdx].name;
+      labelEl.classList.remove("pop");
+      void labelEl.offsetWidth;
+      labelEl.classList.add("pop");
+      updateDots();
+    }
+
+    function tick(now) {
+      if (morphActive) {
+        var t = Math.min(1, (now - morphStart) / MORPH_DURATION);
+        var e = easeInOut(t);
+
+        currentPts = morphFrom.pts.map(function (p, i) {
+          return [lerp(p[0], morphTo.pts[i][0], e), lerp(p[1], morphTo.pts[i][1], e)];
+        });
+        currentWF = [
+          lerp(morphFrom.wf[0], morphTo.wf[0], e),
+          lerp(morphFrom.wf[1], morphTo.wf[1], e),
+          lerp(morphFrom.wf[2], morphTo.wf[2], e)
+        ];
+        currentWR = [
+          lerp(morphFrom.wr[0], morphTo.wr[0], e),
+          lerp(morphFrom.wr[1], morphTo.wr[1], e),
+          lerp(morphFrom.wr[2], morphTo.wr[2], e)
+        ];
+        render();
+        if (t >= 1) morphActive = false;
+      }
+      requestAnimationFrame(tick);
+    }
+
+    function nextBody() {
+      startMorph((currentIndex + 1) % BODIES.length);
+    }
+
+    function restartAuto() {
+      if (autoTimer) clearTimeout(autoTimer);
+      autoTimer = setTimeout(function loop() {
+        if (!morphActive) nextBody();
+        autoTimer = setTimeout(loop, AUTO_DELAY);
+      }, AUTO_DELAY);
+    }
+
+    function buildDots() {
+      if (!dotsEl) return;
+      dotsEl.innerHTML = "";
+      BODIES.forEach(function (b, i) {
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.setAttribute("role", "tab");
+        btn.setAttribute("aria-label", b.name);
+        btn.title = b.name;
+        btn.addEventListener("click", function () {
+          if (morphActive || i === currentIndex) return;
+          startMorph(i);
+          restartAuto();
+        });
+        dotsEl.appendChild(btn);
+      });
+      updateDots();
+    }
+
+    function updateDots() {
+      if (!dotsEl) return;
+      Array.prototype.forEach.call(dotsEl.children, function (btn, i) {
+        btn.classList.toggle("active", i === currentIndex);
+        btn.setAttribute("aria-selected", i === currentIndex ? "true" : "false");
+      });
+    }
+
+    function setupClick() {
+      svg.addEventListener("click", function () {
+        if (morphActive) return;
+        nextBody();
+        restartAuto();
+      });
+      svg.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" || e.key === " " || e.key === "ArrowRight") {
+          e.preventDefault();
+          if (!morphActive) { nextBody(); restartAuto(); }
         }
       });
-    });
-  });
-}
+    }
 
-/* =========================================================================
-   3. ТАБЛИЦА ТРАНСМИССИЙ
-   ========================================================================= */
-function initTransmissionTable() {
-  var rows = $$('.transmission-row');
-  
-  rows.forEach(function(row) {
-    row.addEventListener('mouseenter', function() {
-      row.style.backgroundColor = 'rgba(0, 170, 255, 0.1)';
-    });
-    
-    row.addEventListener('mouseleave', function() {
-      row.style.backgroundColor = '';
-    });
-  });
-}
+    function setupParallax() {
+      var rafId = null;
+      var targetX = 0, targetY = 0, curX = 0, curY = 0;
 
-/* =========================================================================
-   4. AI-МАСТЕР ПОДБОРА
-   ========================================================================= */
-function initAIMaster() {
-  var form = document.getElementById('ai-master-form');
-  if (!form) return;
-  
-  form.addEventListener('submit', function(e) {
-    e.preventDefault();
-    
-    var budget = document.getElementById('budget').value;
-    var usage = document.getElementById('usage').value;
-    var priority = document.getElementById('priority').value;
-    
-    // Симуляция AI-подбора
-    var resultDiv = document.getElementById('ai-result');
-    resultDiv.innerHTML = '<div class="loading">Анализируем ваш запрос...</div>';
-    
-    setTimeout(function() {
-      var recommendations = generateRecommendations(budget, usage, priority);
-      displayRecommendations(recommendations);
-    }, 1500);
-  });
-}
+      function animate() {
+        curX += (targetX - curX) * 0.12;
+        curY += (targetY - curY) * 0.12;
 
-function generateRecommendations(budget, usage, priority) {
-  // Упрощенная логика подбора
-  var cars = [];
-  
-  if (budget < 2000000) {
-    cars.push({
-      name: 'Бизнес-седан Comfort',
-      price: '1 850 000 ₽',
-      engine: '2.0L Turbo, 190 л.с.',
-      transmission: '8-АКПП',
-      match: 92
+        var rotY = curX * 9;
+        var rotX = -curY * 6;
+
+        stage.style.transform =
+          "perspective(1200px) rotateX(" + rotX.toFixed(2) +
+          "deg) rotateY(" + rotY.toFixed(2) + "deg)";
+
+        var moving = Math.abs(targetX - curX) > 0.0005 ||
+                     Math.abs(targetY - curY) > 0.0005;
+        rafId = moving ? requestAnimationFrame(animate) : null;
+      }
+
+      stage.addEventListener("mousemove", function (e) {
+        var rect = stage.getBoundingClientRect();
+        var nx = (e.clientX - rect.left) / rect.width - 0.5;
+        var ny = (e.clientY - rect.top) / rect.height - 0.5;
+        targetX = Math.max(-0.5, Math.min(0.5, nx));
+        targetY = Math.max(-0.5, Math.min(0.5, ny));
+        if (!rafId) rafId = requestAnimationFrame(animate);
+      });
+
+      stage.addEventListener("mouseleave", function () {
+        targetX = 0;
+        targetY = 0;
+        if (!rafId) rafId = requestAnimationFrame(animate);
+      });
+    }
+
+    function initHero() {
+      ["hNearWheelFront","hNearWheelRear","hFarWheelFront","hFarWheelRear"]
+        .forEach(function (id) {
+          var node = document.getElementById(id);
+          if (node) buildWheelContent(node);
+        });
+      buildDots();
+      render();
+      setupClick();
+      setupParallax();
+      requestAnimationFrame(tick);
+      restartAuto();
+    }
+
+    initHero();
+  }
+
+  /* =========================================================
+     2. ДВИГАТЕЛИ
+     ========================================================= */
+  var ENGINES = {
+    petrol: {
+      tab: "Бензин",
+      tag: "Внутреннее сгорание · искровое зажигание",
+      title: "Бензиновый двигатель",
+      principle:
+        "Топливо смешивается с воздухом и поджигается искрой от свечи. Расширяющиеся " +
+        "газы толкают поршень вниз, тот вращает коленвал. Конструкция простая и " +
+        "предсказуемая: понятна любому сервису, а диагностика давно отлажена.",
+      pros: [
+        "Дешёвое обслуживание и доступные запчасти",
+        "Уверенный запуск в мороз и мягкая работа",
+        "Высокая удельная мощность при наддуве"
+      ],
+      cons: [
+        "Заметно выше расход в городском цикле",
+        "Требователен к качеству топлива",
+        "Меньше тяги на низких оборотах, чем у дизеля"
+      ],
+      resource: "250 000 – 350 000 км",
+      resourceNote: "при замене масла каждые 10 000 – 15 000 км и контроле нагара"
+    },
+    diesel: {
+      tab: "Дизель",
+      tag: "Внутреннее сгорание · воспламенение от сжатия",
+      title: "Дизельный двигатель",
+      principle:
+        "Воздух сжимается до высокой степени сжатия и сильно нагревается — топливо " +
+        "впрыскивается в камеру и воспламеняется само, без свечи. Отсюда высокий КПД " +
+        "и мощный крутящий момент уже с самых низких оборотов.",
+      pros: [
+        "Расход на 25–30% ниже, чем у бензинового аналога",
+        "Высокий крутящий момент с низов — тяга и прицеп",
+        "Большой ресурс блока при качественном топливе"
+      ],
+      cons: [
+        "Дорогая топливная аппаратура: ТНВД и форсунки",
+        "Чувствителен к качеству солярки и зимним условиям",
+        "Сажевый фильтр страдает от коротких городских поездок"
+      ],
+      resource: "350 000 – 500 000 км",
+      resourceNote: "при исправной топливной системе и регулярной замене масла"
+    },
+    hybrid: {
+      tab: "Гибрид",
+      tag: "Комбинированная установка · ДВС + электромотор",
+      title: "Гибридная силовая установка",
+      principle:
+        "Бензиновый мотор работает в паре с электромотором и тяговой батареей. " +
+        "Электричество берёт на себя старты и пробки, ДВС подключается на трассе. " +
+        "При торможении кинетическая энергия возвращается в батарею.",
+      pros: [
+        "Расход в городе 4–6 л/100 км",
+        "Тихий и плавный старт без рывков",
+        "Тяговая батарея живёт 10+ лет при нормальной эксплуатации"
+      ],
+      cons: [
+        "Выше базовая цена автомобиля",
+        "Сложнее конструкция — дороже ремонт гибридной части",
+        "На трассе экономия существенно падает"
+      ],
+      resource: "300 000 – 400 000 км (ДВС)",
+      resourceNote: "тяговая батарея — 10–15 лет, деградация 2–4% в год"
+    },
+    electric: {
+      tab: "Электромобиль",
+      tag: "Тяговая батарея · электромотор",
+      title: "Электромобиль (BEV)",
+      principle:
+        "Батарея питает электромотор, тот напрямую крутит колёса. Нет коробки передач, " +
+        "сцепления и выхлопа. Максимальный крутящий момент доступен с нуля оборотов, " +
+        "а рекуперация возвращает энергию при замедлении.",
+      pros: [
+        "Копейки на километр при зарядке дома",
+        "Мгновенная тяга и почти полная тишина",
+        "Минимум обслуживания: нет масла, свечей, фильтров"
+      ],
+      cons: [
+        "Зависимость от зарядной инфраструктуры",
+        "Потеря 25–40% запаса хода зимой",
+        "Дорогая замена батареи вне гарантии"
+      ],
+      resource: "Батарея: 8–15 лет",
+      resourceNote: "эквивалент 300 000 – 500 000 км до деградации ниже 80%"
+    }
+  };
+
+  var engineTabsEl = document.getElementById("engineTabs");
+  var enginePanelEl = document.getElementById("enginePanel");
+  var activeEngine = "petrol";
+
+  function renderEngineTabs() {
+    if (!engineTabsEl) return;
+    var html = "";
+    Object.keys(ENGINES).forEach(function (key) {
+      html += '<button class="tab' + (key === activeEngine ? " active" : "") + '"' +
+              ' role="tab" aria-selected="' + (key === activeEngine) + '"' +
+              ' data-key="' + key + '">' + ENGINES[key].tab + "</button>";
+    });
+    engineTabsEl.innerHTML = html;
+  }
+
+  function renderEnginePanel(key) {
+    if (!enginePanelEl) return;
+    var e = ENGINES[key];
+    var prosHtml = e.pros.map(function (p) { return "<li>" + p + "</li>"; }).join("");
+    var consHtml = e.cons.map(function (c) { return "<li>" + c + "</li>"; }).join("");
+
+    enginePanelEl.innerHTML =
+      '<div class="engine-grid">' +
+        '<div class="engine-principle">' +
+          '<span class="engine-tag">' + e.tag + "</span>" +
+          "<h3>" + e.title + "</h3>" +
+          "<p>" + e.principle + "</p>" +
+          '<div class="resource">' +
+            '<span class="resource-label">Реальный ресурс</span>' +
+            '<span class="resource-value">' + e.resource + "</span>" +
+            '<span class="resource-note">' + e.resourceNote + "</span>" +
+          "</div>" +
+        "</div>" +
+        '<div class="engine-lists">' +
+          '<div class="list pros"><h4>Плюсы</h4><ul>' + prosHtml + "</ul></div>" +
+          '<div class="list cons"><h4>Минусы</h4><ul>' + consHtml + "</ul></div>" +
+        "</div>" +
+      "</div>" +
+      '<div class="engine-footer">' +
+        '<a href="engines.html" class="btn-link">Подробный разбор всех ДВС' +
+          '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true">' +
+            '<path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" ' +
+                  'stroke-linecap="round" stroke-linejoin="round"/>' +
+          "</svg>" +
+        "</a>" +
+      "</div>";
+
+    enginePanelEl.classList.remove("fade-in");
+    void enginePanelEl.offsetWidth;
+    enginePanelEl.classList.add("fade-in");
+  }
+
+  if (engineTabsEl && enginePanelEl) {
+    renderEngineTabs();
+    renderEnginePanel(activeEngine);
+
+    engineTabsEl.addEventListener("click", function (e) {
+      var btn = e.target.closest(".tab");
+      if (!btn) return;
+      var key = btn.getAttribute("data-key");
+      if (!key || key === activeEngine) return;
+      activeEngine = key;
+      renderEngineTabs();
+      renderEnginePanel(key);
     });
   }
-  
-  if (usage === 'family' || usage === 'both') {
-    cars.push({
-      name: 'Универсал Family Plus',
-      price: '2 450 000 ₽',
-      engine: '2.5L Hybrid, 220 л.с.',
-      transmission: 'CVT',
-      match: 88
-    });
-  }
-  
-  if (priority === 'offroad' || usage === 'offroad') {
-    cars.push({
-      name: 'Внедорожник Explorer',
-      price: '3 200 000 ₽',
-      engine: '3.0L V6, 280 л.с.',
-      transmission: '9-АКПП',
-      match: 95
-    });
-  }
-  
-  if (cars.length === 0) {
-    cars.push({
-      name: 'Кроссовер Urban',
-      price: '2 100 000 ₽',
-      engine: '1.6L Turbo, 150 л.с.',
-      transmission: '7-АКПП',
-      match: 85
-    });
-  }
-  
-  return cars;
-}
 
-function displayRecommendations(cars) {
-  var resultDiv = document.getElementById('ai-result');
-  var html = '<h3>Рекомендуем:</h3><div class="recommendations">';
-  
-  cars.forEach(function(car) {
-    html += '<div class="recommendation-card">';
-    html += '<h4>' + car.name + '</h4>';
-    html += '<div class="price">' + car.price + '</div>';
-    html += '<div class="specs">';
-    html += '<p><strong>Двигатель:</strong> ' + car.engine + '</p>';
-    html += '<p><strong>Трансмиссия:</strong> ' + car.transmission + '</p>';
-    html += '</div>';
-    html += '<div class="match-score">Совпадение: ' + car.match + '%</div>';
-    html += '</div>';
-  });
-  
-  html += '</div>';
-  resultDiv.innerHTML = html;
-}
+  /* =========================================================
+     3. ТАБЛИЦА ТРАНСМИССИЙ
+     ========================================================= */
+  var TRANSMISSIONS = [
+    { name: "Классический автомат", sub: "Гидротрансформатор (AT)", icon: "gear",
+      reliability: 85, smoothness: 92, dynamics: 65, repair: 45 },
+    { name: "Вариатор CVT",         sub: "Клиноремённая / цепная передача", icon: "cone",
+      reliability: 62, smoothness: 96, dynamics: 55, repair: 55 },
+    { name: "Робот DSG / DCT",      sub: "Два сцепления, преселектив", icon: "bolt",
+      reliability: 60, smoothness: 78, dynamics: 95, repair: 30 },
+    { name: "Механика MT",          sub: "Ручное управление, сцепление", icon: "stick",
+      reliability: 95, smoothness: 40, dynamics: 80, repair: 95 }
+  ];
 
-/* =========================================================================
-   ИНИЦИАЛИЗАЦИЯ
-   ========================================================================= */
-document.addEventListener('DOMContentLoaded', function() {
-  initHeroScene();
-  initEngineTabs();
-  initTransmissionTable();
-  initAIMaster();
-});
+  var ICONS = {
+    gear:
+      '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">' +
+        '<circle cx="12" cy="12" r="3.2" stroke="currentColor" stroke-width="1.8"/>' +
+        '<path d="M12 2.6v2.6M12 18.8v2.6M2.6 12h2.6M18.8 12h2.6M5.4 5.4l1.9 1.9' +
+        'M16.7 16.7l1.9 1.9M18.6 5.4l-1.9 1.9M7.3 16.7l-1.9 1.9" ' +
+        'stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>' +
+      "</svg>",
+    cone:
+      '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">' +
+        '<path d="M7 4h3l4 16h3" stroke="currentColor" stroke-width="1.8" ' +
+        'stroke-linecap="round" stroke-linejoin="round"/>' +
+        '<path d="M6.4 9h11M5.6 14h11" stroke="currentColor" stroke-width="1.6" ' +
+        'stroke-linecap="round" opacity=".65"/>' +
+      "</svg>",
+    bolt:
+      '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">' +
+        '<path d="M13.4 2.4L5.6 13.2h5.2l-1.4 8.4 8-11.2h-5.3l1.3-8z" ' +
+        'stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>' +
+      "</svg>",
+    stick:
+      '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">' +
+        '<circle cx="12" cy="5" r="2" stroke="currentColor" stroke-width="1.8"/>' +
+        '<path d="M12 7v11M9 21h6" stroke="currentColor" stroke-width="1.8" ' +
+        'stroke-linecap="round"/>' +
+      "</svg>"
+  };
+
+  function barClass(value) {
+    if (value >= 82) return "g";
+    if (value >= 65) return "b";
+    if (value >= 45) return "a";
+    return "r";
+  }
+
+  function metricCell(label, value) {
+    return '<td data-label="' + label + '">' +
+      '<div class="metric">' +
+        '<div class="bar"><i class="' + barClass(value) + '" data-w="' + value + '"></i></div>' +
+        '<span>' + value + "</span>" +
+      "</div>" +
+    "</td>";
+  }
+
+  var transmissionBody = document.getElementById("transmissionBody");
+
+  if (transmissionBody) {
+    var rowsHtml = TRANSMISSIONS.map(function (t) {
+      return "<tr>" +
+        '<td class="name-cell" data-label="Трансмиссия">' +
+          '<div class="t-name">' +
+            '<span class="t-ico">' + (ICONS[t.icon] || "") + "</span>" +
+            "<span><b>" + t.name + "</b><small>" + t.sub + "</small></span>" +
+          "</div>" +
+        "</td>" +
+        metricCell("Надёжность", t.reliability) +
+        metricCell("Плавность", t.smoothness) +
+        metricCell("Динамика", t.dynamics) +
+        metricCell("Доступность ремонта", t.repair) +
+      "</tr>";
+    }).join("");
+
+    transmissionBody.innerHTML = rowsHtml;
+
+    var barsAnimated = false;
+    function animateBars() {
+      if (barsAnimated) return;
+      barsAnimated = true;
+      $$(".bar i", transmissionBody).forEach(function (bar) {
+        var w = bar.getAttribute("data-w");
+        setTimeout(function () { bar.style.width = w + "%"; }, 60);
+      });
+    }
+
+    if ("IntersectionObserver" in window) {
+      var tableObserver = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            animateBars();
+            tableObserver.disconnect();
+          }
+        });
+      }, { threshold: 0.15 });
+      tableObserver.observe(transmissionBody);
+    } else {
+      animateBars();
+    }
+  }
+
+  /* =========================================================
+     4. AI-МАСТЕР
+     ========================================================= */
+  var state = { mode: null, charging: null, horizon: null, priority: null };
+
+  var wizardGrid = document.getElementById("wizardGrid");
+  var calcBtn = document.getElementById("calcBtn");
+  var resultZone = document.getElementById("resultZone");
+  var wizardHint = document.getElementById("wizardHint");
+
+  var MODE_TEXT = { city: "город с пробками", highway: "трасса", mixed: "смешанный цикл", offroad: "бездорожье" };
+  var HORIZON_TEXT = {
+    short: "1–2 года (быстрая смена авто)",
+    mid: "3–5 лет (среднесрочное владение)",
+    long: "5+ лет (долгосрочное владение)"
+  };
+  var ENGINE_LABEL = {
+    petrol: "Бензиновый ДВС (атмосферный / турбо)",
+    diesel: "Турбодизель",
+    hybrid: "Гибрид (HEV / PHEV)",
+    electric: "Электромобиль (BEV)"
+  };
+
+  if (wizardGrid) {
+    wizardGrid.addEventListener("click", function (e) {
+      var btn = e.target.closest(".option");
+      if (!btn) return;
+      var stepKey = btn.getAttribute("data-step");
+      var value = btn.getAttribute("data-value");
+
+      $$('.option[data-step="' + stepKey + '"]', wizardGrid).forEach(function (el) {
+        el.classList.remove("active");
+      });
+      btn.classList.add("active");
+      state[stepKey] = value;
+
+      var stepBox = btn.closest(".step");
+      if (stepBox) stepBox.classList.remove("invalid");
+
+      var answered = Object.keys(state).filter(function (k) { return state[k]; }).length;
+      if (wizardHint) wizardHint.textContent = "Заполнено " + answered + " из 4 шагов";
+    });
+  }
+
+  function scoreEngines(s) {
+    var score = { petrol: 0, diesel: 0, hybrid: 0, electric: 0 };
+
+    if (s.mode === "city")         { score.petrol += 1; score.hybrid += 3; score.electric += 3; }
+    else if (s.mode === "highway") { score.petrol += 2; score.diesel += 3; score.hybrid += 1; score.electric += 1; }
+    else if (s.mode === "mixed")   { score.petrol += 2; score.diesel += 2; score.hybrid += 2; score.electric += 1; }
+    else if (s.mode === "offroad") { score.petrol += 2; score.diesel += 4; score.electric -= 4; }
+
+    if (s.charging === "yes") { score.electric += 4; score.hybrid += 2; }
+    else                      { score.electric -= 6; }
+
+    if (s.horizon === "short")      { score.hybrid += 1; score.electric += 1; }
+    else if (s.horizon === "mid")   { score.petrol += 1; score.diesel += 1; }
+    else if (s.horizon === "long")  { score.petrol += 2; score.diesel += 2; score.electric -= 1; }
+
+    if (s.priority === "resource")     { score.petrol += 2; score.diesel += 2; score.hybrid -= 1; }
+    else if (s.priority === "dynamics"){ score.petrol += 2; score.electric += 2; score.hybrid += 1; score.diesel += 1; }
+    else if (s.priority === "economy") { score.hybrid += 3; score.electric += 2; score.diesel += 2; score.petrol -= 1; }
+
+    var best = "petrol";
+    Object.keys(score).forEach(function (k) { if (score[k] > score[best]) best = k; });
+    return best;
+  }
+
+  function pickGearbox(s, engine) {
+    if (engine === "electric") return "Одноступенчатый редуктор (у электромотора нет классической КПП)";
+    if (s.mode === "offroad") return "Классический гидротрансформаторный автомат (AT)";
+    if (s.priority === "dynamics") return "Робот DSG/DCT с двумя сцеплениями";
+    if (s.priority === "economy") {
+      return engine === "hybrid"
+        ? "Гибридная e-CVT (планетарный ряд + электромоторы)"
+        : "Вариатор CVT";
+    }
+    if (s.mode === "city") {
+      return engine === "hybrid"
+        ? "Гибридная e-CVT (планетарный ряд + электромоторы)"
+        : "Классический автомат (AT)";
+    }
+    return "Классический автомат (AT)";
+  }
+
+  function pickDrivetrain(s, engine) {
+    if (s.mode === "offroad") return "Полный привод 4WD с понижающей передачей и блокировкой";
+    if (engine === "electric" && s.priority === "dynamics") return "Полный привод e-AWD (два электромотора, по одному на ось)";
+    if (engine === "electric") return "Задний привод RWD (мотор на задней оси)";
+    if (s.priority === "dynamics") return "Полный привод AWD";
+    if (s.priority === "economy") return "Передний привод FWD";
+    if (s.mode === "city") return "Передний привод FWD";
+    return "Передний привод FWD (для трассовых седанов допустим RWD)";
+  }
+
+  function buildReason(s, engine) {
+    var parts = [];
+    parts.push("Режим «" + MODE_TEXT[s.mode] + "» задаёт базовые требования к тяге, " +
+      "тепловому режиму и характеру работы агрегатов.");
+
+    if (s.charging === "yes") {
+      parts.push("Доступ к розетке позволяет заряжаться дома или на работе — это открывает " +
+        "электротягу и подключаемые гибриды без риска «пустого бака».");
+    } else {
+      parts.push("Розетки нет, поэтому ставка сделана на силовую установку без внешней зарядки: " +
+        "инфраструктура АЗС полностью закрывает сценарий.");
+    }
+
+    if (s.priority === "resource") {
+      parts.push("Приоритет «максимальный ресурс и дешёвый ремонт» смещает выбор к простым, " +
+        "ремонтопригодным решениям с предсказуемым обслуживанием.");
+    } else if (s.priority === "dynamics") {
+      parts.push("Приоритет «динамика и технологии» требует быстрого отклика на педаль и " +
+        "современных алгоритмов управления — отсюда выбор в пользу более производительных узлов.");
+    } else {
+      parts.push("Приоритет «минимальный расход» выводит на первый план КПД установки " +
+        "и эффективность работы в наиболее частотном режиме движения.");
+    }
+
+    parts.push("Горизонт владения (" + HORIZON_TEXT[s.horizon] + ") учтён в оценке ресурса " +
+      "и остаточной стоимости: " +
+      (s.horizon === "long"
+        ? "на длинной дистанции важнее запас прочности, чем сиюминутная экономия."
+        : s.horizon === "short"
+          ? "на короткой дистанции допустимы более сложные, но экономичные технологии."
+          : "на среднем горизонте балансируются ресурс и эксплуатационные расходы."));
+
+    if (engine === "electric") {
+      parts.push("Итог: минимум обслуживания и самая низкая стоимость километра, при условии " +
+        "регулярной зарядки и запаса хода, покрывающего дневной пробег.");
+    } else if (engine === "hybrid") {
+      parts.push("Итог: лучший компромисс для города — электромотор берёт на себя пробки и старты, " +
+        "а ДВС работает в самом экономичном режиме.");
+    } else if (engine === "diesel") {
+      parts.push("Итог: максимальная тяга и минимальный расход на трассе и в тяжёлых условиях, " +
+        "при условии качественного топлива и регулярного обслуживания топливной системы.");
+    } else {
+      parts.push("Итог: сбалансированное решение с простым и недорогим обслуживанием " +
+        "в любом сервисе и предсказуемым поведением в любых условиях.");
+    }
+    return parts.join(" ");
+  }
+
+  function validateWizard() {
+    var missing = [];
+    ["mode", "charging", "horizon", "priority"].forEach(function (key) {
+      if (!state[key]) {
+        missing.push(key);
+        var box = wizardGrid.querySelector('.step[data-step="' + key + '"]');
+        if (box) box.classList.add("invalid");
+      }
+    });
+    return missing;
+  }
+
+  function renderResult(engine) {
+    if (!resultZone) return;
+    var gearbox = pickGearbox(state, engine);
+    var drivetrain = pickDrivetrain(state, engine);
+    var reason = buildReason(state, engine);
+
+    resultZone.innerHTML =
+      '<div class="result-card">' +
+        '<div class="result-head">' +
+          '<span class="badge-ico">' +
+            '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true">' +
+              '<path d="M12 2.5l2.2 6.1L20.5 10l-6.3 1.9L12 18l-2.2-6.1L3.5 10l6.3-1.4L12 2.5z" fill="#ffffff"/>' +
+            "</svg>" +
+          "</span>" +
+          "<div>" +
+            "<small>Рекомендуемая связка</small>" +
+            "<h3>Персональная конфигурация</h3>" +
+          "</div>" +
+        "</div>" +
+        '<div class="result-grid">' +
+          '<div class="result-item"><span>Двигатель</span><strong>' + ENGINE_LABEL[engine] + "</strong></div>" +
+          '<div class="result-item"><span>Коробка передач</span><strong>' + gearbox + "</strong></div>" +
+          '<div class="result-item"><span>Привод</span><strong>' + drivetrain + "</strong></div>" +
+        "</div>" +
+        '<div class="result-reason">' +
+          "<b>Инженерное обоснование</b>" +
+          "<p>" + reason + "</p>" +
+        "</div>" +
+        '<div class="result-cta">' +
+          '<a href="engines.html" class="btn btn-ghost btn-sm">Разбор двигателей</a>' +
+          '<a href="transmissions.html" class="btn btn-ghost btn-sm">Разбор КПП</a>' +
+          '<a href="drivetrain.html" class="btn btn-ghost btn-sm">Разбор приводов</a>' +
+        "</div>" +
+      "</div>";
+  }
+
+  if (calcBtn) {
+    calcBtn.addEventListener("click", function () {
+      var missing = validateWizard();
+
+      if (missing.length > 0) {
+        if (wizardHint) {
+          wizardHint.textContent = "Осталось ответить на " + missing.length +
+            " " + (missing.length === 1 ? "вопрос" : "вопроса");
+        }
+        if (resultZone) resultZone.innerHTML = "";
+        var firstStep = wizardGrid.querySelector('.step[data-step="' + missing[0] + '"]');
+        if (firstStep) firstStep.scrollIntoView({ behavior: "smooth", block: "center" });
+        return;
+      }
+
+      var originalHTML = calcBtn.innerHTML;
+      calcBtn.disabled = true;
+      calcBtn.innerHTML = '<span class="spin"></span> AI анализирует…';
+      if (wizardHint) wizardHint.textContent = "Сопоставляем параметры с инженерной базой…";
+
+      if (resultZone) {
+        resultZone.innerHTML =
+          '<div class="analyzing">' +
+            '<span>Обработка 4 параметров…</span>' +
+            '<span class="analyzing-bar"><i></i></span>' +
+          "</div>";
+      }
+
+      setTimeout(function () {
+        var engine = scoreEngines(state);
+        renderResult(engine);
+        calcBtn.disabled = false;
+        calcBtn.innerHTML = originalHTML;
+        if (wizardHint) wizardHint.textContent = "Готово. Конфигурацию можно пересчитать с другими ответами.";
+        if (resultZone) resultZone.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }, 500);
+    });
+  }
+
+})();

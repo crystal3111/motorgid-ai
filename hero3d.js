@@ -86,31 +86,43 @@
     if (!stage || typeof THREE === "undefined") return;
     if (oldSvg) oldSvg.style.display = "none";
 
-    var wrap = document.createElement("div");
-    wrap.style.cssText = "width:100%;height:340px;position:relative;cursor:grab;touch-action:none;border-radius:14px;overflow:hidden;";
-    (oldSvg && oldSvg.parentNode ? oldSvg.parentNode : stage).insertBefore(wrap, oldSvg || stage.firstChild);
+    var wrap = stage.querySelector(".car-3d-container");
+    if (!wrap) {
+      wrap = document.createElement("div");
+      wrap.className = "car-3d-container";
+      (oldSvg && oldSvg.parentNode ? oldSvg.parentNode : stage).insertBefore(wrap, oldSvg || stage.firstChild);
+    }
 
     var hint = document.createElement("div");
     hint.textContent = "360° CAD · вращайте мышью";
-    hint.style.cssText = "position:absolute;top:10px;right:12px;font-size:11px;font-weight:500;color:#64748b;background:rgba(255,255,255,.85);padding:4px 9px;border-radius:999px;border:1px solid rgba(148,163,184,.3);pointer-events:none;z-index:2;";
+    hint.style.cssText = "position:absolute;top:10px;right:12px;font-size:11px;font-weight:600;color:#64748b;background:rgba(255,255,255,.88);padding:4px 10px;border-radius:999px;border:1px solid rgba(148,163,184,.35);pointer-events:none;z-index:2;";
     wrap.appendChild(hint);
 
+    var w = wrap.clientWidth || 520;
+    var h = wrap.clientHeight || 360;
+
     var scene = new THREE.Scene();
-    var camera = new THREE.PerspectiveCamera(36, (wrap.clientWidth || 520) / 340, 0.1, 100);
+    var camera = new THREE.PerspectiveCamera(36, w / h, 0.1, 100);
     camera.position.set(-4.6, 2.15, 4.4);
     camera.lookAt(0, 0.72, 0);
 
     var renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-    renderer.setSize(wrap.clientWidth || 520, 340);
+    renderer.setSize(w, h);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     wrap.appendChild(renderer.domElement);
 
     scene.add(new THREE.AmbientLight(0xffffff, 0.95));
-    var l1 = new THREE.DirectionalLight(0x3b82f6, 1.4); l1.position.set(-5, 8, 6); scene.add(l1);
-    var l2 = new THREE.DirectionalLight(0x0ea5e9, 0.8); l2.position.set(6, 4, -5); scene.add(l2);
+    var l1 = new THREE.DirectionalLight(0x3b82f6, 1.4);
+    l1.position.set(-5, 8, 6);
+    scene.add(l1);
+    var l2 = new THREE.DirectionalLight(0x0ea5e9, 0.8);
+    l2.position.set(6, 4, -5);
+    scene.add(l2);
 
     var grid = new THREE.GridHelper(8.5, 22, 0x3b82f6, 0xcbd5e1);
-    grid.material.opacity = 0.4; grid.material.transparent = true; scene.add(grid);
+    grid.material.opacity = 0.4;
+    grid.material.transparent = true;
+    scene.add(grid);
 
     var carGroup = new THREE.Group();
     scene.add(carGroup);
@@ -118,25 +130,27 @@
     function buildMesh(car) {
       var g = new THREE.Group(), st = car.st, pos = [], idx = [], n = 8;
       for (var i = 0; i < st.length; i++) {
-        var s = st[i], r = [
-          [s.x,s.y[0],-s.w[0]],[s.x,s.y[1],-s.w[1]],[s.x,s.y[2],-s.w[2]],[s.x,s.y[3],-s.w[3]],
-          [s.x,s.y[3], s.w[3]],[s.x,s.y[2], s.w[2]],[s.x,s.y[1], s.w[1]],[s.x,s.y[0], s.w[0]]
+        var s = st[i];
+        var r = [
+          [s.x, s.y[0], -s.w[0]], [s.x, s.y[1], -s.w[1]], [s.x, s.y[2], -s.w[2]], [s.x, s.y[3], -s.w[3]],
+          [s.x, s.y[3],  s.w[3]], [s.x, s.y[2],  s.w[2]], [s.x, s.y[1],  s.w[1]], [s.x, s.y[0],  s.w[0]]
         ];
-        for (var k = 0; k < n; k++) pos.push(r[k][0], r[k][1], r[k][2]);
+        for (var k = 0; k < n; k++) { pos.push(r[k][0], r[k][1], r[k][2]); }
       }
       for (var i = 0; i < st.length - 1; i++) {
         var r1 = i * n, r2 = (i + 1) * n;
         for (var k = 0; k < n; k++) {
           var nk = (k + 1) % n;
-          idx.push(r1+k, r1+nk, r2+nk, r1+k, r2+nk, r2+k);
+          idx.push(r1 + k, r1 + nk, r2 + nk, r1 + k, r2 + nk, r2 + k);
         }
       }
       var last = (st.length - 1) * n;
-      for (var k = 1; k < n - 1; k++) { idx.push(0, k+1, k, last, last+k, last+k+1); }
+      for (var k = 1; k < n - 1; k++) { idx.push(0, k + 1, k, last, last + k, last + k + 1); }
 
       var geo = new THREE.BufferGeometry();
       geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
-      geo.setIndex(idx); geo.computeVertexNormals();
+      geo.setIndex(idx);
+      geo.computeVertexNormals();
 
       g.add(new THREE.Mesh(geo, new THREE.MeshPhongMaterial({ color: 0x1d4ed8, transparent: true, opacity: 0.14, side: THREE.DoubleSide, depthWrite: false })));
       var edgeMat = new THREE.LineBasicMaterial({ color: 0x1e40af, transparent: true, opacity: 0.88 });
@@ -146,11 +160,14 @@
       var sF = st[1], sR = st[st.length - 2], sM = st[4];
       [-1, 1].forEach(function (side) {
         var hl = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.06, 0.28), new THREE.MeshBasicMaterial({ color: 0x00d4ff }));
-        hl.position.set(sF.x - 0.04, sF.y[2] - 0.03, side * (sF.w[2] - 0.16)); g.add(hl);
+        hl.position.set(sF.x - 0.04, sF.y[2] - 0.03, side * (sF.w[2] - 0.16));
+        g.add(hl);
         var tl = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.06, 0.30), new THREE.MeshBasicMaterial({ color: 0xef4444 }));
-        tl.position.set(sR.x + 0.04, sR.y[2] - 0.03, side * (sR.w[2] - 0.16)); g.add(tl);
+        tl.position.set(sR.x + 0.04, sR.y[2] - 0.03, side * (sR.w[2] - 0.16));
+        g.add(tl);
         var mr = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(0.16, 0.10, 0.18)), edgeMat);
-        mr.position.set(sM.x - 0.15, sM.y[2] + 0.05, side * (sM.w[2] + 0.09)); g.add(mr);
+        mr.position.set(sM.x - 0.15, sM.y[2] + 0.05, side * (sM.w[2] + 0.09));
+        g.add(mr);
       });
 
       var engMat = new THREE.MeshPhongMaterial({ color: 0x0284c7, emissive: 0x0369a1, transparent: true, opacity: 0.55 });
@@ -158,84 +175,136 @@
       var engBox = new THREE.BoxGeometry(0.68, 0.44, 0.54);
       var eng = new THREE.Mesh(engBox, engMat);
       eng.position.set(car.wf + 0.05, car.r + 0.18, 0);
-      eng.add(new THREE.LineSegments(new THREE.EdgesGeometry(engBox), engEdge)); g.add(eng);
+      eng.add(new THREE.LineSegments(new THREE.EdgesGeometry(engBox), engEdge));
+      g.add(eng);
 
       var gbBox = new THREE.BoxGeometry(0.62, 0.28, 0.34);
       var gb = new THREE.Mesh(gbBox, engMat);
       gb.position.set(car.wf + 0.72, car.r + 0.06, 0);
-      gb.add(new THREE.LineSegments(new THREE.EdgesGeometry(gbBox), engEdge)); g.add(gb);
+      gb.add(new THREE.LineSegments(new THREE.EdgesGeometry(gbBox), engEdge));
+      g.add(gb);
 
       var batBox = new THREE.BoxGeometry((car.wr - car.wf) * 0.66, 0.09, 1.08);
       var bat = new THREE.Mesh(batBox, new THREE.MeshPhongMaterial({ color: car.ev ? 0x10b981 : 0x2563eb, emissive: car.ev ? 0x059669 : 0x1d4ed8, transparent: true, opacity: 0.48 }));
       bat.position.set((car.wf + car.wr) / 2 + 0.1, car.r - 0.08, 0);
       bat.add(new THREE.LineSegments(new THREE.EdgesGeometry(batBox), new THREE.LineBasicMaterial({ color: car.ev ? 0x34d399 : 0x60a5fa })));
-g.add(bat);
-var spinners = [], rad = car.r, ww = car.w;
-var tireMat = new THREE.LineBasicMaterial({ color: 0x0f172a }), rimMat = new THREE.LineBasicMaterial({ color: 0x2563eb });
-[{x:car.wf,z:-0.88},{x:car.wf,z:0.88},{x:car.wr,z:-0.88},{x:car.wr,z:0.88}].forEach(function (p) {
-var wh = new THREE.Group(); wh.position.set(p.x, rad, p.z);
-var sp = new THREE.Group();
-var tGeo = new THREE.CylinderGeometry(rad, rad, ww, 24); tGeo.rotateX(Math.PI / 2);
-sp.add(new THREE.LineSegments(new THREE.EdgesGeometry(tGeo, 15), tireMat));
-var rGeo = new THREE.CylinderGeometry(rad0.68, rad0.68, ww+0.01, 20, 1, true); rGeo.rotateX(Math.PI / 2);
-sp.add(new THREE.LineSegments(new THREE.EdgesGeometry(rGeo), rimMat));
-var pts = [], zOut = (p.z > 0 ? 1 : -1) * (ww * 0.51);
-for (var s = 0; s < 5; s++) { var a = (s/5)Math.PI2; pts.push(new THREE.Vector3(0,0,zOut), new THREE.Vector3(Math.cos(a)rad0.66, Math.sin(a)rad0.66, zOut)); }
-sp.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(pts), rimMat));
-wh.add(sp); spinners.push(sp);
-var brGeo = new THREE.CylinderGeometry(rad0.52, rad0.52, 0.04, 18); brGeo.rotateX(Math.PI / 2);
-wh.add(new THREE.Mesh(brGeo, new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.45 })));
-g.add(wh);
-});
-g.userData.spinners = spinners;
-return g;
-}
-var idx = 0, activeCar = buildMesh(CAR_TYPES[0]);
-carGroup.add(activeCar);
-function updateDots() {
-if (!dotsEl) return;
-Array.prototype.forEach.call(dotsEl.children, function (b, i) { b.classList.toggle("active", i === idx); });
-}
-function switchCar(n) {
-idx = n; carGroup.remove(activeCar); activeCar = buildMesh(CAR_TYPES[n]); carGroup.add(activeCar);
-if (labelEl) labelEl.textContent = CAR_TYPES[n].name;
-updateDots();
-}
-if (dotsEl) {
-dotsEl.innerHTML = "";
-CAR_TYPES.forEach(function (c, i) {
-var b = document.createElement("button"); b.type = "button"; b.title = c.name;
-b.addEventListener("click", function () { switchCar(i); resetTimer(); });
-dotsEl.appendChild(b);
-});
-updateDots();
-}
-var timer = null;
-function resetTimer() {
-if (timer) clearInterval(timer);
-timer = setInterval(function () { switchCar((idx + 1) % CAR_TYPES.length); }, 4000);
-}
-resetTimer();
-var drag = false, px = 0, py = 0, ry = 0.35, rx = 0, autoSpin = true;
-wrap.addEventListener("pointerdown", function (e) { drag = true; autoSpin = false; px = e.clientX; py = e.clientY; wrap.style.cursor = "grabbing"; });
-window.addEventListener("pointermove", function (e) {
-if (!drag) return;
-ry += (e.clientX - px) * 0.01; rx = Math.max(-0.25, Math.min(0.45, rx + (e.clientY - py) * 0.005));
-px = e.clientX; py = e.clientY;
-});
-window.addEventListener("pointerup", function () { if (!drag) return; drag = false; wrap.style.cursor = "grab"; setTimeout(function () { autoSpin = true; }, 2500); });
-(function loop() {
-requestAnimationFrame(loop);
-if (autoSpin) ry += 0.0045;
-carGroup.rotation.y += (ry - carGroup.rotation.y) * 0.1;
-carGroup.rotation.x += (rx - carGroup.rotation.x) * 0.1;
-if (activeCar.userData.spinners) activeCar.userData.spinners.forEach(function (s) { s.rotation.z += 0.035; });
-renderer.render(scene, camera);
-})();
-window.addEventListener("resize", function () {
-var nw = wrap.clientWidth || 520;
-camera.aspect = nw / 340; camera.updateProjectionMatrix(); renderer.setSize(nw, 340);
-});
-}
-start3D();
+      g.add(bat);
+
+      var spinners = [], rad = car.r, ww = car.w;
+      var tireMat = new THREE.LineBasicMaterial({ color: 0x0f172a });
+      var rimMat = new THREE.LineBasicMaterial({ color: 0x2563eb });
+      var wCoords = [
+        { x: car.wf, z: -0.88 },
+        { x: car.wf, z:  0.88 },
+        { x: car.wr, z: -0.88 },
+        { x: car.wr, z:  0.88 }
+      ];
+      wCoords.forEach(function (p) {
+        var wh = new THREE.Group();
+        wh.position.set(p.x, rad, p.z);
+        var sp = new THREE.Group();
+
+        var tGeo = new THREE.CylinderGeometry(rad, rad, ww, 24);
+        tGeo.rotateX(Math.PI / 2);
+        sp.add(new THREE.LineSegments(new THREE.EdgesGeometry(tGeo, 15), tireMat));
+
+        var rGeo = new THREE.CylinderGeometry(rad * 0.68, rad * 0.68, ww + 0.01, 20, 1, true);
+        rGeo.rotateX(Math.PI / 2);
+        sp.add(new THREE.LineSegments(new THREE.EdgesGeometry(rGeo), rimMat));
+
+        var pts = [];
+        var zOut = (p.z > 0 ? 1 : -1) * (ww * 0.51);
+        for (var s = 0; s < 5; s++) {
+          var a = (s / 5) * Math.PI * 2;
+          pts.push(new THREE.Vector3(0, 0, zOut));
+          pts.push(new THREE.Vector3(Math.cos(a) * rad * 0.66, Math.sin(a) * rad * 0.66, zOut));
+        }
+        sp.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(pts), rimMat));
+        wh.add(sp);
+        spinners.push(sp);
+
+        var brGeo = new THREE.CylinderGeometry(rad * 0.52, rad * 0.52, 0.04, 18);
+        brGeo.rotateX(Math.PI / 2);
+        wh.add(new THREE.Mesh(brGeo, new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.45 })));
+        g.add(wh);
+      });
+
+      g.userData.spinners = spinners;
+      return g;
+    }
+
+    var idx = 0, activeCar = buildMesh(CAR_TYPES[0]);
+    carGroup.add(activeCar);
+
+    function updateDots() {
+      if (!dotsEl) return;
+      Array.prototype.forEach.call(dotsEl.children, function (b, i) { b.classList.toggle("active", i === idx); });
+    }
+    function switchCar(n) {
+      idx = n;
+      carGroup.remove(activeCar);
+      activeCar = buildMesh(CAR_TYPES[n]);
+      carGroup.add(activeCar);
+      if (labelEl) labelEl.textContent = CAR_TYPES[n].name;
+      updateDots();
+    }
+    if (dotsEl) {
+      dotsEl.innerHTML = "";
+      CAR_TYPES.forEach(function (c, i) {
+        var b = document.createElement("button");
+        b.type = "button";
+        b.title = c.name;
+        b.addEventListener("click", function () { switchCar(i); resetTimer(); });
+        dotsEl.appendChild(b);
+      });
+      updateDots();
+    }
+    var timer = null;
+    function resetTimer() {
+      if (timer) clearInterval(timer);
+      timer = setInterval(function () { switchCar((idx + 1) % CAR_TYPES.length); }, 4000);
+    }
+    resetTimer();
+
+    var drag = false, px = 0, py = 0, ry = 0.35, rx = 0, autoSpin = true;
+    wrap.addEventListener("pointerdown", function (e) {
+      drag = true; autoSpin = false; px = e.clientX; py = e.clientY; wrap.style.cursor = "grabbing";
+    });
+    window.addEventListener("pointermove", function (e) {
+      if (!drag) return;
+      ry += (e.clientX - px) * 0.01;
+      rx = Math.max(-0.25, Math.min(0.45, rx + (e.clientY - py) * 0.005));
+      px = e.clientX; py = e.clientY;
+    });
+    window.addEventListener("pointerup", function () {
+      if (!drag) return;
+      drag = false; wrap.style.cursor = "grab";
+      setTimeout(function () { autoSpin = true; }, 2500);
+    });
+
+    (function loop() {
+      requestAnimationFrame(loop);
+      if (autoSpin) ry += 0.0045;
+      carGroup.rotation.y += (ry - carGroup.rotation.y) * 0.1;
+      carGroup.rotation.x += (rx - carGroup.rotation.x) * 0.1;
+      if (activeCar.userData.spinners) {
+        activeCar.userData.spinners.forEach(function (s) { s.rotation.z += 0.035; });
+      }
+      renderer.render(scene, camera);
+    })();
+
+    window.addEventListener("resize", function () {
+      var nw = wrap.clientWidth || 520;
+      var nh = wrap.clientHeight || 360;
+      camera.aspect = nw / nh;
+      camera.updateProjectionMatrix();
+      renderer.setSize(nw, nh);
+    });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", start3D);
+  } else {
+    start3D();
+  }
 })();
