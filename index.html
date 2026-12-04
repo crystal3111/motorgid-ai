@@ -77,78 +77,499 @@
 <main>
 
 <!-- HERO -->
-<section class="hero">
-  <div class="container">
-    <div class="hero-inner">
+<!-- ============== HERO: ENGINEERING CHASSIS CONFIGURATOR ============== -->
+<section class="hero" id="hero">
+  <div class="hero__layout">
+    <div class="hero__text">
+      <span class="hero__eyebrow">CAD-сцена · инженерный профиль 03</span>
+      <h1 class="hero__title">Инженерный конфигуратор<br><span class="accent">шасси в X-Ray</span></h1>
+      <p class="hero__subtitle">
+        Вид сверху в изометрии 2.5D. Без маркетинга: силовой каркас, трансмиссия,
+        привод и потоки энергии — так, как это показывают диагностические дисплеи
+        европейских OEM.
+      </p>
+      <div class="hero__actions">
+        <a href="#wizard" class="btn btn--primary">Запустить AI-подбор</a>
+        <a href="#engines" class="btn btn--ghost">Изучить базу агрегатов</a>
+      </div>
+    </div>
 
-      <div class="hero-copy">
-        <div class="badge">
-          <span class="badge-ico">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-              <path d="M12 2l2.2 6.1L20.4 10l-6.2 1.9L12 18l-2.2-6.1L3.6 10l6.2-1.9L12 2z" fill="#ffffff"/>
-            </svg>
-          </span>
-          Интеллектуальный гид по технологиям авто
+    <div class="hero__configurator" id="chassisConfigurator">
+      <!-- Верхняя панель дисплея -->
+      <div class="display__header">
+        <div class="display__status">
+          <span class="dot dot--live"></span>
+          <span class="mono">LIVE · CHASSIS_TELEMETRY</span>
         </div>
-
-        <h1>
-          Выбирайте автомобиль<br>
-          по <span class="grad">инженерным данным</span>,<br>
-          а не по рекламе
-        </h1>
-
-        <p class="hero-sub">
-          МоторГид AI — независимая база знаний об устройстве автомобилей.
-          Разбираем двигатели, коробки передач и приводы простым языком, а AI-алгоритм
-          подбирает оптимальную связку агрегатов под ваш реальный сценарий езды.
-        </p>
-
-        <div class="hero-actions">
-          <a href="#wizard" class="btn btn-primary">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-              <path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z" fill="currentColor"/>
-              <circle cx="18.5" cy="18" r="2.2" fill="currentColor" opacity=".7"/>
-            </svg>
-            Запустить AI-подбор
-          </a>
-          <a href="#engines" class="btn btn-ghost">
-            Изучить базу агрегатов
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-              <path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2"
-                    stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
-          </a>
-        </div>
-
-        <div class="hero-stats">
-          <div class="stat"><b>4</b><span>типа силовых установок</span></div>
-          <div class="stat"><b>4</b><span>класса трансмиссий</span></div>
-          <div class="stat"><b>5</b><span>классов кузова в 3D-базе</span></div>
-          <div class="stat"><b>100%</b><span>независимая экспертиза</span></div>
+        <div class="display__coords mono">
+          <span>VIEW: TOP_ISO_2.5D</span>
+          <span>SCALE: 1:25</span>
+          <span id="displayPresetLabel">PRESET: ICE_FWD</span>
         </div>
       </div>
 
-      <div class="blueprint-wrap">
-        <div class="blueprint-topbar">
-          <span>CAD-сцена · инженерный профиль 03</span>
-          <span class="blueprint-dots"><i></i><i></i><i></i></span>
-        </div>
+      <!-- SVG-схема шасси -->
+      <div class="display__viewport">
+        <svg class="chassis-svg" viewBox="0 0 800 420" xmlns="http://www.w3.org/2000/svg" aria-label="Инженерная схема шасси">
+          <defs>
+            <!-- Сетка -->
+            <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse">
+              <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#1a2332" stroke-width="0.5"/>
+            </pattern>
+            <pattern id="gridMajor" width="100" height="100" patternUnits="userSpaceOnUse">
+              <path d="M 100 0 L 0 0 0 100" fill="none" stroke="#243044" stroke-width="0.8"/>
+            </pattern>
 
-        <div class="car-3d-container" id="car3dContainer"
-             aria-label="Интерактивная 3D-модель автомобиля. Зажмите и потяните, чтобы вращать."></div>
+            <!-- Градиенты -->
+            <linearGradient id="bodyGradient" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#2a3a52" stop-opacity="0.35"/>
+              <stop offset="100%" stop-color="#0f1824" stop-opacity="0.55"/>
+            </linearGradient>
+            <linearGradient id="batteryGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#00d4ff" stop-opacity="0.15"/>
+              <stop offset="50%" stop-color="#00d4ff" stop-opacity="0.35"/>
+              <stop offset="100%" stop-color="#00d4ff" stop-opacity="0.15"/>
+            </linearGradient>
+            <radialGradient id="engineGlow">
+              <stop offset="0%" stop-color="#ffb800" stop-opacity="0.6"/>
+              <stop offset="100%" stop-color="#ffb800" stop-opacity="0"/>
+            </radialGradient>
+            <radialGradient id="motorGlow">
+              <stop offset="0%" stop-color="#00d4ff" stop-opacity="0.7"/>
+              <stop offset="100%" stop-color="#00d4ff" stop-opacity="0"/>
+            </radialGradient>
 
-        <div class="blueprint-caption">
-          <div class="body-label-group">
-            <span class="body-label-key">Кузов</span>
-            <span class="body-label" id="heroBodyLabel">Бизнес-седан</span>
-          </div>
-          <div class="body-dots" id="heroBodyDots" role="tablist" aria-label="Класс кузова"></div>
+            <!-- Маркер стрелки -->
+            <marker id="arrowCyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M 0 0 L 10 5 L 0 10 z" fill="#00d4ff"/>
+            </marker>
+            <marker id="arrowAmber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M 0 0 L 10 5 L 0 10 z" fill="#ffb800"/>
+            </marker>
+
+            <!-- Свечение -->
+            <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+              <feGaussianBlur stdDeviation="2.5" result="blur"/>
+              <feMerge>
+                <feMergeNode in="blur"/>
+                <feMergeNode in="SourceGraphic"/>
+              </feMerge>
+            </filter>
+          </defs>
+
+          <!-- Фон-сетка -->
+          <rect width="800" height="420" fill="url(#grid)"/>
+          <rect width="800" height="420" fill="url(#gridMajor)"/>
+
+          <!-- Осевые линии -->
+          <line x1="0" y1="210" x2="800" y2="210" stroke="#2a3a52" stroke-width="0.5" stroke-dasharray="4 4"/>
+          <line x1="400" y1="0" x2="400" y2="420" stroke="#2a3a52" stroke-width="0.5" stroke-dasharray="4 4"/>
+
+          <!-- Контуры размеров -->
+          <g class="dimensions mono" fill="#4a5a72" font-size="9">
+            <line x1="60" y1="390" x2="740" y2="390" stroke="#4a5a72" stroke-width="0.5"/>
+            <text x="400" y="405" text-anchor="middle">4850 mm</text>
+            <line x1="50" y1="90" x2="50" y2="330" stroke="#4a5a72" stroke-width="0.5"/>
+            <text x="30" y="210" text-anchor="middle" transform="rotate(-90 30 210)">1850 mm</text>
+          </g>
+
+          <!-- ============ КУЗОВ (полупрозрачный, с перспективой 2.5D) ============ -->
+          <g id="car-body">
+            <!-- Тень -->
+            <ellipse cx="400" cy="340" rx="340" ry="18" fill="#000" opacity="0.4"/>
+
+            <!-- Основной контур кузова (вид сверху, лёгкая 2.5D-перспектива: перед чуть уже) -->
+            <path class="body-outline" d="
+              M 110 140
+              Q 90 145 85 170
+              L 75 260
+              Q 78 290 110 295
+              L 170 300
+              Q 200 305 230 305
+              L 580 305
+              Q 630 305 660 300
+              L 700 295
+              Q 725 290 728 260
+              L 720 170
+              Q 715 145 695 140
+              L 640 130
+              Q 610 125 580 125
+              L 230 125
+              Q 200 125 170 130
+              Z"
+              fill="url(#bodyGradient)"
+              stroke="#4a6a8f"
+              stroke-width="1.2"
+              opacity="0.85"/>
+
+            <!-- Линия стёкол (капот / лобовое / крыша / заднее стекло / багажник) -->
+            <path class="body-glass" d="
+              M 140 155
+              L 220 150
+              L 260 148
+              L 540 148
+              L 590 150
+              L 670 155"
+              fill="none" stroke="#5a7a9f" stroke-width="0.8" opacity="0.7"/>
+            <path class="body-glass" d="
+              M 140 275
+              L 220 280
+              L 260 282
+              L 540 282
+              L 590 280
+              L 670 275"
+              fill="none" stroke="#5a7a9f" stroke-width="0.8" opacity="0.7"/>
+
+            <!-- Лобовое стекло -->
+            <path d="M 220 150 L 260 148 L 260 282 L 220 280 Z"
+                  fill="#0a1420" stroke="#5a7a9f" stroke-width="0.6" opacity="0.5"/>
+            <!-- Крыша -->
+            <path d="M 260 148 L 540 148 L 540 282 L 260 282 Z"
+                  fill="#0a1420" stroke="#5a7a9f" stroke-width="0.6" opacity="0.35"/>
+            <!-- Заднее стекло -->
+            <path d="M 540 148 L 590 150 L 590 280 L 540 282 Z"
+                  fill="#0a1420" stroke="#5a7a9f" stroke-width="0.6" opacity="0.5"/>
+
+            <!-- Силовой каркас (рёбра жёсткости) -->
+            <g class="frame" stroke="#3a5a7f" stroke-width="0.6" fill="none" opacity="0.55">
+              <line x1="120" y1="215" x2="700" y2="215"/>
+              <line x1="260" y1="130" x2="260" y2="300"/>
+              <line x1="540" y1="130" x2="540" y2="300"/>
+              <path d="M 170 140 L 220 215 L 170 290"/>
+              <path d="M 640 140 L 590 215 L 640 290"/>
+              <rect x="280" y="160" width="240" height="110" rx="4"/>
+            </g>
+          </g>
+
+          <!-- ============ КОЛЁСА + ТОРМОЗА ============ -->
+          <g id="wheels">
+            <!-- Переднее левое -->
+            <g class="wheel" data-node="wheel-fl" transform="translate(170, 125)">
+              <rect x="-28" y="-14" width="56" height="28" rx="4" fill="#0a0e14" stroke="#5a7a9f" stroke-width="1"/>
+              <circle cx="0" cy="0" r="10" fill="none" stroke="#4a6a8f" stroke-width="0.8"/>
+              <circle cx="0" cy="0" r="6" fill="none" stroke="#3a5a7f" stroke-width="0.5"/>
+              <!-- Суппорт -->
+              <rect x="-12" y="-5" width="8" height="10" fill="#c0392b" opacity="0.85"/>
+            </g>
+            <!-- Переднее правое -->
+            <g class="wheel" data-node="wheel-fr" transform="translate(170, 305)">
+              <rect x="-28" y="-14" width="56" height="28" rx="4" fill="#0a0e14" stroke="#5a7a9f" stroke-width="1"/>
+              <circle cx="0" cy="0" r="10" fill="none" stroke="#4a6a8f" stroke-width="0.8"/>
+              <circle cx="0" cy="0" r="6" fill="none" stroke="#3a5a7f" stroke-width="0.5"/>
+              <rect x="-12" y="-5" width="8" height="10" fill="#c0392b" opacity="0.85"/>
+            </g>
+            <!-- Заднее левое -->
+            <g class="wheel" data-node="wheel-rl" transform="translate(620, 125)">
+              <rect x="-28" y="-14" width="56" height="28" rx="4" fill="#0a0e14" stroke="#5a7a9f" stroke-width="1"/>
+              <circle cx="0" cy="0" r="10" fill="none" stroke="#4a6a8f" stroke-width="0.8"/>
+              <circle cx="0" cy="0" r="6" fill="none" stroke="#3a5a7f" stroke-width="0.5"/>
+              <rect x="-12" y="-5" width="8" height="10" fill="#c0392b" opacity="0.85"/>
+            </g>
+            <!-- Заднее правое -->
+            <g class="wheel" data-node="wheel-rr" transform="translate(620, 305)">
+              <rect x="-28" y="-14" width="56" height="28" rx="4" fill="#0a0e14" stroke="#5a7a9f" stroke-width="1"/>
+              <circle cx="0" cy="0" r="10" fill="none" stroke="#4a6a8f" stroke-width="0.8"/>
+              <circle cx="0" cy="0" r="6" fill="none" stroke="#3a5a7f" stroke-width="0.5"/>
+              <rect x="-12" y="-5" width="8" height="10" fill="#c0392b" opacity="0.85"/>
+            </g>
+          </g>
+
+          <!-- ============ РУЛЕВАЯ РЕЙКА ============ -->
+          <g id="steering" data-node="steering">
+            <line x1="170" y1="140" x2="170" y2="290" stroke="#8fa4bf" stroke-width="1.5" opacity="0.7"/>
+            <circle cx="170" cy="140" r="3" fill="#8fa4bf"/>
+            <circle cx="170" cy="290" r="3" fill="#8fa4bf"/>
+            <circle cx="195" cy="215" r="7" fill="none" stroke="#8fa4bf" stroke-width="1"/>
+            <line x1="170" y1="215" x2="188" y2="215" stroke="#8fa4bf" stroke-width="1"/>
+          </g>
+
+          <!-- ============ ВЫХЛОПНАЯ ТРАССА (только для ДВС) ============ -->
+          <g id="exhaust" class="powertrain-part" data-node="exhaust">
+            <path d="M 230 250 Q 350 265 470 265 T 680 260"
+                  fill="none" stroke="#7a5a3f" stroke-width="3" opacity="0.6" stroke-linecap="round"/>
+            <path d="M 230 250 Q 350 265 470 265 T 680 260"
+                  fill="none" stroke="#a07a4f" stroke-width="1" opacity="0.9" stroke-linecap="round"/>
+            <circle cx="690" cy="260" r="4" fill="#2a1a0f" stroke="#a07a4f" stroke-width="1"/>
+          </g>
+
+          <!-- ==================== ПРЕСЕТ 1: ДВС + АКПП FWD ==================== -->
+          <g id="powertrain-fwd" class="powertrain" data-preset="fwd">
+            <!-- ДВС (поперечный 4-цилиндровый) -->
+            <g data-node="engine" class="node node--engine">
+              <rect x="195" y="170" width="70" height="90" rx="4"
+                    fill="#1a1408" stroke="#ffb800" stroke-width="1.2" opacity="0.85"/>
+              <circle cx="230" cy="215" r="28" fill="url(#engineGlow)"/>
+              <!-- Цилиндры -->
+              <g stroke="#ffb800" stroke-width="0.8" fill="none" opacity="0.9">
+                <rect x="205" y="180" width="12" height="18" rx="1"/>
+                <rect x="220" y="180" width="12" height="18" rx="1"/>
+                <rect x="235" y="180" width="12" height="18" rx="1"/>
+                <rect x="250" y="180" width="12" height="18" rx="1"/>
+              </g>
+              <text x="230" y="250" text-anchor="middle" class="mono" fill="#ffb800" font-size="8">2.0T I4</text>
+            </g>
+
+            <!-- АКПП -->
+            <g data-node="gearbox" class="node node--gearbox">
+              <rect x="270" y="195" width="40" height="45" rx="3"
+                    fill="#1a0f08" stroke="#ffb800" stroke-width="1" opacity="0.85"/>
+              <text x="290" y="222" text-anchor="middle" class="mono" fill="#ffb800" font-size="7">8AT</text>
+            </g>
+
+            <!-- Приводные валы к передним колёсам -->
+            <g class="drive-shafts">
+              <line x1="270" y1="205" x2="198" y2="140" stroke="#ffb800" stroke-width="1.5" opacity="0.8"/>
+              <line x1="270" y1="230" x2="198" y2="290" stroke="#ffb800" stroke-width="1.5" opacity="0.8"/>
+            </g>
+
+            <!-- Векторы тяги на передние колёса -->
+            <g class="torque-vectors">
+              <path d="M 170 125 L 130 125" stroke="#00d4ff" stroke-width="2" marker-end="url(#arrowCyan)" class="flow flow--forward" filter="url(#glow)"/>
+              <path d="M 170 305 L 130 305" stroke="#00d4ff" stroke-width="2" marker-end="url(#arrowCyan)" class="flow flow--forward" filter="url(#glow)"/>
+            </g>
+          </g>
+
+          <!-- ==================== ПРЕСЕТ 2: ТУРБОДИЗЕЛЬ + 4WD ==================== -->
+          <g id="powertrain-4wd" class="powertrain hidden" data-preset="4wd">
+            <!-- ДВС -->
+            <g data-node="engine" class="node node--engine">
+              <rect x="195" y="170" width="70" height="90" rx="4"
+                    fill="#1a1408" stroke="#ffb800" stroke-width="1.2" opacity="0.85"/>
+              <circle cx="230" cy="215" r="28" fill="url(#engineGlow)"/>
+              <g stroke="#ffb800" stroke-width="0.8" fill="none" opacity="0.9">
+                <rect x="205" y="180" width="12" height="18" rx="1"/>
+                <rect x="220" y="180" width="12" height="18" rx="1"/>
+                <rect x="235" y="180" width="12" height="18" rx="1"/>
+                <rect x="250" y="180" width="12" height="18" rx="1"/>
+              </g>
+              <text x="230" y="250" text-anchor="middle" class="mono" fill="#ffb800" font-size="8">2.0D I4</text>
+            </g>
+
+            <!-- АКПП -->
+            <g data-node="gearbox" class="node node--gearbox">
+              <rect x="270" y="195" width="40" height="45" rx="3"
+                    fill="#1a0f08" stroke="#ffb800" stroke-width="1" opacity="0.85"/>
+              <text x="290" y="222" text-anchor="middle" class="mono" fill="#ffb800" font-size="7">8AT</text>
+            </g>
+
+            <!-- Раздаточная коробка / муфта -->
+            <g data-node="clutch" class="node node--clutch">
+              <rect x="315" y="200" width="35" height="35" rx="3"
+                    fill="#0f1a2a" stroke="#00d4ff" stroke-width="1.2" opacity="0.9"/>
+              <circle cx="332" cy="217" r="10" fill="none" stroke="#00d4ff" stroke-width="0.8"/>
+              <text x="332" y="250" text-anchor="middle" class="mono" fill="#00d4ff" font-size="7">TOD</text>
+            </g>
+
+            <!-- Карданный вал -->
+            <line x1="350" y1="217" x2="580" y2="217" stroke="#00d4ff" stroke-width="2" opacity="0.85" class="flow flow--pulse"/>
+
+            <!-- Задний редуктор -->
+            <g data-node="rear-diff" class="node node--diff">
+              <circle cx="600" cy="217" r="14" fill="#0f1a2a" stroke="#00d4ff" stroke-width="1.2"/>
+              <circle cx="600" cy="217" r="6" fill="none" stroke="#00d4ff" stroke-width="0.8"/>
+            </g>
+
+            <!-- Приводные валы -->
+            <g class="drive-shafts">
+              <line x1="270" y1="205" x2="198" y2="140" stroke="#ffb800" stroke-width="1.5" opacity="0.8"/>
+              <line x1="270" y1="230" x2="198" y2="290" stroke="#ffb800" stroke-width="1.5" opacity="0.8"/>
+              <line x1="600" y1="203" x2="620" y2="140" stroke="#00d4ff" stroke-width="1.5" opacity="0.8"/>
+              <line x1="600" y1="231" x2="620" y2="290" stroke="#00d4ff" stroke-width="1.5" opacity="0.8"/>
+            </g>
+
+            <!-- Векторы тяги на все 4 колеса -->
+            <g class="torque-vectors">
+              <path d="M 170 125 L 130 125" stroke="#00d4ff" stroke-width="2" marker-end="url(#arrowCyan)" class="flow flow--forward" filter="url(#glow)"/>
+              <path d="M 170 305 L 130 305" stroke="#00d4ff" stroke-width="2" marker-end="url(#arrowCyan)" class="flow flow--forward" filter="url(#glow)"/>
+              <path d="M 620 125 L 660 125" stroke="#00d4ff" stroke-width="2" marker-end="url(#arrowCyan)" class="flow flow--forward" filter="url(#glow)"/>
+              <path d="M 620 305 L 660 305" stroke="#00d4ff" stroke-width="2" marker-end="url(#arrowCyan)" class="flow flow--forward" filter="url(#glow)"/>
+            </g>
+          </g>
+
+          <!-- ==================== ПРЕСЕТ 3: ГИБРИД ==================== -->
+          <g id="powertrain-hybrid" class="powertrain hidden" data-preset="hybrid">
+            <!-- Компактный ДВС + генератор спереди -->
+            <g data-node="engine" class="node node--engine">
+              <rect x="195" y="180" width="55" height="70" rx="3"
+                    fill="#1a1408" stroke="#ffb800" stroke-width="1.2" opacity="0.85"/>
+              <g stroke="#ffb800" stroke-width="0.8" fill="none" opacity="0.9">
+                <rect x="203" y="188" width="10" height="14" rx="1"/>
+                <rect x="216" y="188" width="10" height="14" rx="1"/>
+                <rect x="229" y="188" width="10" height="14" rx="1"/>
+              </g>
+              <text x="222" y="242" text-anchor="middle" class="mono" fill="#ffb800" font-size="7">1.5T+G</text>
+            </g>
+
+            <!-- Тяговая батарея под полом (бирюзовая) -->
+            <g data-node="battery" class="node node--battery">
+              <rect x="280" y="170" width="260" height="90" rx="6"
+                    fill="url(#batteryGradient)" stroke="#00d4ff" stroke-width="1.5" opacity="0.9"/>
+              <!-- Ячейки -->
+              <g stroke="#00d4ff" stroke-width="0.4" fill="none" opacity="0.6">
+                <line x1="310" y1="170" x2="310" y2="260"/>
+                <line x1="340" y1="170" x2="340" y2="260"/>
+                <line x1="370" y1="170" x2="370" y2="260"/>
+                <line x1="400" y1="170" x2="400" y2="260"/>
+                <line x1="430" y1="170" x2="430" y2="260"/>
+                <line x1="460" y1="170" x2="460" y2="260"/>
+                <line x1="490" y1="170" x2="490" y2="260"/>
+                <line x1="520" y1="170" x2="520" y2="260"/>
+                <line x1="280" y1="200" x2="540" y2="200"/>
+                <line x1="280" y1="230" x2="540" y2="230"/>
+              </g>
+              <text x="410" y="220" text-anchor="middle" class="mono" fill="#00d4ff" font-size="10" font-weight="bold">HV BATTERY · 18 kWh</text>
+            </g>
+
+            <!-- Передний электромотор -->
+            <g data-node="motor-front" class="node node--motor">
+              <circle cx="170" cy="215" r="16" fill="#0a1a24" stroke="#00d4ff" stroke-width="1.5"/>
+              <circle cx="170" cy="215" r="8" fill="url(#motorGlow)"/>
+              <circle cx="170" cy="215" r="4" fill="none" stroke="#00d4ff" stroke-width="0.8"/>
+            </g>
+
+            <!-- Задний электромотор -->
+            <g data-node="motor-rear" class="node node--motor">
+              <circle cx="620" cy="215" r="16" fill="#0a1a24" stroke="#00d4ff" stroke-width="1.5"/>
+              <circle cx="620" cy="215" r="8" fill="url(#motorGlow)"/>
+              <circle cx="620" cy="215" r="4" fill="none" stroke="#00d4ff" stroke-width="0.8"/>
+            </g>
+
+            <!-- Потоки энергии (анимированные) -->
+            <g class="energy-flows">
+              <path d="M 250 215 L 280 215" stroke="#00d4ff" stroke-width="2" stroke-dasharray="4 3" class="flow flow--energy"/>
+              <path d="M 250 215 Q 210 215 186 215" stroke="#00d4ff" stroke-width="2" stroke-dasharray="4 3" class="flow flow--energy"/>
+              <path d="M 540 215 Q 580 215 604 215" stroke="#00d4ff" stroke-width="2" stroke-dasharray="4 3" class="flow flow--energy"/>
+            </g>
+
+            <!-- Векторы тяги -->
+            <g class="torque-vectors">
+              <path d="M 170 125 L 130 125" stroke="#00d4ff" stroke-width="2" marker-end="url(#arrowCyan)" class="flow flow--forward" filter="url(#glow)"/>
+              <path d="M 170 305 L 130 305" stroke="#00d4ff" stroke-width="2" marker-end="url(#arrowCyan)" class="flow flow--forward" filter="url(#glow)"/>
+              <path d="M 620 125 L 660 125" stroke="#00d4ff" stroke-width="2" marker-end="url(#arrowCyan)" class="flow flow--forward" filter="url(#glow)"/>
+              <path d="M 620 305 L 660 305" stroke="#00d4ff" stroke-width="2" marker-end="url(#arrowCyan)" class="flow flow--forward" filter="url(#glow)"/>
+            </g>
+          </g>
+
+          <!-- ==================== ПРЕСЕТ 4: ЭЛЕКТРОМОБИЛЬ e-AWD ==================== -->
+          <g id="powertrain-ev" class="powertrain hidden" data-preset="ev">
+            <!-- Скейтборд-батарея на всё днище -->
+            <g data-node="battery" class="node node--battery">
+              <rect x="180" y="155" width="440" height="120" rx="8"
+                    fill="url(#batteryGradient)" stroke="#00d4ff" stroke-width="1.8" opacity="0.95"/>
+              <!-- Ячейки (плотная сетка) -->
+              <g stroke="#00d4ff" stroke-width="0.3" fill="none" opacity="0.55">
+                <line x1="210" y1="155" x2="210" y2="275"/>
+                <line x1="240" y1="155" x2="240" y2="275"/>
+                <line x1="270" y1="155" x2="270" y2="275"/>
+                <line x1="300" y1="155" x2="300" y2="275"/>
+                <line x1="330" y1="155" x2="330" y2="275"/>
+                <line x1="360" y1="155" x2="360" y2="275"/>
+                <line x1="390" y1="155" x2="390" y2="275"/>
+                <line x1="420" y1="155" x2="420" y2="275"/>
+                <line x1="450" y1="155" x2="450" y2="275"/>
+                <line x1="480" y1="155" x2="480" y2="275"/>
+                <line x1="510" y1="155" x2="510" y2="275"/>
+                <line x1="540" y1="155" x2="540" y2="275"/>
+                <line x1="570" y1="155" x2="570" y2="275"/>
+                <line x1="180" y1="185" x2="620" y2="185"/>
+                <line x1="180" y1="215" x2="620" y2="215"/>
+                <line x1="180" y1="245" x2="620" y2="245"/>
+              </g>
+              <text x="400" y="220" text-anchor="middle" class="mono" fill="#00d4ff" font-size="12" font-weight="bold">SKATEBOARD · 100 kWh</text>
+            </g>
+
+            <!-- Передний электромотор -->
+            <g data-node="motor-front" class="node node--motor">
+              <circle cx="155" cy="215" r="20" fill="#0a1a24" stroke="#00d4ff" stroke-width="1.8"/>
+              <circle cx="155" cy="215" r="10" fill="url(#motorGlow)"/>
+              <circle cx="155" cy="215" r="5" fill="none" stroke="#00d4ff" stroke-width="1"/>
+              <text x="155" y="195" text-anchor="middle" class="mono" fill="#00d4ff" font-size="8">EM-F 160kW</text>
+            </g>
+
+            <!-- Задний электромотор -->
+            <g data-node="motor-rear" class="node node--motor">
+              <circle cx="645" cy="215" r="20" fill="#0a1a24" stroke="#00d4ff" stroke-width="1.8"/>
+              <circle cx="645" cy="215" r="10" fill="url(#motorGlow)"/>
+              <circle cx="645" cy="215" r="5" fill="none" stroke="#00d4ff" stroke-width="1"/>
+              <text x="645" y="195" text-anchor="middle" class="mono" fill="#00d4ff" font-size="8">EM-R 220kW</text>
+            </g>
+
+            <!-- Потоки энергии от батареи к моторам -->
+            <g class="energy-flows">
+              <path d="M 180 215 L 175 215" stroke="#00d4ff" stroke-width="2.5" stroke-dasharray="5 3" class="flow flow--energy"/>
+              <path d="M 620 215 L 625 215" stroke="#00d4ff" stroke-width="2.5" stroke-dasharray="5 3" class="flow flow--energy"/>
+            </g>
+
+            <!-- Векторы тяги -->
+            <g class="torque-vectors">
+              <path d="M 155 125 L 115 125" stroke="#00d4ff" stroke-width="2" marker-end="url(#arrowCyan)" class="flow flow--forward" filter="url(#glow)"/>
+              <path d="M 155 305 L 115 305" stroke="#00d4ff" stroke-width="2" marker-end="url(#arrowCyan)" class="flow flow--forward" filter="url(#glow)"/>
+              <path d="M 645 125 L 685 125" stroke="#00d4ff" stroke-width="2" marker-end="url(#arrowCyan)" class="flow flow--forward" filter="url(#glow)"/>
+              <path d="M 645 305 L 685 305" stroke="#00d4ff" stroke-width="2" marker-end="url(#arrowCyan)" class="flow flow--forward" filter="url(#glow)"/>
+            </g>
+          </g>
+
+          <!-- Подписи узлов (появляются при hover) -->
+          <g id="nodeLabels" class="mono" font-size="9" fill="#8fa4bf" pointer-events="none"></g>
+        </svg>
+
+        <!-- Легенда -->
+        <div class="display__legend">
+          <div class="legend-item"><span class="legend-dot legend-dot--amber"></span>ДВС / механика</div>
+          <div class="legend-item"><span class="legend-dot legend-dot--cyan"></span>Электро / привод</div>
+          <div class="legend-item"><span class="legend-dot legend-dot--red"></span>Тормозная система</div>
         </div>
       </div>
 
+      <!-- Переключатель пресетов -->
+      <div class="presets" role="tablist" aria-label="Выбор компоновки">
+        <button class="preset preset--active" data-preset="fwd" role="tab" aria-selected="true">
+          <span class="preset__index">01</span>
+          <span class="preset__title">ДВС + АКПП · FWD</span>
+          <span class="preset__sub">Поперечный 2.0T, передний привод</span>
+        </button>
+        <button class="preset" data-preset="4wd" role="tab" aria-selected="false">
+          <span class="preset__index">02</span>
+          <span class="preset__title">Турбодизель · 4WD</span>
+          <span class="preset__sub">Муфта TOD, кардан, задний редуктор</span>
+        </button>
+        <button class="preset" data-preset="hybrid" role="tab" aria-selected="false">
+          <span class="preset__index">03</span>
+          <span class="preset__title">Последовательный гибрид</span>
+          <span class="preset__sub">ДВС + генератор + HV-батарея + 2 EM</span>
+        </button>
+        <button class="preset" data-preset="ev" role="tab" aria-selected="false">
+          <span class="preset__index">04</span>
+          <span class="preset__title">Электромобиль · e-AWD</span>
+          <span class="preset__sub">Скейтборд 100 kWh, 2 электромотора</span>
+        </button>
+      </div>
+
+      <!-- Панель инженерной справки -->
+      <div class="spec-panel hidden" id="specPanel" aria-live="polite">
+        <div class="spec-panel__header">
+          <span class="mono spec-panel__tag" id="specTag">NODE_DATA</span>
+          <button class="spec-panel__close" id="specClose" aria-label="Закрыть">×</button>
+        </div>
+        <h3 class="spec-panel__title" id="specTitle">—</h3>
+        <div class="spec-panel__grid">
+          <div class="spec-row"><span class="mono">КПД</span><span id="specEfficiency">—</span></div>
+          <div class="spec-row"><span class="mono">МАССА</span><span id="specWeight">—</span></div>
+          <div class="spec-row"><span class="mono">РЕСУРС</span><span id="specLife">—</span></div>
+        </div>
+        <div class="spec-panel__block">
+          <span class="mono spec-label spec-label--plus">+ КЛЮЧЕВОЙ ПЛЮС</span>
+          <p id="specPlus">—</p>
+        </div>
+        <div class="spec-panel__block">
+          <span class="mono spec-label spec-label--risk">⚠ РИСК</span>
+          <p id="specRisk">—</p>
+        </div>
+      </div>
     </div>
   </div>
 </section>
+<!-- ============== /HERO ============== -->
 
 <!-- ДВИГАТЕЛИ -->
 <section class="section section-alt" id="engines">
