@@ -111,14 +111,6 @@
 }
 .blueprint-dots i:first-child { background: #2563eb; }
 
-.blueprint-stage {
-  position: relative;
-  perspective: 1200px;
-  perspective-origin: 50% 55%;
-  border-radius: 18px;
-  transition: transform .35s ease;
-  will-change: transform;
-}
 .car-3d-container {
   width: 100%;
   aspect-ratio: 4 / 3;
@@ -137,23 +129,6 @@
 @media (max-width: 640px) {
   .car-3d-container { aspect-ratio: 1 / 1; }
 }
-.blueprint-svg {
-  width: 100%; height: auto;
-  cursor: pointer; border-radius: 16px;
-  touch-action: manipulation; display: block;
-  transition: transform .35s ease; will-change: transform;
-}
-.blueprint-svg:focus-visible {
-  outline: 2px solid #2563eb; outline-offset: 4px;
-}
-
-.hero-car-3d { transform-origin: 50% 65%; }
-
-.hero-wheel--near { opacity: 1; }
-.hero-wheel--far  { opacity: 0.55; }
-
-@keyframes flowDash { to { stroke-dashoffset: -40; } }
-.energy-flow { stroke-dasharray: 5 7; animation: flowDash 1.6s linear infinite; }
 
 .blueprint-caption {
   display: flex; align-items: center; justify-content: space-between; gap: 14px;
