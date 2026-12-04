@@ -97,7 +97,24 @@
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .9);
   pointer-events: none;
 }
+.car-3d-container {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  position: relative;
+  border-radius: 16px;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 70% 20%, rgba(59,130,246,.10), transparent 60%),
+    linear-gradient(165deg, #f8fbff 0%, #eaf2ff 100%);
+  border: 1px solid rgba(191, 219, 254, .55);
+  cursor: grab;
+}
+.car-3d-container:active { cursor: grabbing; }
+.car-3d-container canvas { display: block; width: 100% !important; height: 100% !important; }
 
+@media (max-width: 640px) {
+  .car-3d-container { aspect-ratio: 1 / 1; }
+}
 .blueprint-topbar {
   display: flex; align-items: center; justify-content: space-between; gap: 12px;
   padding: 4px 6px 12px;
@@ -111,32 +128,7 @@
 }
 .blueprint-dots i:first-child { background: #2563eb; }
 
-.blueprint-stage {
-  position: relative;
-  perspective: 1200px;
-  perspective-origin: 50% 55%;
-  border-radius: 18px;
-  transition: transform .35s ease;
-  will-change: transform;
-}
-
-.blueprint-svg {
-  width: 100%; height: auto;
-  cursor: pointer; border-radius: 16px;
-  touch-action: manipulation; display: block;
-  transition: transform .35s ease; will-change: transform;
-}
-.blueprint-svg:focus-visible {
-  outline: 2px solid #2563eb; outline-offset: 4px;
-}
-
-.hero-car-3d { transform-origin: 50% 65%; }
-
-.hero-wheel--near { opacity: 1; }
-.hero-wheel--far  { opacity: 0.55; }
-
 @keyframes flowDash { to { stroke-dashoffset: -40; } }
-.energy-flow { stroke-dasharray: 5 7; animation: flowDash 1.6s linear infinite; }
 
 .blueprint-caption {
   display: flex; align-items: center; justify-content: space-between; gap: 14px;
