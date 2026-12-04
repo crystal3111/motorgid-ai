@@ -1,18 +1,9 @@
-/* =========================================================================
-   МоторГид AI — script.js (index.html)
-   Включает:
-     1) Hero 3D-сцена на Three.js
-     2) Табы двигателей
-     3) Таблица трансмиссий
-     4) AI-мастер подбора
-   ========================================================================= */
-
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
-/* =========================================================================
+/* =========================================================
    УТИЛИТЫ
-   ========================================================================= */
+   ========================================================= */
 var $$ = function (sel, root) {
   return Array.prototype.slice.call((root || document).querySelectorAll(sel));
 };
@@ -21,505 +12,347 @@ var easeInOut = function (t) {
   return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
 };
 
-/* =========================================================================
+/* =========================================================
    1. HERO — 3D-СЦЕНА THREE.JS
-   ========================================================================= */
+   ========================================================= */
 
-/* ---- Данные пяти европейских классов ---- */
+/* Каждый класс = набор 11 параметров.
+   Всё остальное (позиции фар, бамперов, кабины) вычисляется из них. */
 var CAR_TYPES = [
-  {
-    name: "Бизнес-седан",
-    stations: [
-      { x: -2.45, y: [0.25, 0.35, 0.55, 0.62], w: [0.40, 0.55, 0.52, 0.35] },
-      { x: -2.25, y: [0.20, 0.30, 0.62, 0.72], w: [0.60, 0.75, 0.72, 0.55] },
-      { x: -1.95, y: [0.15, 0.28, 0.72, 0.82], w: [0.72, 0.88, 0.85, 0.72] },
-      { x: -1.40, y: [0.15, 0.28, 0.82, 0.90], w: [0.78, 0.92, 0.88, 0.78] },
-      { x: -0.50, y: [0.15, 0.28, 0.85, 0.95], w: [0.78, 0.92, 0.90, 0.78] },
-      { x:  0.20, y: [0.15, 0.28, 0.88, 1.42], w: [0.78, 0.92, 0.90, 0.72] },
-      { x:  1.00, y: [0.15, 0.28, 0.88, 1.42], w: [0.78, 0.92, 0.90, 0.72] },
-      { x:  1.70, y: [0.15, 0.28, 0.86, 1.35], w: [0.76, 0.90, 0.88, 0.70] },
-      { x:  2.15, y: [0.20, 0.30, 0.82, 0.92], w: [0.70, 0.85, 0.82, 0.68] },
-      { x:  2.45, y: [0.25, 0.35, 0.70, 0.75], w: [0.50, 0.65, 0.62, 0.45] }
-    ],
-    wheelFront: -1.45, wheelRear: 1.50,
-    wheelRadius: 0.35, wheelWidth: 0.25
-  },
-  {
-    name: "Универсал / Shooting Brake",
-    stations: [
-      { x: -2.50, y: [0.25, 0.35, 0.55, 0.62], w: [0.40, 0.55, 0.52, 0.35] },
-      { x: -2.30, y: [0.20, 0.30, 0.62, 0.72], w: [0.60, 0.75, 0.72, 0.55] },
-      { x: -2.00, y: [0.15, 0.28, 0.72, 0.82], w: [0.72, 0.88, 0.85, 0.72] },
-      { x: -1.40, y: [0.15, 0.28, 0.82, 0.90], w: [0.78, 0.92, 0.88, 0.78] },
-      { x: -0.50, y: [0.15, 0.28, 0.85, 0.95], w: [0.78, 0.92, 0.90, 0.78] },
-      { x:  0.20, y: [0.15, 0.28, 0.88, 1.45], w: [0.78, 0.92, 0.90, 0.72] },
-      { x:  1.20, y: [0.15, 0.28, 0.88, 1.45], w: [0.78, 0.92, 0.90, 0.72] },
-      { x:  2.10, y: [0.15, 0.28, 0.86, 1.40], w: [0.76, 0.90, 0.88, 0.70] },
-      { x:  2.40, y: [0.20, 0.30, 0.82, 0.90], w: [0.70, 0.85, 0.82, 0.65] },
-      { x:  2.55, y: [0.25, 0.35, 0.70, 0.75], w: [0.50, 0.65, 0.62, 0.45] }
-    ],
-    wheelFront: -1.50, wheelRear: 1.50,
-    wheelRadius: 0.35, wheelWidth: 0.25
-  },
-  {
-    name: "Среднеразмерный кроссовер",
-    stations: [
-      { x: -2.45, y: [0.35, 0.45, 0.72, 0.82], w: [0.45, 0.60, 0.58, 0.40] },
-      { x: -2.20, y: [0.30, 0.42, 0.82, 0.95], w: [0.65, 0.82, 0.78, 0.60] },
-      { x: -1.95, y: [0.30, 0.42, 0.90, 1.02], w: [0.78, 0.95, 0.90, 0.75] },
-      { x: -1.40, y: [0.30, 0.42, 0.95, 1.08], w: [0.85, 1.00, 0.95, 0.80] },
-      { x: -0.50, y: [0.30, 0.42, 1.00, 1.15], w: [0.85, 1.00, 0.98, 0.80] },
-      { x:  0.30, y: [0.30, 0.42, 1.02, 1.70], w: [0.85, 1.00, 0.98, 0.78] },
-      { x:  1.10, y: [0.30, 0.42, 1.02, 1.70], w: [0.85, 1.00, 0.98, 0.78] },
-      { x:  1.80, y: [0.30, 0.42, 1.00, 1.62], w: [0.82, 0.98, 0.95, 0.75] },
-      { x:  2.20, y: [0.35, 0.45, 0.92, 1.05], w: [0.72, 0.90, 0.88, 0.65] },
-      { x:  2.45, y: [0.40, 0.50, 0.80, 0.88], w: [0.50, 0.68, 0.65, 0.45] }
-    ],
-    wheelFront: -1.50, wheelRear: 1.55,
-    wheelRadius: 0.42, wheelWidth: 0.28
-  },
-  {
-    name: "Рамный внедорожник",
-    stations: [
-      { x: -2.30, y: [0.45, 0.55, 0.78, 0.88], w: [0.55, 0.70, 0.68, 0.50] },
-      { x: -2.10, y: [0.40, 0.52, 0.92, 1.05], w: [0.75, 0.90, 0.88, 0.72] },
-      { x: -1.90, y: [0.40, 0.52, 1.00, 1.15], w: [0.85, 0.98, 0.95, 0.80] },
-      { x: -1.40, y: [0.40, 0.52, 1.05, 1.20], w: [0.90, 1.00, 0.98, 0.85] },
-      { x: -0.50, y: [0.40, 0.52, 1.10, 1.25], w: [0.90, 1.00, 0.98, 0.85] },
-      { x:  0.40, y: [0.40, 0.52, 1.12, 1.88], w: [0.90, 1.00, 0.98, 0.85] },
-      { x:  1.20, y: [0.40, 0.52, 1.12, 1.88], w: [0.90, 1.00, 0.98, 0.85] },
-      { x:  1.85, y: [0.40, 0.52, 1.10, 1.85], w: [0.88, 0.98, 0.95, 0.82] },
-      { x:  2.20, y: [0.45, 0.55, 1.05, 1.15], w: [0.75, 0.90, 0.88, 0.72] },
-      { x:  2.35, y: [0.50, 0.60, 0.92, 0.98], w: [0.55, 0.70, 0.68, 0.50] }
-    ],
-    wheelFront: -1.45, wheelRear: 1.45,
-    wheelRadius: 0.46, wheelWidth: 0.30
-  },
-  {
-    name: "Бизнес-минивэн",
-    stations: [
-      { x: -2.50, y: [0.30, 0.40, 0.60, 0.70], w: [0.45, 0.60, 0.58, 0.40] },
-      { x: -2.30, y: [0.25, 0.38, 0.75, 0.85], w: [0.65, 0.80, 0.78, 0.65] },
-      { x: -2.05, y: [0.25, 0.38, 0.88, 0.98], w: [0.78, 0.92, 0.90, 0.78] },
-      { x: -1.50, y: [0.25, 0.38, 0.95, 1.08], w: [0.85, 0.98, 0.95, 0.85] },
-      { x: -0.60, y: [0.25, 0.38, 1.00, 1.20], w: [0.85, 0.98, 0.96, 0.85] },
-      { x:  0.30, y: [0.25, 0.38, 1.02, 1.88], w: [0.85, 0.98, 0.96, 0.85] },
-      { x:  1.20, y: [0.25, 0.38, 1.02, 1.88], w: [0.85, 0.98, 0.96, 0.85] },
-      { x:  1.90, y: [0.25, 0.38, 1.00, 1.85], w: [0.82, 0.96, 0.94, 0.82] },
-      { x:  2.30, y: [0.30, 0.42, 0.92, 1.02], w: [0.72, 0.90, 0.88, 0.70] },
-      { x:  2.50, y: [0.35, 0.45, 0.78, 0.85], w: [0.50, 0.68, 0.65, 0.45] }
-    ],
-    wheelFront: -1.55, wheelRear: 1.55,
-    wheelRadius: 0.36, wheelWidth: 0.25
-  }
+  { name: "Бизнес-седан",
+    length: 4.2, width: 1.82, bodyHeight: 0.52, clearance: 0.22,
+    hoodLen: 1.2, cabinLen: 1.7, trunkLen: 1.1,
+    cabinH: 0.58, trunkH: 0.3,
+    wheelRadius: 0.34, wheelWidth: 0.22,
+    wheelFrontX: -1.35, wheelRearX: 1.35 },
+  { name: "Универсал / Shooting Brake",
+    length: 4.55, width: 1.84, bodyHeight: 0.52, clearance: 0.22,
+    hoodLen: 1.2, cabinLen: 1.9, trunkLen: 1.2,
+    cabinH: 0.6, trunkH: 0.55,
+    wheelRadius: 0.34, wheelWidth: 0.22,
+    wheelFrontX: -1.45, wheelRearX: 1.45 },
+  { name: "Среднеразмерный кроссовер",
+    length: 4.4, width: 1.9, bodyHeight: 0.62, clearance: 0.32,
+    hoodLen: 1.3, cabinLen: 1.8, trunkLen: 0.9,
+    cabinH: 0.7, trunkH: 0.5,
+    wheelRadius: 0.4, wheelWidth: 0.26,
+    wheelFrontX: -1.4, wheelRearX: 1.4 },
+  { name: "Рамный внедорожник",
+    length: 4.25, width: 1.9, bodyHeight: 0.78, clearance: 0.42,
+    hoodLen: 1.25, cabinLen: 1.85, trunkLen: 0.75,
+    cabinH: 0.72, trunkH: 0.7,
+    wheelRadius: 0.46, wheelWidth: 0.3,
+    wheelFrontX: -1.35, wheelRearX: 1.35 },
+  { name: "Бизнес-минивэн",
+    length: 4.9, width: 1.9, bodyHeight: 0.55, clearance: 0.25,
+    hoodLen: 0.95, cabinLen: 2.4, trunkLen: 1.05,
+    cabinH: 0.78, trunkH: 0.68,
+    wheelRadius: 0.36, wheelWidth: 0.24,
+    wheelFrontX: -1.55, wheelRearX: 1.55 }
 ];
 
-var VPS = 8;                 // вершин на станцию (4 уровня × 2 стороны)
-var NUM_LEVELS = 4;
-var MORPH_DURATION = 1.2;    // сек
-var AUTO_MORPH_DELAY = 3.5;  // сек
+var MORPH_DURATION = 1.2;
+var AUTO_MORPH_DELAY = 3.5;
 
-/* ---- Клонирование / интерполяция параметров ---- */
 function cloneParams(p) {
-  return {
-    name: p.name,
-    stations: p.stations.map(function (s) {
-      return { x: s.x, y: s.y.slice(), w: s.w.slice() };
-    }),
-    wheelFront: p.wheelFront, wheelRear: p.wheelRear,
-    wheelRadius: p.wheelRadius, wheelWidth: p.wheelWidth
-  };
+  var copy = {};
+  Object.keys(p).forEach(function (k) {
+    copy[k] = (typeof p[k] === "number") ? p[k] : p[k];
+  });
+  copy.name = p.name;
+  return copy;
 }
 
 function interpolateParams(a, b, t) {
-  var result = {
-    name: t < 0.5 ? a.name : b.name,
-    stations: [],
-    wheelFront: lerp(a.wheelFront, b.wheelFront, t),
-    wheelRear:  lerp(a.wheelRear,  b.wheelRear,  t),
-    wheelRadius: lerp(a.wheelRadius, b.wheelRadius, t),
-    wheelWidth: lerp(a.wheelWidth, b.wheelWidth, t)
+  var r = {};
+  Object.keys(a).forEach(function (k) {
+    if (typeof a[k] === "number") r[k] = lerp(a[k], b[k], t);
+    else r[k] = t < 0.5 ? a[k] : b[k];
+  });
+  r.name = t < 0.5 ? a.name : b.name;
+  return r;
+}
+
+/* ---- Layout: считаем позицию и размер всех деталей по параметрам ---- */
+function layoutBody(p) {
+  var L = p.length, W = p.width, H = p.bodyHeight, clr = p.clearance;
+  var hoodLen = p.hoodLen, cabinLen = p.cabinLen, trunkLen = p.trunkLen;
+  var cabinH = p.cabinH, trunkH = p.trunkH;
+
+  var frontX = -L / 2;
+  var rearX = L / 2;
+  var hoodStartX = frontX;
+  var hoodEndX = hoodStartX + hoodLen;
+  var cabinStartX = hoodEndX;
+  var cabinEndX = cabinStartX + cabinLen;
+  var trunkStartX = cabinEndX;
+  var trunkEndX = rearX;
+
+  // Позиция "грунта" (низ кузова)
+  var bottomY = clr;
+
+  return {
+    lowerBody:  { pos: [(frontX + rearX) / 2, bottomY + H / 2, 0], scale: [L, H, W] },
+    hood:       { pos: [(hoodStartX + hoodEndX) / 2, bottomY + H + 0.06, 0], scale: [hoodLen, 0.16, W * 0.94] },
+    cabin:      { pos: [(cabinStartX + cabinEndX) / 2, bottomY + H + cabinH / 2, 0], scale: [cabinLen, cabinH, W * 0.92] },
+    trunk:      { pos: [(trunkStartX + trunkEndX) / 2, bottomY + H + trunkH / 2, 0], scale: [trunkLen, trunkH, W * 0.94] },
+    roof:       { pos: [(cabinStartX + cabinEndX) / 2, bottomY + H + cabinH, 0], scale: [cabinLen * 0.98, 0.04, W * 0.88] },
+    windshield: { pos: [cabinStartX + 0.03, bottomY + H + cabinH * 0.5, 0], scale: [0.04, cabinH * 0.7, W * 0.82] },
+    rearWindow: { pos: [cabinEndX - 0.03, bottomY + H + cabinH * 0.5, 0], scale: [0.04, cabinH * 0.7, W * 0.82] },
+    sideWindowL:{ pos: [(cabinStartX + cabinEndX) / 2, bottomY + H + cabinH * 0.55, W * 0.47], scale: [cabinLen * 0.9, cabinH * 0.5, 0.03] },
+    sideWindowR:{ pos: [(cabinStartX + cabinEndX) / 2, bottomY + H + cabinH * 0.55, -W * 0.47], scale: [cabinLen * 0.9, cabinH * 0.5, 0.03] },
+    frontBumper:{ pos: [frontX + 0.05, bottomY + H * 0.5, 0], scale: [0.16, H * 0.7, W * 1.01] },
+    rearBumper: { pos: [rearX - 0.05, bottomY + H * 0.5, 0], scale: [0.16, H * 0.7, W * 1.01] },
+    grille:     { pos: [frontX + 0.02, bottomY + H * 0.55, 0], scale: [0.04, 0.18, W * 0.5] },
+    headlightL: { pos: [frontX + 0.04, bottomY + H * 0.78, W * 0.32], scale: [0.06, 0.1, 0.32] },
+    headlightR: { pos: [frontX + 0.04, bottomY + H * 0.78, -W * 0.32], scale: [0.06, 0.1, 0.32] },
+    taillightL: { pos: [rearX - 0.04, bottomY + H * 0.78, W * 0.32], scale: [0.06, 0.1, 0.32] },
+    taillightR: { pos: [rearX - 0.04, bottomY + H * 0.78, -W * 0.32], scale: [0.06, 0.1, 0.32] },
+    mirrorL:    { pos: [cabinStartX + 0.1, bottomY + H + 0.25, W * 0.55], scale: [0.14, 0.1, 0.12] },
+    mirrorR:    { pos: [cabinStartX + 0.1, bottomY + H + 0.25, -W * 0.55], scale: [0.14, 0.1, 0.12] },
+    // Агрегаты
+    engine:     { pos: [hoodStartX + hoodLen * 0.45, bottomY + H * 0.6, 0], scale: [0.5, 0.36, 0.5] },
+    transmission:{ pos: [hoodStartX + hoodLen * 0.85 + 0.2, bottomY + H * 0.55, 0], scale: [0.32, 0.3, 0.35] },
+    driveshaft: { pos: [(hoodEndX + p.wheelRearX) / 2 + 0.15, bottomY + H * 0.4, 0], scale: [Math.max(0.4, p.wheelRearX - hoodEndX - 0.4), 0.06, 0.06] },
+    battery:    { pos: [(p.wheelFrontX + p.wheelRearX) / 2, bottomY + 0.1, 0], scale: [Math.max(0.6, p.wheelRearX - p.wheelFrontX - 0.7), 0.09, W * 0.7] },
+    // Колёса
+    wheelFL:    { pos: [p.wheelFrontX, p.wheelRadius,  W / 2 + p.wheelWidth / 2], scale: [p.wheelRadius, p.wheelRadius, p.wheelWidth] },
+    wheelFR:    { pos: [p.wheelFrontX, p.wheelRadius, -W / 2 - p.wheelWidth / 2], scale: [p.wheelRadius, p.wheelRadius, p.wheelWidth] },
+    wheelRL:    { pos: [p.wheelRearX,  p.wheelRadius,  W / 2 + p.wheelWidth / 2], scale: [p.wheelRadius, p.wheelRadius, p.wheelWidth] },
+    wheelRR:    { pos: [p.wheelRearX,  p.wheelRadius, -W / 2 - p.wheelWidth / 2], scale: [p.wheelRadius, p.wheelRadius, p.wheelWidth] }
   };
-  for (var i = 0; i < a.stations.length; i++) {
-    var sa = a.stations[i], sb = b.stations[i];
-    var y = [], w = [];
-    for (var j = 0; j < NUM_LEVELS; j++) {
-      y.push(lerp(sa.y[j], sb.y[j], t));
-      w.push(lerp(sa.w[j], sb.w[j], t));
-    }
-    result.stations.push({ x: lerp(sa.x, sb.x, t), y: y, w: w });
-  }
-  return result;
 }
 
-/* ---- Геометрия кузова: позиции + индексы ---- */
-function computePositions(params) {
-  var ns = params.stations.length;
-  var numVerts = ns * VPS + 2;
-  var arr = new Float32Array(numVerts * 3);
-
-  for (var i = 0; i < ns; i++) {
-    var s = params.stations[i];
-    for (var j = 0; j < NUM_LEVELS; j++) {
-      var b = (i * VPS + j * 2) * 3;
-      // Right (z = +w)
-      arr[b]     = s.x;
-      arr[b + 1] = s.y[j];
-      arr[b + 2] = s.w[j];
-      // Left (z = -w)
-      arr[b + 3] = s.x;
-      arr[b + 4] = s.y[j];
-      arr[b + 5] = -s.w[j];
-    }
-  }
-
-  // Центр переднего среза
-  var f = params.stations[0];
-  var fBase = ns * VPS * 3;
-  var fy = 0;
-  for (var jj = 0; jj < NUM_LEVELS; jj++) fy += f.y[jj];
-  arr[fBase]     = f.x;
-  arr[fBase + 1] = fy / NUM_LEVELS;
-  arr[fBase + 2] = 0;
-
-  // Центр заднего среза
-  var r = params.stations[ns - 1];
-  var rBase = (ns * VPS + 1) * 3;
-  var ry = 0;
-  for (var kk = 0; kk < NUM_LEVELS; kk++) ry += r.y[kk];
-  arr[rBase]     = r.x;
-  arr[rBase + 1] = ry / NUM_LEVELS;
-  arr[rBase + 2] = 0;
-
-  return arr;
-}
-
-function computeIndices(ns) {
-  var idx = [];
-
-  // Боковины (3 уровня × 2 стороны)
-  for (var i = 0; i < ns - 1; i++) {
-    for (var j = 0; j < NUM_LEVELS - 1; j++) {
-      // Правая сторона
-      var r0 = i * VPS + j * 2;
-      var r1 = (i + 1) * VPS + j * 2;
-      var r2 = (i + 1) * VPS + (j + 1) * 2;
-      var r3 = i * VPS + (j + 1) * 2;
-      idx.push(r0, r1, r2, r0, r2, r3);
-
-      // Левая сторона (обратная намотка)
-      var l0 = i * VPS + j * 2 + 1;
-      var l1 = (i + 1) * VPS + j * 2 + 1;
-      var l2 = (i + 1) * VPS + (j + 1) * 2 + 1;
-      var l3 = i * VPS + (j + 1) * 2 + 1;
-      idx.push(l0, l3, l2, l0, l2, l1);
-    }
-  }
-
-  // Крыша
-  for (var a = 0; a < ns - 1; a++) {
-    var tr0 = a * VPS + 6;
-    var tr1 = (a + 1) * VPS + 6;
-    var tl1 = (a + 1) * VPS + 7;
-    var tl0 = a * VPS + 7;
-    idx.push(tr0, tr1, tl1, tr0, tl1, tl0);
-  }
-
-  // Дно
-  for (var b = 0; b < ns - 1; b++) {
-    var br0 = b * VPS + 0;
-    var br1 = (b + 1) * VPS + 0;
-    var bl1 = (b + 1) * VPS + 1;
-    var bl0 = b * VPS + 1;
-    idx.push(br0, bl0, bl1, br0, bl1, br1);
-  }
-
-  // Передняя заглушка (веер)
-  var fc = ns * VPS;
-  var order = [0, 2, 4, 6, 7, 5, 3, 1];
-  for (var k = 0; k < 8; k++) {
-    var va = order[k];
-    var vb = order[(k + 1) % 8];
-    idx.push(fc, vb, va);
-  }
-
-  // Задняя заглушка
-  var rc = ns * VPS + 1;
-  var off = (ns - 1) * VPS;
-  for (var m = 0; m < 8; m++) {
-    var wa = off + order[m];
-    var wb = off + order[(m + 1) % 8];
-    idx.push(rc, wa, wb);
-  }
-
-  return new Uint16Array(idx);
-}
-
-/* ---- Материалы ---- */
-var bodyMaterial = new THREE.MeshStandardMaterial({
-  color: 0x3b82f6,
-  transparent: true,
-  opacity: 0.09,
-  side: THREE.DoubleSide,
-  depthWrite: false,
-  flatShading: true,
-  metalness: 0.2,
-  roughness: 0.6
-});
-
-var edgesMaterial = new THREE.LineBasicMaterial({
-  color: 0x2563eb,
-  transparent: true,
-  opacity: 0.9
-});
-
-var detailEdgesMaterial = new THREE.LineBasicMaterial({
-  color: 0x0ea5e9,
-  transparent: true,
-  opacity: 0.55
-});
-
-/* ---- Класс модели автомобиля ---- */
-function CarModel() {
-  this.group = new THREE.Group();
-
-  this.currentParams = cloneParams(CAR_TYPES[0]);
-  this.targetParams  = cloneParams(CAR_TYPES[0]);
-  this.morphT = 1;
-
-  var ns = this.currentParams.stations.length;
-  this.numStations = ns;
-  this.numVertices = ns * VPS + 2;
-
-  // ---- Кузов ----
-  this.bodyGeo = new THREE.BufferGeometry();
-  var pos = computePositions(this.currentParams);
-  this.bodyGeo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-  this.bodyGeo.setIndex(computeIndices(ns));
-  this.bodyGeo.computeVertexNormals();
-
-  this.bodyMesh = new THREE.Mesh(this.bodyGeo, bodyMaterial);
-  this.bodyMesh.renderOrder = 10;
-  this.group.add(this.bodyMesh);
-
-  this.edgesLines = new THREE.LineSegments(
-    new THREE.EdgesGeometry(this.bodyGeo, 1),
-    edgesMaterial
-  );
-  this.edgesLines.renderOrder = 11;
-  this.group.add(this.edgesLines);
-
-  // Дополнительная сетка «полигонов»
-  this.meshLines = new THREE.LineSegments(
-    new THREE.WireframeGeometry(this.bodyGeo),
-    detailEdgesMaterial
-  );
-  this.meshLines.renderOrder = 9;
-  this.group.add(this.meshLines);
-
-  // ---- Агрегаты (рентген) ----
-  this.buildInternals();
-  this.updateInternals(this.currentParams);
-
-  // ---- Колёса ----
-  this.buildWheels();
-  this.updateWheels(this.currentParams);
-}
-
-CarModel.prototype.buildInternals = function () {
-  var g = new THREE.Group();
-
-  var engineMat = new THREE.MeshStandardMaterial({
-    color: 0xef4444, emissive: 0xb91c1c, emissiveIntensity: 0.9,
-    metalness: 0.3, roughness: 0.5
+/* ---- Вспомогательные материалы ---- */
+function boxMaterial(color, emissive, emissiveIntensity, opacity) {
+  return new THREE.MeshStandardMaterial({
+    color: color,
+    emissive: emissive || 0x000000,
+    emissiveIntensity: emissiveIntensity || 0,
+    metalness: 0.25,
+    roughness: 0.55,
+    transparent: opacity !== undefined && opacity < 1,
+    opacity: opacity === undefined ? 1 : opacity,
+    depthWrite: opacity === undefined || opacity >= 1,
+    flatShading: true
   });
-  var transMat = new THREE.MeshStandardMaterial({
-    color: 0xf59e0b, emissive: 0xb45309, emissiveIntensity: 0.75,
-    metalness: 0.3, roughness: 0.5
+}
+
+function boxEdgeMaterial(color, opacity) {
+  return new THREE.LineBasicMaterial({
+    color: color,
+    transparent: true,
+    opacity: opacity === undefined ? 0.9 : opacity
   });
-  var batteryMat = new THREE.MeshStandardMaterial({
-    color: 0x22d3ee, emissive: 0x0891b2, emissiveIntensity: 0.9,
-    metalness: 0.2, roughness: 0.4
-  });
+}
 
-  var edgeColor = new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.6 });
+/* Создаёт Box-меш с рёбрами */
+function createBox(size, material, edgeMat) {
+  var geo = new THREE.BoxGeometry(size[0], size[1], size[2]);
+  var mesh = new THREE.Mesh(geo, material);
+  var edges = new THREE.LineSegments(new THREE.EdgesGeometry(geo, 20), edgeMat);
+  mesh.add(edges);
+  return mesh;
+}
 
-  // ДВС / электромотор
-  var engGeo = new THREE.BoxGeometry(0.55, 0.42, 0.55);
-  this.engine = new THREE.Mesh(engGeo, engineMat);
-  this.engine.add(new THREE.LineSegments(new THREE.EdgesGeometry(engGeo), edgeColor));
-  g.add(this.engine);
-
-  // КПП
-  var trGeo = new THREE.BoxGeometry(0.4, 0.34, 0.45);
-  this.transmission = new THREE.Mesh(trGeo, transMat);
-  this.transmission.add(new THREE.LineSegments(new THREE.EdgesGeometry(trGeo), edgeColor));
-  g.add(this.transmission);
-
-  // Карданный вал (масштабируется по длине)
-  var shaftGeo = new THREE.CylinderGeometry(0.05, 0.05, 1, 8);
-  shaftGeo.rotateZ(Math.PI / 2);
-  this.driveshaft = new THREE.Mesh(shaftGeo, transMat);
-  g.add(this.driveshaft);
-
-  // Тяговая батарея (плоский блок в полу)
-  var batGeo = new THREE.BoxGeometry(1, 0.08, 0.9);
-  this.battery = new THREE.Mesh(batGeo, batteryMat);
-  this.battery.add(new THREE.LineSegments(new THREE.EdgesGeometry(batGeo), edgeColor));
-  g.add(this.battery);
-
-  // Свечение от агрегатов
-  this.engineLight = new THREE.PointLight(0xff5544, 2.2, 3);
-  g.add(this.engineLight);
-
-  this.batteryLight = new THREE.PointLight(0x22d3ee, 1.5, 3);
-  g.add(this.batteryLight);
-
-  this.internalsGroup = g;
-  this.group.add(g);
-};
-
-CarModel.prototype.updateInternals = function (p) {
-  var clr = p.stations[0].y[0];
-  var wfx = p.wheelFront;
-  var wrx = p.wheelRear;
-
-  // ДВС — в подкапотном пространстве
-  var engX = wfx - 0.15;
-  var engY = clr + 0.45;
-  this.engine.position.set(engX, engY, 0);
-  this.engineLight.position.set(engX, engY, 0);
-
-  // КПП — сразу за ДВС
-  var trX = engX + 0.55;
-  this.transmission.position.set(trX, clr + 0.4, 0);
-
-  // Карданный вал: от КПП к заднему мосту
-  var shaftStart = trX + 0.25;
-  var shaftLen = Math.max(0.2, wrx - shaftStart);
-  this.driveshaft.position.set((shaftStart + wrx) / 2, clr + 0.36, 0);
-  this.driveshaft.scale.set(shaftLen, 1, 1);
-
-  // Батарея в полу между осями
-  var batX = (wfx + wrx) / 2;
-  var batW = Math.max(0.4, (wrx - wfx) * 0.62);
-  this.battery.position.set(batX, clr + 0.14, 0);
-  this.battery.scale.set(batW, 1, 1);
-  this.batteryLight.position.set(batX, clr + 0.22, 0);
-};
-
-/* Создание колеса с базовыми размерами (radius=1, width=1) — масштабируется при update */
-function makeWheel() {
+/* =========================================================
+   КОЛЕСО
+   ========================================================= */
+function createWheel() {
   var group = new THREE.Group();
   var rotor = new THREE.Group();
   group.add(rotor);
 
-  var tireMat = new THREE.MeshStandardMaterial({
-    color: 0x1e293b, metalness: 0.2, roughness: 0.9,
-    transparent: true, opacity: 0.9
-  });
-  var rimMat = new THREE.MeshStandardMaterial({
-    color: 0x3b82f6, metalness: 0.7, roughness: 0.3,
-    transparent: true, opacity: 0.55
-  });
-  var spokeMat = new THREE.MeshStandardMaterial({
-    color: 0x60a5fa, metalness: 0.85, roughness: 0.25
-  });
-  var caliperMat = new THREE.MeshStandardMaterial({
-    color: 0xef4444, emissive: 0x7f1d1d, emissiveIntensity: 0.6,
-    metalness: 0.4, roughness: 0.5
-  });
-  var discMat = new THREE.MeshStandardMaterial({
-    color: 0xe2e8f0, metalness: 0.9, roughness: 0.2
-  });
-
-  // Шина
+  // Шина (единичный цилиндр, повёрнутый по Z)
   var tireGeo = new THREE.CylinderGeometry(1, 1, 1, 24);
-  tireGeo.rotateZ(Math.PI / 2);
-  var tire = new THREE.Mesh(tireGeo, tireMat);
+  tireGeo.rotateX(Math.PI / 2);
+  var tire = new THREE.Mesh(tireGeo, new THREE.MeshStandardMaterial({
+    color: 0x0f172a, metalness: 0.1, roughness: 0.95
+  }));
   rotor.add(tire);
   rotor.add(new THREE.LineSegments(
-    new THREE.EdgesGeometry(tireGeo, 25),
-    new THREE.LineBasicMaterial({ color: 0x0f172a, transparent: true, opacity: 0.7 })
+    new THREE.EdgesGeometry(tireGeo, 40),
+    new THREE.LineBasicMaterial({ color: 0x1e293b, transparent: true, opacity: 0.7 })
   ));
 
   // Обод
-  var rimGeo = new THREE.CylinderGeometry(0.72, 0.72, 0.92, 24);
-  rimGeo.rotateZ(Math.PI / 2);
-  var rim = new THREE.Mesh(rimGeo, rimMat);
+  var rimGeo = new THREE.CylinderGeometry(0.7, 0.7, 0.92, 24);
+  rimGeo.rotateX(Math.PI / 2);
+  var rim = new THREE.Mesh(rimGeo, new THREE.MeshStandardMaterial({
+    color: 0x3b82f6, metalness: 0.7, roughness: 0.3, transparent: true, opacity: 0.55
+  }));
   rotor.add(rim);
   rotor.add(new THREE.LineSegments(
-    new THREE.EdgesGeometry(rimGeo, 15),
-    new THREE.LineBasicMaterial({ color: 0x60a5fa, transparent: true, opacity: 0.7 })
+    new THREE.EdgesGeometry(rimGeo, 30),
+    new THREE.LineBasicMaterial({ color: 0x60a5fa, transparent: true, opacity: 0.85 })
   ));
 
-  // Спицы (5 полных диаметров = 10 визуальных)
+  // 10 спиц (5 полных диаметров)
+  var spokeMat = new THREE.MeshStandardMaterial({
+    color: 0x60a5fa, metalness: 0.85, roughness: 0.25
+  });
+  var spokeEdge = new THREE.LineBasicMaterial({ color: 0x1e3a8a, transparent: true, opacity: 0.8 });
   for (var i = 0; i < 5; i++) {
-    var spokeGeo = new THREE.BoxGeometry(0.92, 1.3, 0.07);
-    var spoke = new THREE.Mesh(spokeGeo, spokeMat);
-    spoke.rotation.x = (i / 5) * Math.PI * 2;
+    var sg = new THREE.BoxGeometry(1.3, 0.08, 0.06);
+    var spoke = new THREE.Mesh(sg, spokeMat);
+    spoke.rotation.z = (i / 5) * Math.PI;
     rotor.add(spoke);
-    rotor.add(new THREE.LineSegments(
-      new THREE.EdgesGeometry(spokeGeo),
-      new THREE.LineBasicMaterial({ color: 0x1e3a8a, transparent: true, opacity: 0.6 })
-    ));
+    rotor.add(new THREE.LineSegments(new THREE.EdgesGeometry(sg), spokeEdge).copy(spoke));
   }
 
-  // Тормозной диск
-  var discGeo = new THREE.CylinderGeometry(0.5, 0.5, 0.03, 20);
-  discGeo.rotateZ(Math.PI / 2);
-  var disc = new THREE.Mesh(discGeo, discMat);
-  disc.position.x = 0.18;
+  // Ступица
+  var hubGeo = new THREE.CylinderGeometry(0.15, 0.15, 0.9, 16);
+  hubGeo.rotateX(Math.PI / 2);
+  rotor.add(new THREE.Mesh(hubGeo, spokeMat));
+
+  // Тормозной диск (сбоку, внутри обода)
+  var discGeo = new THREE.CylinderGeometry(0.45, 0.45, 0.03, 20);
+  discGeo.rotateX(Math.PI / 2);
+  var disc = new THREE.Mesh(discGeo, new THREE.MeshStandardMaterial({
+    color: 0xe2e8f0, metalness: 0.9, roughness: 0.2
+  }));
+  disc.position.z = 0.35;
   rotor.add(disc);
 
   // Суппорт
-  var calGeo = new THREE.BoxGeometry(0.08, 0.32, 0.12);
-  var caliper = new THREE.Mesh(calGeo, caliperMat);
-  caliper.position.set(0.22, 0.42, 0);
+  var calGeo = new THREE.BoxGeometry(0.15, 0.28, 0.1);
+  var caliper = new THREE.Mesh(calGeo, new THREE.MeshStandardMaterial({
+    color: 0xef4444, emissive: 0x7f1d1d, emissiveIntensity: 0.6, metalness: 0.4, roughness: 0.5
+  }));
+  caliper.position.set(0.25, 0.35, 0.4);
   rotor.add(caliper);
 
   return { group: group, rotor: rotor };
 }
 
-CarModel.prototype.buildWheels = function () {
-  this.wheels = [
-    makeWheel(), makeWheel(), makeWheel(), makeWheel()
+/* =========================================================
+   МОДЕЛЬ АВТОМОБИЛЯ
+   ========================================================= */
+function CarModel() {
+  this.group = new THREE.Group();
+  this.rotorSpin = 0;
+
+  this.currentParams = cloneParams(CAR_TYPES[0]);
+  this.targetParams  = cloneParams(CAR_TYPES[0]);
+  this.morphT = 1;
+
+  var bodyMat    = boxMaterial(0x60a5fa, 0x1e3a8a, 0.15, 0.22);
+  var accentMat  = boxMaterial(0x3b82f6, 0x1e40af, 0.2, 0.4);
+  var glassMat   = boxMaterial(0x93c5fd, 0x1e40af, 0.25, 0.55);
+  var headMat    = boxMaterial(0x22d3ee, 0x22d3ee, 1.0, 0.95);
+  var tailMat    = boxMaterial(0xef4444, 0xef4444, 1.0, 0.95);
+  var grilleMat  = boxMaterial(0x1e293b, 0x000000, 0, 1);
+
+  var edgeBody   = boxEdgeMaterial(0x1e40af, 0.95);
+  var edgeGlass  = boxEdgeMaterial(0x60a5fa, 0.8);
+  var edgeHead   = boxEdgeMaterial(0x67e8f9, 1.0);
+  var edgeTail   = boxEdgeMaterial(0xfca5a5, 1.0);
+  var edgeAccent = boxEdgeMaterial(0x1d4ed8, 0.9);
+  var edgeGrille = boxEdgeMaterial(0x0f172a, 1.0);
+
+  // Кузов
+  this.lowerBody   = createBox([1, 1, 1], bodyMat, edgeBody);
+  this.hood        = createBox([1, 1, 1], bodyMat, edgeBody);
+  this.cabin       = createBox([1, 1, 1], bodyMat, edgeBody);
+  this.trunk       = createBox([1, 1, 1], bodyMat, edgeBody);
+  this.roof        = createBox([1, 1, 1], accentMat, edgeAccent);
+  this.windshield  = createBox([1, 1, 1], glassMat, edgeGlass);
+  this.rearWindow  = createBox([1, 1, 1], glassMat, edgeGlass);
+  this.sideWindowL = createBox([1, 1, 1], glassMat, edgeGlass);
+  this.sideWindowR = createBox([1, 1, 1], glassMat, edgeGlass);
+  this.frontBumper = createBox([1, 1, 1], accentMat, edgeAccent);
+  this.rearBumper  = createBox([1, 1, 1], accentMat, edgeAccent);
+  this.grille      = createBox([1, 1, 1], grilleMat, edgeGrille);
+  this.headlightL  = createBox([1, 1, 1], headMat, edgeHead);
+  this.headlightR  = createBox([1, 1, 1], headMat, edgeHead);
+  this.taillightL  = createBox([1, 1, 1], tailMat, edgeTail);
+  this.taillightR  = createBox([1, 1, 1], tailMat, edgeTail);
+  this.mirrorL     = createBox([1, 1, 1], accentMat, edgeAccent);
+  this.mirrorR     = createBox([1, 1, 1], accentMat, edgeAccent);
+
+  // Агрегаты
+  this.engine       = createBox([1, 1, 1],
+    boxMaterial(0xef4444, 0xb91c1c, 1.0, 1),
+    boxEdgeMaterial(0xfca5a5, 1.0));
+  this.transmission = createBox([1, 1, 1],
+    boxMaterial(0xf59e0b, 0xb45309, 0.9, 1),
+    boxEdgeMaterial(0xfde68a, 1.0));
+  this.driveshaft   = createBox([1, 1, 1],
+    boxMaterial(0xfbbf24, 0xb45309, 0.6, 1),
+    boxEdgeMaterial(0xfde68a, 0.9));
+  this.battery      = createBox([1, 1, 1],
+    boxMaterial(0x22d3ee, 0x0891b2, 1.0, 1),
+    boxEdgeMaterial(0xa5f3fc, 1.0));
+
+  // Колёса
+  this.wheelFL = createWheel();
+  this.wheelFR = createWheel();
+  this.wheelRL = createWheel();
+  this.wheelRR = createWheel();
+
+  // Сборка
+  var parts = [
+    this.lowerBody, this.hood, this.cabin, this.trunk, this.roof,
+    this.windshield, this.rearWindow, this.sideWindowL, this.sideWindowR,
+    this.frontBumper, this.rearBumper, this.grille,
+    this.headlightL, this.headlightR, this.taillightL, this.taillightR,
+    this.mirrorL, this.mirrorR,
+    this.engine, this.transmission, this.driveshaft, this.battery,
+    this.wheelFL.group, this.wheelFR.group, this.wheelRL.group, this.wheelRR.group
   ];
-  for (var i = 0; i < this.wheels.length; i++) {
-    this.group.add(this.wheels[i].group);
-  }
-};
+  var i;
+  for (i = 0; i < parts.length; i++) this.group.add(parts[i]);
 
-CarModel.prototype.updateWheels = function (p) {
-  var wfx = p.wheelFront, wrx = p.wheelRear;
-  var rad = p.wheelRadius, wid = p.wheelWidth;
-  var zBody = p.stations[3].w[1] * 0.92;
-  var arr = [
-    { x: wfx, z:  zBody },
-    { x: wfx, z: -zBody },
-    { x: wrx, z:  zBody },
-    { x: wrx, z: -zBody }
-  ];
-  for (var i = 0; i < 4; i++) {
-    var w = this.wheels[i];
-    w.group.position.set(arr[i].x, rad, arr[i].z);
-    w.group.scale.set(wid, rad, rad);
-  }
-};
+  // Свет от агрегатов (реальный, чтобы «просвечивали» через кузов)
+  this.engineLight = new THREE.PointLight(0xff5544, 2.0, 2.5);
+  this.batteryLight = new THREE.PointLight(0x22d3ee, 1.5, 3);
+  this.group.add(this.engineLight);
+  this.group.add(this.batteryLight);
 
-CarModel.prototype.updateBodyPositions = function (p) {
-  var pos = this.bodyGeo.attributes.position.array;
-  var newPos = computePositions(p);
-  for (var i = 0; i < newPos.length; i++) pos[i] = newPos[i];
-  this.bodyGeo.attributes.position.needsUpdate = true;
-  this.bodyGeo.computeVertexNormals();
+  // Применяем стартовую раскладку
+  this.applyLayout(this.currentParams);
+}
 
-  // Пересобираем рёбра и сетку
-  this.edgesLines.geometry.dispose();
-  this.edgesLines.geometry = new THREE.EdgesGeometry(this.bodyGeo, 1);
+CarModel.prototype.applyLayout = function (p) {
+  var L = layoutBody(p);
 
-  this.meshLines.geometry.dispose();
-  this.meshLines.geometry = new THREE.WireframeGeometry(this.bodyGeo);
+  // Все детали кузова
+  var parts = {
+    lowerBody: this.lowerBody, hood: this.hood, cabin: this.cabin,
+    trunk: this.trunk, roof: this.roof,
+    windshield: this.windshield, rearWindow: this.rearWindow,
+    sideWindowL: this.sideWindowL, sideWindowR: this.sideWindowR,
+    frontBumper: this.frontBumper, rearBumper: this.rearBumper,
+    grille: this.grille,
+    headlightL: this.headlightL, headlightR: this.headlightR,
+    taillightL: this.taillightL, taillightR: this.taillightR,
+    mirrorL: this.mirrorL, mirrorR: this.mirrorR,
+    engine: this.engine, transmission: this.transmission,
+    driveshaft: this.driveshaft, battery: this.battery
+  };
+  Object.keys(parts).forEach(function (k) {
+    var d = L[k];
+    if (!d) return;
+    parts[k].position.set(d.pos[0], d.pos[1], d.pos[2]);
+    parts[k].scale.set(d.scale[0], d.scale[1], d.scale[2]);
+  });
+
+  // Колёса — позиция и масштаб
+  var wheels = {
+    wheelFL: this.wheelFL, wheelFR: this.wheelFR,
+    wheelRL: this.wheelRL, wheelRR: this.wheelRR
+  };
+  Object.keys(wheels).forEach(function (k) {
+    var d = L[k];
+    wheels[k].group.position.set(d.pos[0], d.pos[1], d.pos[2]);
+    wheels[k].group.scale.set(d.scale[0], d.scale[1], d.scale[2]);
+  });
+
+  // Свет
+  this.engineLight.position.set(
+    L.engine.pos[0], L.engine.pos[1], L.engine.pos[2]);
+  this.batteryLight.position.set(
+    L.battery.pos[0], L.battery.pos[1], L.battery.pos[2]);
 };
 
 CarModel.prototype.morphTo = function (carType) {
@@ -528,27 +361,27 @@ CarModel.prototype.morphTo = function (carType) {
 };
 
 CarModel.prototype.update = function (dt) {
-  // Морфинг
   if (this.morphT < 1) {
     this.morphT = Math.min(1, this.morphT + dt / MORPH_DURATION);
     var t = easeInOut(this.morphT);
     var p = interpolateParams(this.currentParams, this.targetParams, t);
-    this.updateBodyPositions(p);
-    this.updateInternals(p);
-    this.updateWheels(p);
-
+    this.applyLayout(p);
     if (this.morphT >= 1) {
       this.currentParams = cloneParams(this.targetParams);
     }
   }
 
-  // Вращение колёс
-  for (var i = 0; i < this.wheels.length; i++) {
-    this.wheels[i].rotor.rotation.x -= dt * 2.5;
-  }
+  // Вращение колёс (ось Z — поперёк машины)
+  this.rotorSpin -= dt * 3.0;
+  this.wheelFL.rotor.rotation.z = this.rotorSpin;
+  this.wheelFR.rotor.rotation.z = this.rotorSpin;
+  this.wheelRL.rotor.rotation.z = this.rotorSpin;
+  this.wheelRR.rotor.rotation.z = this.rotorSpin;
 };
 
-/* ---- Инициализация сцены ---- */
+/* =========================================================
+   ИНИЦИАЛИЗАЦИЯ СЦЕНЫ
+   ========================================================= */
 var scene, camera, renderer, controls, carModel;
 var heroCurrentIndex = 0;
 var heroMorphTimer = 0;
@@ -559,66 +392,72 @@ function initHero3D() {
   var container = document.getElementById('car3dContainer');
   if (!container) return;
 
-  // Гарантируем, что у контейнера есть размер (aspect-ratio может не сработать до layout)
   var width  = container.clientWidth  || 600;
-  var height = container.clientHeight || Math.round(width * 0.75);
+  var height = container.clientHeight || 420;
 
   scene = new THREE.Scene();
 
   camera = new THREE.PerspectiveCamera(38, width / height, 0.1, 100);
-  camera.position.set(-5.5, 3.4, 5.5);
+  camera.position.set(-5.5, 3.2, 5.5);
 
   renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.setSize(width, height);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   container.appendChild(renderer.domElement);
 
   // Свет
-  scene.add(new THREE.AmbientLight(0xffffff, 0.75));
+  scene.add(new THREE.AmbientLight(0xffffff, 0.85));
 
-  var key = new THREE.DirectionalLight(0xffffff, 1.3);
+  var key = new THREE.DirectionalLight(0xffffff, 1.2);
   key.position.set(6, 8, 6);
   scene.add(key);
 
-  var fill = new THREE.DirectionalLight(0x60a5fa, 0.9);
+  var fill = new THREE.DirectionalLight(0x60a5fa, 0.8);
   fill.position.set(-6, 4, -5);
   scene.add(fill);
 
-  var rim = new THREE.DirectionalLight(0x22d3ee, 0.5);
-  rim.position.set(0, 1, -8);
+  var rim = new THREE.DirectionalLight(0x22d3ee, 0.6);
+  rim.position.set(0, 2, -8);
   scene.add(rim);
 
-  var grid = new THREE.GridHelper(10, 20, 0x3b82f6, 0xbfdbfe);
+  // Сетка-подиум
+  var grid = new THREE.GridHelper(12, 24, 0x3b82f6, 0xbfdbfe);
   grid.material.transparent = true;
   grid.material.opacity = 0.35;
   scene.add(grid);
 
+  // OrbitControls
   controls = new OrbitControls(camera, renderer.domElement);
   controls.enableDamping = true;
   controls.dampingFactor = 0.06;
   controls.autoRotate = true;
-  controls.autoRotateSpeed = 1.1;
+  controls.autoRotateSpeed = 1.0;
   controls.enablePan = false;
   controls.minDistance = 4;
   controls.maxDistance = 14;
-  controls.minPolarAngle = 0.25;
+  controls.minPolarAngle = 0.3;
   controls.maxPolarAngle = Math.PI / 2 - 0.06;
   controls.target.set(0, 0.85, 0);
 
   controls.addEventListener('start', function () { isDragging = true; });
   controls.addEventListener('end',   function () { isDragging = false; });
 
+  // Модель
   carModel = new CarModel();
   scene.add(carModel.group);
 
+  // Точки-переключатели
   buildHeroDots();
 
+  // Resize
   window.addEventListener('resize', onHeroResize);
 
-  // Гарантированный ре-сайз после того, как браузер всё разложил
+  // Двойной ре-сайз — на случай, если контейнер ещё не размечен
   requestAnimationFrame(function () { onHeroResize(); });
+  setTimeout(onHeroResize, 100);
 
+  // Старт анимации
   requestAnimationFrame(animateHero);
 }
 
@@ -627,9 +466,10 @@ function onHeroResize() {
   if (!container || !renderer || !camera) return;
   var w = container.clientWidth;
   var h = container.clientHeight;
+  if (w === 0 || h === 0) return;
   camera.aspect = w / h;
   camera.updateProjectionMatrix();
-  renderer.setSize(w, h);
+  renderer.setSize(w, h, false);
 }
 
 function animateHero(time) {
@@ -638,7 +478,6 @@ function animateHero(time) {
   var dt = lastFrameTime ? Math.min(0.05, (time - lastFrameTime) / 1000) : 0.016;
   lastFrameTime = time;
 
-  // Авто-смена класса (только когда пользователь не крутит и морф завершён)
   if (!isDragging && carModel && carModel.morphT >= 1) {
     heroMorphTimer += dt;
     if (heroMorphTimer >= AUTO_MORPH_DELAY) {
@@ -670,7 +509,7 @@ function buildHeroDots() {
     btn.setAttribute('aria-label', b.name);
     btn.title = b.name;
     btn.addEventListener('click', function () {
-      if (i === heroCurrentIndex || carModel.morphT < 1) return;
+      if (i === heroCurrentIndex || (carModel && carModel.morphT < 1)) return;
       heroCurrentIndex = i;
       carModel.morphTo(CAR_TYPES[i]);
       updateHeroLabel(CAR_TYPES[i].name);
@@ -700,9 +539,9 @@ function updateHeroLabel(name) {
   labelEl.classList.add('pop');
 }
 
-/* =========================================================================
+/* =========================================================
    2. БЫСТРЫЙ АНАЛИЗ ДВИГАТЕЛЕЙ
-   ========================================================================= */
+   ========================================================= */
 var ENGINES = {
   petrol: {
     tab: "Бензин",
@@ -809,9 +648,9 @@ if (engineTabsEl && enginePanelEl) {
   });
 }
 
-/* =========================================================================
+/* =========================================================
    3. ТАБЛИЦА ТРАНСМИССИЙ
-   ========================================================================= */
+   ========================================================= */
 var TRANSMISSIONS = [
   { name: "Классический автомат", sub: "Гидротрансформатор (AT)", icon: "gear",
     reliability: 85, smoothness: 92, dynamics: 65, repair: 45 },
@@ -831,7 +670,6 @@ var ICONS = {
 };
 
 function barClass(v) { return v >= 82 ? 'g' : v >= 65 ? 'b' : v >= 45 ? 'a' : 'r'; }
-
 function metricCell(label, value) {
   return '<td data-label="' + label + '"><div class="metric">' +
     '<div class="bar"><i class="' + barClass(value) + '" data-w="' + value + '"></i></div>' +
@@ -839,7 +677,6 @@ function metricCell(label, value) {
 }
 
 var transmissionBody = document.getElementById('transmissionBody');
-
 if (transmissionBody) {
   var rowsHtml = TRANSMISSIONS.map(function (t) {
     return '<tr>' +
@@ -863,7 +700,6 @@ if (transmissionBody) {
       setTimeout(function () { bar.style.width = bar.getAttribute('data-w') + '%'; }, 60);
     });
   }
-
   if ('IntersectionObserver' in window) {
     var obs = new IntersectionObserver(function (entries) {
       entries.forEach(function (en) {
@@ -876,9 +712,9 @@ if (transmissionBody) {
   }
 }
 
-/* =========================================================================
+/* =========================================================
    4. AI-МАСТЕР
-   ========================================================================= */
+   ========================================================= */
 var state = { mode: null, charging: null, horizon: null, priority: null };
 var wizardGrid = document.getElementById('wizardGrid');
 var calcBtn = document.getElementById('calcBtn');
@@ -963,7 +799,6 @@ function buildReason(s, engine) {
   else if (s.priority === 'dynamics') parts.push("Приоритет «динамика и технологии» требует быстрого отклика и современных алгоритмов управления.");
   else parts.push("Приоритет «минимальный расход» выводит на первый план КПД установки и эффективность в частотном режиме движения.");
   parts.push("Горизонт владения (" + HORIZON_TEXT[s.horizon] + ") учтён в оценке ресурса и остаточной стоимости.");
-
   if (engine === 'electric') parts.push("Итог: минимум обслуживания и самая низкая стоимость километра при регулярной зарядке.");
   else if (engine === 'hybrid') parts.push("Итог: лучший компромисс для города — электромотор берёт пробки и старты.");
   else if (engine === 'diesel') parts.push("Итог: максимальная тяга и минимальный расход на трассе и в тяжёлых условиях.");
@@ -1038,9 +873,9 @@ if (calcBtn) {
   });
 }
 
-/* =========================================================================
+/* =========================================================
    СТАРТ
-   ========================================================================= */
+   ========================================================= */
 if (document.readyState === 'loading') {
   document.addEventListener('DOMContentLoaded', initHero3D);
 } else {
