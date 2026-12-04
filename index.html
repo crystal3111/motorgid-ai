@@ -10,9 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-  <!-- Общие стили (для всех страниц) -->
   <link rel="stylesheet" href="common.css">
-  <!-- Стили только этой страницы -->
   <link rel="stylesheet" href="styles.css">
 
   <script type="importmap">
@@ -26,12 +24,8 @@
 </head>
 <body>
 
-<!-- ============================================================
-     ШАПКА
-     ============================================================ -->
 <header class="header">
   <div class="header-inner">
-
     <a class="logo" href="index.html" aria-label="МоторГид AI — на главную">
       <svg class="logo-mark" viewBox="0 0 48 48" aria-hidden="true">
         <defs>
@@ -77,15 +71,12 @@
     <button class="burger" id="burger" aria-label="Открыть меню" aria-expanded="false">
       <span></span><span></span><span></span>
     </button>
-
   </div>
 </header>
 
 <main>
 
-<!-- ============================================================
-     HERO
-     ============================================================ -->
+<!-- HERO -->
 <section class="hero">
   <div class="container">
     <div class="hero-inner">
@@ -137,7 +128,6 @@
         </div>
       </div>
 
-      <!-- Правая колонка — 3D CAD-сцена (Three.js) -->
       <div class="blueprint-wrap">
         <div class="blueprint-topbar">
           <span>CAD-сцена · инженерный профиль 03</span>
@@ -150,7 +140,9 @@
         <div class="blueprint-caption">
           <div class="body-label-group">
             <span class="body-label-key">Кузов</span>
+            <span class="body-label" id="heroBodyLabel">Бизнес-седан</span>
           </div>
+          <div class="body-dots" id="heroBodyDots" role="tablist" aria-label="Класс кузова"></div>
         </div>
       </div>
 
@@ -158,37 +150,28 @@
   </div>
 </section>
 
-<!-- ============================================================
-     ДВИГАТЕЛИ
-     ============================================================ -->
+<!-- ДВИГАТЕЛИ -->
 <section class="section section-alt" id="engines">
   <div class="container">
     <div class="section-head">
       <div class="eyebrow">Быстрый анализ</div>
       <h2>Чем на самом деле отличаются силовые установки</h2>
-      <p>
-        Без маркетинга и мифов: принцип работы, реальные плюсы и минусы, а также
-        честный ресурс — на основе инженерной практики, а не рекламных буклетов.
-      </p>
+      <p>Без маркетинга и мифов: принцип работы, реальные плюсы и минусы, а также
+        честный ресурс — на основе инженерной практики, а не рекламных буклетов.</p>
     </div>
-
     <div class="tabs" id="engineTabs" role="tablist" aria-label="Типы двигателей"></div>
     <div class="engine-panel" id="enginePanel"></div>
   </div>
 </section>
 
-<!-- ============================================================
-     ТРАНСМИССИИ
-     ============================================================ -->
+<!-- ТРАНСМИССИИ -->
 <section class="section" id="transmissions">
   <div class="container">
     <div class="section-head">
       <div class="eyebrow">Сравнение трансмиссий</div>
       <h2>Коробка передач решает не меньше, чем двигатель</h2>
-      <p>
-        Надёжность, плавность, динамика и стоимость ремонта — четыре параметра,
-        которые определяют удовольствие и расходы на владение.
-      </p>
+      <p>Надёжность, плавность, динамика и стоимость ремонта — четыре параметра,
+        которые определяют удовольствие и расходы на владение.</p>
     </div>
 
     <div class="table-card">
@@ -211,10 +194,8 @@
           <path d="M12 11v5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
           <circle cx="12" cy="8" r="1.1" fill="currentColor"/>
         </svg>
-        <span>
-          Индикаторы — усреднённая экспертная оценка по классу агрегатов (0–100).
-          «Доступность ремонта»: чем выше значение, тем дешевле обслуживание и запчасти.
-        </span>
+        <span>Индикаторы — усреднённая экспертная оценка по классу агрегатов (0–100).
+          «Доступность ремонта»: чем выше значение, тем дешевле обслуживание и запчасти.</span>
       </div>
     </div>
 
@@ -230,23 +211,18 @@
   </div>
 </section>
 
-<!-- ============================================================
-     AI-МАСТЕР
-     ============================================================ -->
+<!-- AI-МАСТЕР -->
 <section class="section section-alt" id="wizard">
   <div class="container">
     <div class="section-head">
       <div class="eyebrow">AI-алгоритм</div>
       <h2>Подбор идеальной связки двигатель + КПП + привод</h2>
-      <p>
-        Ответьте на 4 вопроса о своём сценарии езды. Алгоритм сопоставит параметры
-        с инженерной базой знаний и выдаст персональную конфигурацию с обоснованием.
-      </p>
+      <p>Ответьте на 4 вопроса о своём сценарии езды. Алгоритм сопоставит параметры
+        с инженерной базой знаний и выдаст персональную конфигурацию с обоснованием.</p>
     </div>
 
     <div class="wizard-shell">
       <div class="wizard-grid" id="wizardGrid">
-
         <div class="step" data-step="mode">
           <div class="step-head"><span class="step-num">1</span><h3>Основной режим езды</h3></div>
           <div class="options">
@@ -282,7 +258,6 @@
             <button class="option" data-step="priority" data-value="economy"><span class="dot"></span>Минимальный расход</button>
           </div>
         </div>
-
       </div>
 
       <div class="wizard-actions">
@@ -302,13 +277,9 @@
 
 </main>
 
-<!-- ============================================================
-     ПОДВАЛ
-     ============================================================ -->
 <footer class="footer">
   <div class="container">
     <div class="footer-inner">
-
       <div class="footer-brand">
         <a class="logo" href="index.html">
           <svg class="logo-mark" viewBox="0 0 48 48" aria-hidden="true">
@@ -346,7 +317,6 @@
         <a href="drivetrain.html">Привод и подвеска</a>
         <a href="#wizard">AI-подбор связки</a>
       </nav>
-
     </div>
 
     <div class="footer-bottom">
@@ -356,9 +326,7 @@
   </div>
 </footer>
 
-<!-- Общие скрипты (для всех страниц) -->
 <script src="common.js" defer></script>
-<!-- Скрипт только этой страницы (module, потому что импортирует three) -->
 <script type="module" src="script.js"></script>
 </body>
 </html>
