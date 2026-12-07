@@ -378,20 +378,19 @@
 
 .result-item strong {
   display: block; 
-  font-size: 15.4px; 
+  /* Уменьшаем шрифт с 15.4px до 13.5px, чтобы текст влезал */
+  font-size: 13.5px; 
   font-weight: 750;
-  letter-spacing: -0.015em; 
+  letter-spacing: -0.01em; /* чуть плотнее для экономии места */
   color: var(--ink); 
-  line-height: 1.36;
+  line-height: 1.35;
   
-  /* Убираем варварский разрыв слов */
-  overflow-wrap: normal; 
-  word-break: normal; 
+  /* Страховка от вылезания за края */
+  overflow-wrap: anywhere;
   
-  /* Включаем нормальные переносы по слогам (нужен lang="ru" в html) */
+  /* Аккуратные переносы по слогам */
   hyphens: auto; 
   -webkit-hyphens: auto; 
-  -ms-hyphens: auto;
 }
 
 .result-reason { border-radius: 15px; padding: 18px 20px; background: rgba(37, 99, 235, .045); border: 1px solid #dbe8fb; }
