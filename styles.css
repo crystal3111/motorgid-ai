@@ -415,3 +415,177 @@
   .wizard-actions { flex-direction: column; align-items: stretch; }
   #calcBtn { width: 100%; }
 }
+/* ==========================================================
+   X-RAY КОНФИГУРАТОР ШАССИ
+   ========================================================== */
+.chassis-stage {
+  position: relative;
+  border-radius: 16px;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 70% 20%, rgba(59,130,246,.10), transparent 60%),
+    linear-gradient(165deg, #f8fbff 0%, #eaf2ff 100%);
+  border: 1px solid rgba(191, 219, 254, .55);
+}
+.chassis-svg { width: 100%; height: auto; display: block; }
+
+.chassis-node {
+  cursor: pointer;
+  transition: opacity .35s ease, filter .2s ease;
+}
+.chassis-node:hover { filter: drop-shadow(0 0 8px rgba(37,99,235,.55)); }
+.chassis-node.active { filter: drop-shadow(0 0 12px rgba(239,68,68,.85)); }
+
+/* Векторы тяги */
+.torque path {
+  fill: url(#chTorqueGrad);
+  stroke: #ef4444;
+  stroke-width: 1;
+  transition: opacity .3s ease;
+  animation: torquePulse 1.8s ease-in-out infinite;
+}
+.torque.torque-electric path {
+  fill: url(#chTorqueGrad);
+  stroke: #22d3ee;
+  filter: drop-shadow(0 0 3px rgba(34,211,238,.7));
+}
+@keyframes torquePulse {
+  0%, 100% { opacity: 0.35; }
+  50%      { opacity: 1; }
+}
+
+/* Энергопотоки (гибрид/электро) */
+.energy-flows { transition: opacity .35s ease; }
+.energy-flow {
+  fill: none;
+  stroke: #22d3ee;
+  stroke-width: 2.5;
+  stroke-dasharray: 8 6;
+  animation: energyFlow 1.5s linear infinite;
+  filter: drop-shadow(0 0 4px rgba(34,211,238,.6));
+}
+@keyframes energyFlow { to { stroke-dashoffset: -28; } }
+
+/* Переключатель компоновок */
+.layout-switcher {
+  display: flex;
+  gap: 6px;
+  padding: 10px 4px 4px;
+  margin-top: 10px;
+  border-top: 1px dashed var(--line-strong);
+  flex-wrap: wrap;
+}
+.layout-btn {
+  flex: 1 1 auto;
+  min-width: 130px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  border: 1.5px solid var(--line-strong);
+  background: #fff;
+  color: var(--ink-2);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all .2s ease;
+  text-align: center;
+  line-height: 1.25;
+}
+.layout-btn:hover {
+  border-color: #9fbbec;
+  color: var(--blue);
+  transform: translateY(-1px);
+}
+.layout-btn.active {
+  border-color: var(--blue-2);
+  background: linear-gradient(135deg, #2563eb, #1d4ed8);
+  color: #fff;
+  box-shadow: 0 8px 18px -10px rgba(37,99,235,.7);
+}
+
+/* Инженерная справка */
+.node-info {
+  margin-top: 12px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, .85);
+  border: 1px solid var(--line);
+  min-height: 74px;
+  transition: all .2s ease;
+}
+.node-info-empty {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.8px;
+  color: var(--muted);
+  font-style: italic;
+  line-height: 1.5;
+}
+.node-info-empty svg { flex-shrink: 0; color: var(--blue); }
+
+.node-info-content h4 {
+  font-size: 15px;
+  margin-bottom: 4px;
+  color: var(--ink);
+  letter-spacing: -0.015em;
+}
+.node-info-content .node-sub {
+  font-size: 12px;
+  color: var(--muted);
+  margin-bottom: 10px;
+  font-weight: 600;
+}
+.node-info-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.node-info-stat {
+  padding: 7px 10px;
+  border-radius: 9px;
+  background: rgba(37, 99, 235, .06);
+  border: 1px solid rgba(37, 99, 235, .12);
+}
+.node-info-stat span {
+  display: block;
+  font-weight: 800;
+  color: var(--blue);
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  font-size: 9.5px;
+  margin-bottom: 2px;
+}
+.node-info-stat strong {
+  display: block;
+  color: var(--ink);
+  font-size: 13px;
+  letter-spacing: -0.01em;
+}
+.node-info-rows { display: grid; gap: 6px; font-size: 12.5px; }
+.node-info-row {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  line-height: 1.45;
+  color: var(--ink-2);
+}
+.node-info-row .lbl {
+  font-weight: 800;
+  flex-shrink: 0;
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  color: var(--muted);
+  min-width: 42px;
+}
+.node-info-row.pro .lbl  { color: #0f9d63; }
+.node-info-row.risk .lbl { color: #d94a4a; }
+
+@media (max-width: 640px) {
+  .layout-btn { min-width: 0; font-size: 11.5px; padding: 8px 9px; flex: 1 1 44%; }
+  .node-info-grid { grid-template-columns: 1fr 1fr; gap: 6px; }
+  .node-info-stat { padding: 6px 8px; }
+  .node-info-stat strong { font-size: 12px; }
+}
