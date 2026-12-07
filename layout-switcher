@@ -627,3 +627,16 @@
   .wizard-main .step { padding: 12px 14px; }
   .wizard-main .step-head { margin-bottom: 10px; }
 }
+/* --- Горизонтальные ряды кнопок в шагах 2–5 --- */
+.options.options-row {
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.options.options-row .option {
+  flex: 1 1 auto;
+  min-width: 120px;
+}
+@media (max-width: 480px) {
+  .options.options-row .option { min-width: 0; flex: 1 1 45%; }
+}
