@@ -88,43 +88,67 @@
       <!-- ЛЕВАЯ КОЛОНКА: квиз -->
       <div class="wizard-main">
         <div class="wizard-shell">
-          <div class="wizard-grid" id="wizardGrid">
-            <div class="step" data-step="mode">
-              <div class="step-head"><span class="step-num">1</span><h3>Основной режим езды</h3></div>
-              <div class="options">
-                <button class="option" data-step="mode" data-value="city"><span class="dot"></span>Город с пробками</button>
-                <button class="option" data-step="mode" data-value="highway"><span class="dot"></span>Трасса</button>
-                <button class="option" data-step="mode" data-value="mixed"><span class="dot"></span>Смешанный цикл</button>
-                <button class="option" data-step="mode" data-value="offroad"><span class="dot"></span>Бездорожье</button>
-              </div>
-            </div>
+<div class="wizard-grid" id="wizardGrid">
 
-            <div class="step" data-step="charging">
-              <div class="step-head"><span class="step-num">2</span><h3>Доступ к розетке / зарядке</h3></div>
-              <div class="options">
-                <button class="option" data-step="charging" data-value="yes"><span class="dot"></span>Да, есть возможность заряжаться</button>
-                <button class="option" data-step="charging" data-value="no"><span class="dot"></span>Нет, только АЗС</button>
-              </div>
-            </div>
+  <!-- 1. Режим езды -->
+  <div class="step" data-step="mode">
+    <div class="step-head"><span class="step-num">1</span><h3>Основной режим езды</h3></div>
+    <div class="options">
+      <button class="option" data-step="mode" data-value="city"><span class="dot"></span>Город с пробками</button>
+      <button class="option" data-step="mode" data-value="highway"><span class="dot"></span>Трасса</button>
+      <button class="option" data-step="mode" data-value="mixed"><span class="dot"></span>Смешанный цикл</button>
+      <button class="option" data-step="mode" data-value="offroad"><span class="dot"></span>Бездорожье</button>
+    </div>
+  </div>
 
-            <div class="step" data-step="horizon">
-              <div class="step-head"><span class="step-num">3</span><h3>Горизонт владения</h3></div>
-              <div class="options">
-                <button class="option" data-step="horizon" data-value="short"><span class="dot"></span>1–2 года</button>
-                <button class="option" data-step="horizon" data-value="mid"><span class="dot"></span>3–5 лет</button>
-                <button class="option" data-step="horizon" data-value="long"><span class="dot"></span>5+ лет</button>
-              </div>
-            </div>
+  <!-- 2. Розетка -->
+  <div class="step" data-step="charging">
+    <div class="step-head"><span class="step-num">2</span><h3>Доступ к розетке / зарядке</h3></div>
+    <div class="options options-row">
+      <button class="option" data-step="charging" data-value="yes"><span class="dot"></span>Да, есть</button>
+      <button class="option" data-step="charging" data-value="no"><span class="dot"></span>Нет, только АЗС</button>
+    </div>
+  </div>
 
-            <div class="step" data-step="priority">
-              <div class="step-head"><span class="step-num">4</span><h3>Главный приоритет</h3></div>
-              <div class="options">
-                <button class="option" data-step="priority" data-value="resource"><span class="dot"></span>Максимальный ресурс и дешёвый ремонт</button>
-                <button class="option" data-step="priority" data-value="dynamics"><span class="dot"></span>Динамика и технологии</button>
-                <button class="option" data-step="priority" data-value="economy"><span class="dot"></span>Минимальный расход</button>
-              </div>
-            </div>
-          </div>
+  <!-- 3. Горизонт -->
+  <div class="step" data-step="horizon">
+    <div class="step-head"><span class="step-num">3</span><h3>Горизонт владения</h3></div>
+    <div class="options options-row">
+      <button class="option" data-step="horizon" data-value="short"><span class="dot"></span>1–2 года</button>
+      <button class="option" data-step="horizon" data-value="mid"><span class="dot"></span>3–5 лет</button>
+      <button class="option" data-step="horizon" data-value="long"><span class="dot"></span>5+ лет</button>
+    </div>
+  </div>
+
+  <!-- 4. Климат -->
+  <div class="step" data-step="climate">
+    <div class="step-head"><span class="step-num">4</span><h3>Зимний климат эксплуатации</h3></div>
+    <div class="options options-row">
+      <button class="option" data-step="climate" data-value="mild"><span class="dot"></span>Мягкая зима (до −15 °C)</button>
+      <button class="option" data-step="climate" data-value="harsh"><span class="dot"></span>Морозы (ниже −25 °C)</button>
+    </div>
+  </div>
+
+  <!-- 5. Загрузка -->
+  <div class="step" data-step="load">
+    <div class="step-head"><span class="step-num">5</span><h3>Загрузка и тяговые задачи</h3></div>
+    <div class="options options-row">
+      <button class="option" data-step="load" data-value="light"><span class="dot"></span>Езжу один / налегке</button>
+      <button class="option" data-step="load" data-value="heavy"><span class="dot"></span>Полный салон / обгоны / прицеп</button>
+    </div>
+  </div>
+
+  <!-- 6. Приоритет -->
+  <div class="step" data-step="priority">
+    <div class="step-head"><span class="step-num">6</span><h3>Главный приоритет</h3></div>
+    <div class="options">
+      <button class="option" data-step="priority" data-value="resource"><span class="dot"></span>Максимальный ресурс и дешёвый ремонт</button>
+      <button class="option" data-step="priority" data-value="dynamics"><span class="dot"></span>Динамика и технологии</button>
+      <button class="option" data-step="priority" data-value="economy"><span class="dot"></span>Минимальный расход</button>
+    </div>
+  </div>
+
+</div>
 
           <div class="wizard-actions">
             <button class="btn btn-primary" id="calcBtn" type="button">
