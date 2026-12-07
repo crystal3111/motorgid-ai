@@ -357,18 +357,41 @@
   gap: 14px;
   margin-bottom: 22px;
 }
-.result-item { border-radius: 15px; padding: 16px 18px; background: #fff; border: 1px solid var(--line); box-shadow: var(--shadow-sm); }
-.result-item span { display: block; font-size: 11px; font-weight: 800; letter-spacing: .11em; text-transform: uppercase; color: var(--muted); margin-bottom: 7px; }
+.result-item {
+  border-radius: 15px; 
+  padding: 16px 18px;
+  background: #fff; 
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-sm);
+  min-width: 0; /* Критично для грида */
+}
+
+.result-item span {
+  display: block; 
+  font-size: 11px; 
+  font-weight: 800;
+  letter-spacing: .11em; 
+  text-transform: uppercase;
+  color: var(--muted); 
+  margin-bottom: 7px;
+}
+
 .result-item strong {
-  display: block;
-  font-size: 15.4px;
+  display: block; 
+  font-size: 15.4px; 
   font-weight: 750;
-  letter-spacing: -0.015em;
-  color: var(--ink);
+  letter-spacing: -0.015em; 
+  color: var(--ink); 
   line-height: 1.36;
-  /* Разрешаем переносить длинные слова, чтобы карточка не расширялась */
-  hyphens: auto;
-  word-break: break-word;
+  
+  /* Убираем варварский разрыв слов */
+  overflow-wrap: normal; 
+  word-break: normal; 
+  
+  /* Включаем нормальные переносы по слогам (нужен lang="ru" в html) */
+  hyphens: auto; 
+  -webkit-hyphens: auto; 
+  -ms-hyphens: auto;
 }
 
 .result-reason { border-radius: 15px; padding: 18px 20px; background: rgba(37, 99, 235, .045); border: 1px solid #dbe8fb; }
