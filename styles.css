@@ -589,3 +589,41 @@
   .node-info-stat { padding: 6px 8px; }
   .node-info-stat strong { font-size: 12px; }
 }
+/* ==========================================================
+   AI-МАСТЕР + HERO (двухколоночный layout)
+   ========================================================== */
+.wizard-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+.wizard-main { min-width: 0; }
+.wizard-side { min-width: 0; position: sticky; top: 90px; }
+
+/* На планшетах и мобильных — в одну колонку, схема под квизом */
+@media (max-width: 1080px) {
+  .wizard-layout { grid-template-columns: 1fr; gap: 32px; }
+  .wizard-side { position: static; }
+}
+
+/* Внутри сайдбара убираем лишнюю тень — блок уже в общем «облаке» секции */
+.wizard-side .blueprint-wrap {
+  box-shadow: var(--shadow);
+  padding: 14px 14px 12px;
+}
+
+/* Обёртка квиза — сохраняем её «карточный» вид, но компактнее */
+.wizard-main .wizard-shell {
+  padding: 22px 20px;
+  border-radius: 20px;
+}
+.wizard-main .wizard-grid { grid-template-columns: 1fr; gap: 12px; margin-bottom: 20px; }
+.wizard-main .step { padding: 14px 16px; }
+
+@media (max-width: 640px) {
+  .wizard-side .blueprint-wrap { padding: 10px 10px 8px; }
+  .wizard-main .wizard-shell { padding: 16px 14px; }
+  .wizard-main .step { padding: 12px 14px; }
+  .wizard-main .step-head { margin-bottom: 10px; }
+}
