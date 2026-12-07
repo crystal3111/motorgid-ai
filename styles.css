@@ -367,7 +367,7 @@
   color: var(--ink);
   line-height: 1.36;
   /* Разрешаем переносить длинные слова, чтобы карточка не расширялась */
-  overflow-wrap: anywhere; 
+  hyphens: auto;
   word-break: break-word;
 }
 
