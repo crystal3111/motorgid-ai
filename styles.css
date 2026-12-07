@@ -1,484 +1,145 @@
 /* ==========================================================
    HERO
    ========================================================== */
-/* ==========================================================
-   HERO · ENGINEERING CHASSIS CONFIGURATOR
-   ========================================================== */
-:root {
-  --bg-0: #070b12;
-  --bg-1: #0a0e14;
-  --bg-2: #0f1824;
-  --line: #1a2332;
-  --line-2: #243044;
-  --text: #cfd8e3;
-  --text-dim: #8fa4bf;
-  --text-mute: #4a5a72;
-  --cyan: #00d4ff;
-  --cyan-soft: #7fe3ff;
-  --amber: #ffb800;
-  --amber-soft: #ffd27a;
-  --red: #ff5a5f;
-  --mono: 'JetBrains Mono', 'Fira Code', 'SF Mono', ui-monospace, monospace;
-}
+.hero { position: relative; overflow: hidden; padding: 56px 0 74px; }
 
-.hero {
-  position: relative;
-  padding: 80px 24px 60px;
-  background:
-    radial-gradient(ellipse at 20% 10%, rgba(0, 212, 255, 0.08), transparent 50%),
-    radial-gradient(ellipse at 80% 90%, rgba(255, 184, 0, 0.06), transparent 50%),
-    var(--bg-0);
-  color: var(--text);
-  overflow: hidden;
-}
-
-.hero__layout {
-  max-width: 1320px;
-  margin: 0 auto;
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 48px;
-}
-
-@media (min-width: 1024px) {
-  .hero__layout {
-    grid-template-columns: 420px 1fr;
-    align-items: start;
-    gap: 64px;
-  }
-}
-
-/* --- Левая текстовая колонка --- */
-.hero__eyebrow {
-  display: inline-block;
-  font-family: var(--mono);
-  font-size: 11px;
-  letter-spacing: 2px;
-  color: var(--cyan);
-  text-transform: uppercase;
-  padding: 6px 12px;
-  border: 1px solid rgba(0, 212, 255, 0.3);
-  border-radius: 2px;
-  background: rgba(0, 212, 255, 0.05);
-  margin-bottom: 20px;
-}
-
-.hero__title {
-  font-size: clamp(28px, 4vw, 44px);
-  line-height: 1.1;
-  font-weight: 700;
-  letter-spacing: -0.5px;
-  margin: 0 0 20px;
-}
-
-.hero__title .accent {
-  color: var(--cyan);
-  text-shadow: 0 0 24px rgba(0, 212, 255, 0.4);
-}
-
-.hero__subtitle {
-  font-size: 15px;
-  line-height: 1.6;
-  color: var(--text-dim);
-  margin: 0 0 32px;
-  max-width: 420px;
-}
-
-.hero__actions {
-  display: flex;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-
-.btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 13px 22px;
-  font-family: var(--mono);
-  font-size: 12px;
-  letter-spacing: 1.5px;
-  text-transform: uppercase;
-  text-decoration: none;
-  border-radius: 2px;
-  transition: all 0.25s ease;
-  cursor: pointer;
-  border: 1px solid transparent;
-}
-
-.btn--primary {
-  background: var(--cyan);
-  color: var(--bg-0);
-  border-color: var(--cyan);
-  box-shadow: 0 0 24px rgba(0, 212, 255, 0.35);
-}
-.btn--primary:hover {
-  background: var(--cyan-soft);
-  box-shadow: 0 0 32px rgba(0, 212, 255, 0.55);
-  transform: translateY(-1px);
-}
-
-.btn--ghost {
-  background: transparent;
-  color: var(--text);
-  border-color: var(--line-2);
-}
-.btn--ghost:hover {
-  border-color: var(--cyan);
-  color: var(--cyan);
-}
-
-/* --- Конфигуратор (правая колонка) --- */
-.hero__configurator {
-  background: linear-gradient(180deg, var(--bg-1), var(--bg-2));
-  border: 1px solid var(--line-2);
-  border-radius: 4px;
-  padding: 0;
-  box-shadow:
-    0 0 0 1px rgba(0, 212, 255, 0.05),
-    0 20px 60px -20px rgba(0, 0, 0, 0.8),
-    inset 0 1px 0 rgba(255, 255, 255, 0.03);
-  position: relative;
-  overflow: hidden;
-}
-
-/* Скан-линии как на CRT-дисплее */
-.hero__configurator::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: repeating-linear-gradient(
-    0deg,
-    transparent 0,
-    transparent 2px,
-    rgba(0, 212, 255, 0.015) 2px,
-    rgba(0, 212, 255, 0.015) 3px
-  );
+.hero::before {
+  content: ""; position: absolute; top: -280px; right: -180px;
+  width: 720px; height: 720px; border-radius: 50%;
+  background: radial-gradient(circle at 50% 50%,
+              rgba(37, 99, 235, .13) 0%,
+              rgba(14, 165, 233, .07) 42%,
+              rgba(245, 248, 253, 0) 70%);
   pointer-events: none;
-  z-index: 2;
+}
+.hero::after {
+  content: ""; position: absolute; bottom: -320px; left: -220px;
+  width: 640px; height: 640px; border-radius: 50%;
+  background: radial-gradient(circle at 50% 50%,
+              rgba(29, 78, 216, .09) 0%,
+              rgba(245, 248, 253, 0) 68%);
+  pointer-events: none;
 }
 
-/* --- Header дисплея --- */
-.display__header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 12px 20px;
-  border-bottom: 1px solid var(--line);
-  background: rgba(0, 0, 0, 0.3);
-  flex-wrap: wrap;
-  gap: 8px;
+.hero-inner {
+  position: relative; display: grid;
+  grid-template-columns: 1.02fr .98fr;
+  gap: 52px; align-items: center;
 }
 
-.display__status {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-family: var(--mono);
-  font-size: 11px;
-  letter-spacing: 1.5px;
-  color: var(--cyan);
+.badge {
+  display: inline-flex; align-items: center; gap: 9px;
+  padding: 7px 15px 7px 9px; border-radius: 100px;
+  background: var(--surface); border: 1px solid var(--line-strong);
+  box-shadow: var(--shadow-sm);
+  font-size: 12.8px; font-weight: 700; letter-spacing: .01em;
+  color: var(--ink-2); margin-bottom: 22px;
+}
+.badge-ico {
+  width: 22px; height: 22px; border-radius: 7px;
+  background: linear-gradient(135deg, #2563eb, #0ea5e9);
+  display: grid; place-items: center; flex-shrink: 0;
 }
 
-.dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--cyan);
-  box-shadow: 0 0 8px var(--cyan);
-  animation: pulse 2s infinite;
+.hero h1 {
+  font-size: clamp(30px, 4.4vw, 50px);
+  letter-spacing: -0.035em; line-height: 1.08; margin-bottom: 20px;
 }
-@keyframes pulse {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.35; }
+.hero h1 .grad {
+  background: linear-gradient(100deg, #2563eb 0%, #0ea5e9 52%, #1d4ed8 100%);
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent; color: transparent;
 }
+.hero-sub {
+  font-size: 17px; color: var(--muted);
+  max-width: 520px; margin-bottom: 30px; line-height: 1.62;
+}
+.hero-actions { display: flex; flex-wrap: wrap; gap: 13px; margin-bottom: 32px; }
+.hero-stats {
+  display: flex; flex-wrap: wrap; gap: 26px;
+  padding-top: 24px; border-top: 1px dashed var(--line-strong);
+}
+.stat b { display: block; font-size: 23px; font-weight: 800; letter-spacing: -0.03em; color: var(--ink); }
+.stat span { font-size: 12.6px; color: var(--muted); font-weight: 600; }
 
-.display__coords {
-  display: flex;
-  gap: 16px;
-  font-size: 10px;
-  letter-spacing: 1px;
-  color: var(--text-mute);
-}
-.display__coords span:last-child {
-  color: var(--amber);
-}
-
-.mono {
-  font-family: var(--mono);
-}
-
-/* --- Viewport со схемой --- */
-.display__viewport {
-  position: relative;
-  padding: 20px;
+/* --- 3D-визуализация --- */
+.blueprint-wrap {
+  position: relative; border-radius: 26px;
   background:
-    radial-gradient(ellipse at center, rgba(0, 212, 255, 0.04), transparent 70%);
+    radial-gradient(circle at 78% 18%, rgba(37, 99, 235, .10), transparent 58%),
+    linear-gradient(165deg, #ffffff 0%, #f2f7ff 100%);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-lg);
+  padding: 16px 16px 12px; overflow: hidden;
+}
+.blueprint-wrap::after {
+  content: ""; position: absolute; inset: 0; border-radius: 26px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .9); pointer-events: none;
 }
 
-.chassis-svg {
+.blueprint-topbar {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 4px 6px 12px;
+  font-size: 11.5px; font-weight: 700; letter-spacing: .1em;
+  text-transform: uppercase; color: var(--muted);
+}
+.blueprint-dots { display: flex; gap: 5px; }
+.blueprint-dots i { width: 7px; height: 7px; border-radius: 50%; background: var(--line-strong); }
+.blueprint-dots i:first-child { background: #2563eb; }
+
+.car-3d-container {
   width: 100%;
-  height: auto;
-  display: block;
-  max-height: 420px;
-}
-
-/* Интерактивные узлы */
-.node {
-  cursor: pointer;
-  transition: all 0.25s ease;
-}
-.node:hover {
-  filter: brightness(1.3) drop-shadow(0 0 6px currentColor);
-}
-.node--engine:hover { filter: brightness(1.3) drop-shadow(0 0 8px var(--amber)); }
-.node--gearbox:hover { filter: brightness(1.3) drop-shadow(0 0 8px var(--amber)); }
-.node--clutch:hover { filter: brightness(1.3) drop-shadow(0 0 8px var(--cyan)); }
-.node--battery:hover { filter: brightness(1.2) drop-shadow(0 0 10px var(--cyan)); }
-.node--motor:hover { filter: brightness(1.3) drop-shadow(0 0 10px var(--cyan)); }
-.node--diff:hover { filter: brightness(1.3) drop-shadow(0 0 8px var(--cyan)); }
-
-.wheel { cursor: pointer; transition: transform 0.25s ease; }
-.wheel:hover { transform-origin: center; }
-
-/* Скрытие неактивных пресетов */
-.powertrain.hidden { display: none; }
-.powertrain-part.hidden { display: none; }
-
-/* Анимации потоков энергии */
-.flow--energy {
-  animation: flowDash 1.2s linear infinite;
-}
-@keyframes flowDash {
-  to { stroke-dashoffset: -14; }
-}
-
-.flow--pulse {
-  animation: flowPulse 2s ease-in-out infinite;
-}
-@keyframes flowPulse {
-  0%, 100% { opacity: 0.5; }
-  50% { opacity: 1; }
-}
-
-.flow--forward {
-  animation: flowForward 1.5s ease-in-out infinite;
-}
-@keyframes flowForward {
-  0%, 100% { opacity: 0.6; }
-  50% { opacity: 1; }
-}
-
-/* Легенда */
-.display__legend {
-  display: flex;
-  gap: 20px;
-  padding: 12px 20px;
-  border-top: 1px solid var(--line);
-  font-family: var(--mono);
-  font-size: 10px;
-  letter-spacing: 1px;
-  color: var(--text-dim);
-  flex-wrap: wrap;
-}
-
-.legend-item {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.legend-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  box-shadow: 0 0 6px currentColor;
-}
-.legend-dot--amber { background: var(--amber); color: var(--amber); }
-.legend-dot--cyan { background: var(--cyan); color: var(--cyan); }
-.legend-dot--red { background: var(--red); color: var(--red); }
-
-/* --- Переключатель пресетов --- */
-.presets {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 1px;
-  background: var(--line);
-  border-top: 1px solid var(--line);
-}
-
-@media (min-width: 768px) {
-  .presets { grid-template-columns: repeat(4, 1fr); }
-}
-
-.preset {
-  background: var(--bg-1);
-  border: none;
-  padding: 16px 14px;
-  text-align: left;
-  cursor: pointer;
-  transition: all 0.25s ease;
-  color: var(--text-dim);
+  height: 420px;
   position: relative;
-  font-family: inherit;
+  border-radius: 16px;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 70% 20%, rgba(59,130,246,.10), transparent 60%),
+    linear-gradient(165deg, #f8fbff 0%, #eaf2ff 100%);
+  border: 1px solid rgba(191, 219, 254, .55);
+  cursor: grab;
+  touch-action: none;
+}
+.car-3d-container:active { cursor: grabbing; }
+.car-3d-container canvas { display: block; width: 100%; height: 100%; }
+
+.blueprint-caption {
+  display: flex; align-items: center; justify-content: space-between; gap: 14px;
+  padding: 16px 8px 4px;
+  border-top: 1px dashed var(--line-strong);
+  margin-top: 8px; flex-wrap: wrap;
+}
+.body-label-group { display: flex; align-items: baseline; gap: 9px; min-height: 26px; }
+.body-label-key {
+  font-size: 11.5px; font-weight: 700; letter-spacing: .1em;
+  text-transform: uppercase; color: var(--muted);
+}
+.body-label {
+  font-size: 18px; font-weight: 800; letter-spacing: -0.02em;
+  color: var(--ink); display: inline-block; min-width: 190px;
+}
+.body-label.pop { animation: labelPop .5s cubic-bezier(.34, 1.5, .64, 1); }
+@keyframes labelPop {
+  0%   { opacity: 0; transform: translateY(8px) scale(.94); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
 }
 
-.preset::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 0;
-  bottom: 0;
-  width: 2px;
-  background: transparent;
-  transition: background 0.25s ease;
+.body-dots { display: flex; gap: 8px; align-items: center; }
+.body-dots button {
+  width: 26px; height: 26px; border-radius: 50%;
+  border: 1.5px solid var(--line-strong); background: #fff;
+  cursor: pointer; padding: 0; position: relative;
+  transition: transform .22s ease, border-color .22s ease, box-shadow .22s ease;
 }
-
-.preset:hover {
-  background: var(--bg-2);
-  color: var(--text);
+.body-dots button::after {
+  content: ""; position: absolute; inset: 7px; border-radius: 50%;
+  background: #cbd8ee; transition: background .22s ease, transform .22s ease;
 }
-
-.preset--active {
-  background: linear-gradient(180deg, rgba(0, 212, 255, 0.08), transparent);
-  color: var(--text);
+.body-dots button:hover { transform: translateY(-2px); border-color: #9fbbec; }
+.body-dots button.active { border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37, 99, 235, .15); }
+.body-dots button.active::after {
+  background: linear-gradient(135deg, #2563eb, #0ea5e9); transform: scale(1.05);
 }
-.preset--active::before {
-  background: var(--cyan);
-  box-shadow: 0 0 8px var(--cyan);
-}
-.preset--active .preset__index { color: var(--cyan); }
-.preset--active .preset__title { color: var(--cyan-soft); }
-
-.preset__index {
-  display: block;
-  font-family: var(--mono);
-  font-size: 10px;
-  letter-spacing: 2px;
-  color: var(--text-mute);
-  margin-bottom: 4px;
-}
-
-.preset__title {
-  display: block;
-  font-size: 13px;
-  font-weight: 600;
-  margin-bottom: 4px;
-  color: var(--text);
-}
-
-.preset__sub {
-  display: block;
-  font-family: var(--mono);
-  font-size: 10px;
-  color: var(--text-mute);
-  letter-spacing: 0.5px;
-}
-
-/* --- Панель инженерной справки --- */
-.spec-panel {
-  position: absolute;
-  right: 20px;
-  bottom: 140px;
-  width: 280px;
-  background: rgba(10, 14, 20, 0.95);
-  border: 1px solid var(--cyan);
-  border-radius: 3px;
-  padding: 16px;
-  box-shadow: 0 0 24px rgba(0, 212, 255, 0.25);
-  backdrop-filter: blur(8px);
-  z-index: 5;
-  animation: specIn 0.3s ease;
-}
-
-@media (max-width: 768px) {
-  .spec-panel {
-    position: relative;
-    right: auto;
-    bottom: auto;
-    width: auto;
-    margin: 16px 20px;
-  }
-}
-
-@keyframes specIn {
-  from { opacity: 0; transform: translateY(8px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-.spec-panel.hidden { display: none; }
-
-.spec-panel__header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 10px;
-  padding-bottom: 8px;
-  border-bottom: 1px solid var(--line-2);
-}
-
-.spec-panel__tag {
-  font-size: 10px;
-  letter-spacing: 2px;
-  color: var(--cyan);
-}
-
-.spec-panel__close {
-  background: none;
-  border: none;
-  color: var(--text-dim);
-  font-size: 20px;
-  cursor: pointer;
-  line-height: 1;
-  padding: 0 4px;
-}
-.spec-panel__close:hover { color: var(--red); }
-
-.spec-panel__title {
-  font-size: 16px;
-  font-weight: 600;
-  margin: 0 0 12px;
-  color: var(--text);
-}
-
-.spec-panel__grid {
-  display: grid;
-  gap: 6px;
-  margin-bottom: 12px;
-}
-
-.spec-row {
-  display: flex;
-  justify-content: space-between;
-  font-size: 12px;
-  padding: 4px 0;
-  border-bottom: 1px dashed var(--line);
-}
-.spec-row span:first-child {
-  color: var(--text-mute);
-  letter-spacing: 1px;
-}
-.spec-row span:last-child {
-  color: var(--cyan-soft);
-  font-weight: 600;
-}
-
-.spec-panel__block {
-  margin-bottom: 10px;
-}
-.spec-panel__block p {
-  margin: 4px 0 0;
-  font-size: 12px;
-  line-height: 1.5;
-  color: var(--text-dim);
-}
-
-.spec-label {
-  font-size: 10px;
-  letter-spacing: 1.5px;
-}
-.spec-label--plus { color: #6fd67a; }
-.spec-label--risk { color: var(--amber); }
 
 /* ==========================================================
    ДВИГАТЕЛИ
