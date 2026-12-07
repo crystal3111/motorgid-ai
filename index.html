@@ -68,339 +68,342 @@
 
 <main>
 
-<!-- HERO -->
-<section class="hero">
+<!-- ============================================================
+     AI-МАСТЕР + X-RAY КОНФИГУРАТОР (Hero теперь здесь)
+     ============================================================ -->
+<section class="section section-alt" id="wizard">
   <div class="container">
-    <div class="hero-inner">
+    <div class="section-head">
+      <div class="eyebrow">AI-алгоритм · X-Ray конфигуратор</div>
+      <h2>Подбор идеальной связки двигатель + КПП + привод</h2>
+      <p>
+        Ответьте на 4 вопроса о своём сценарии езды — AI сопоставит параметры с инженерной
+        базой знаний, выдаст персональную конфигурацию и <b>автоматически подсветит</b>
+        рекомендованную компоновку на X-Ray схеме шасси справа.
+      </p>
+    </div>
 
-      <div class="hero-copy">
-        <div class="badge">
-          <span class="badge-ico">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-              <path d="M12 2l2.2 6.1L20.4 10l-6.2 1.9L12 18l-2.2-6.1L3.6 10l6.2-1.9L12 2z" fill="#ffffff"/>
-            </svg>
-          </span>
-          Интеллектуальный гид по технологиям авто
-        </div>
+    <div class="wizard-layout">
 
-        <h1>
-          Выбирайте автомобиль<br>
-          по <span class="grad">инженерным данным</span>,<br>
-          а не по рекламе
-        </h1>
+      <!-- ЛЕВАЯ КОЛОНКА: квиз -->
+      <div class="wizard-main">
+        <div class="wizard-shell">
+          <div class="wizard-grid" id="wizardGrid">
+            <div class="step" data-step="mode">
+              <div class="step-head"><span class="step-num">1</span><h3>Основной режим езды</h3></div>
+              <div class="options">
+                <button class="option" data-step="mode" data-value="city"><span class="dot"></span>Город с пробками</button>
+                <button class="option" data-step="mode" data-value="highway"><span class="dot"></span>Трасса</button>
+                <button class="option" data-step="mode" data-value="mixed"><span class="dot"></span>Смешанный цикл</button>
+                <button class="option" data-step="mode" data-value="offroad"><span class="dot"></span>Бездорожье</button>
+              </div>
+            </div>
 
-        <p class="hero-sub">
-          МоторГид AI — независимая база знаний об устройстве автомобилей.
-          Разбираем двигатели, коробки передач и приводы простым языком, а AI-алгоритм
-          подбирает оптимальную связку агрегатов под ваш реальный сценарий езды.
-        </p>
+            <div class="step" data-step="charging">
+              <div class="step-head"><span class="step-num">2</span><h3>Доступ к розетке / зарядке</h3></div>
+              <div class="options">
+                <button class="option" data-step="charging" data-value="yes"><span class="dot"></span>Да, есть возможность заряжаться</button>
+                <button class="option" data-step="charging" data-value="no"><span class="dot"></span>Нет, только АЗС</button>
+              </div>
+            </div>
 
-        <div class="hero-actions">
-          <a href="#wizard" class="btn btn-primary">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-              <path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z" fill="currentColor"/>
-              <circle cx="18.5" cy="18" r="2.2" fill="currentColor" opacity=".7"/>
-            </svg>
-            Запустить AI-подбор
-          </a>
-          <a href="#engines" class="btn btn-ghost">
-            Изучить базу агрегатов
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-              <path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2"
-                    stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
-          </a>
-        </div>
+            <div class="step" data-step="horizon">
+              <div class="step-head"><span class="step-num">3</span><h3>Горизонт владения</h3></div>
+              <div class="options">
+                <button class="option" data-step="horizon" data-value="short"><span class="dot"></span>1–2 года</button>
+                <button class="option" data-step="horizon" data-value="mid"><span class="dot"></span>3–5 лет</button>
+                <button class="option" data-step="horizon" data-value="long"><span class="dot"></span>5+ лет</button>
+              </div>
+            </div>
 
-        <div class="hero-stats">
-          <div class="stat"><b>4</b><span>компоновки шасси</span></div>
-          <div class="stat"><b>4</b><span>класса трансмиссий</span></div>
-          <div class="stat"><b>10+</b><span>узлов в X-Ray схеме</span></div>
-          <div class="stat"><b>100%</b><span>независимая экспертиза</span></div>
-        </div>
-      </div>
-
-      <!-- Правая колонка — X-Ray конфигуратор шасси -->
-      <div class="blueprint-wrap">
-        <div class="blueprint-topbar">
-          <span>X-Ray шасси · инженерный конфигуратор</span>
-          <span class="blueprint-dots"><i></i><i></i><i></i></span>
-        </div>
-
-        <div class="chassis-stage">
-          <svg id="chassisSvg" class="chassis-svg preset-fwd" viewBox="0 0 800 520"
-               role="img" aria-label="Интерактивная X-Ray схема шасси автомобиля">
-            <defs>
-              <pattern id="chGrid" width="32" height="32" patternUnits="userSpaceOnUse">
-                <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#c6d8f2" stroke-width="0.6" opacity="0.5"/>
-              </pattern>
-              <radialGradient id="chGlow" cx="0.5" cy="0.5" r="0.6">
-                <stop offset="0" stop-color="#3b82f6" stop-opacity="0.14"/>
-                <stop offset="1" stop-color="#3b82f6" stop-opacity="0"/>
-              </radialGradient>
-              <linearGradient id="chBodyGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0" stop-color="#93c5fd" stop-opacity="0.22"/>
-                <stop offset="1" stop-color="#1e40af" stop-opacity="0.12"/>
-              </linearGradient>
-              <linearGradient id="chFrameGrad" x1="0" y1="0" x2="1" y2="0">
-                <stop offset="0" stop-color="#cbd5e1"/>
-                <stop offset="0.5" stop-color="#e2e8f0"/>
-                <stop offset="1" stop-color="#cbd5e1"/>
-              </linearGradient>
-              <linearGradient id="chEngineGrad" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0" stop-color="#fca5a5"/>
-                <stop offset="1" stop-color="#b91c1c"/>
-              </linearGradient>
-              <linearGradient id="chTransGrad" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0" stop-color="#fde68a"/>
-                <stop offset="1" stop-color="#b45309"/>
-              </linearGradient>
-              <linearGradient id="chBatteryGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0" stop-color="#67e8f9"/>
-                <stop offset="1" stop-color="#0891b2"/>
-              </linearGradient>
-              <linearGradient id="chMotorGrad" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0" stop-color="#a5f3fc"/>
-                <stop offset="1" stop-color="#0e7490"/>
-              </linearGradient>
-              <linearGradient id="chTorqueGrad" x1="0" y1="1" x2="0" y2="0">
-                <stop offset="0" stop-color="#ef4444" stop-opacity="0"/>
-                <stop offset="1" stop-color="#ef4444" stop-opacity="1"/>
-              </linearGradient>
-              <filter id="chGlowFilter" x="-50%" y="-50%" width="200%" height="200%">
-                <feGaussianBlur stdDeviation="2.5" result="b"/>
-                <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
-              </filter>
-            </defs>
-
-            <!-- Фон -->
-            <rect width="800" height="520" fill="url(#chGrid)"/>
-            <ellipse cx="400" cy="260" rx="380" ry="230" fill="url(#chGlow)"/>
-
-            <!-- Аэродинамический контур -->
-            <path class="chassis-body"
-                  d="M 400,55 Q 355,58 315,75 Q 280,95 268,135 Q 255,180 252,235 Q 250,300 255,355 Q 262,405 285,435 Q 320,465 380,472 L 420,472 Q 480,465 515,435 Q 538,405 545,355 Q 550,300 548,235 Q 545,180 532,135 Q 520,95 485,75 Q 445,58 400,55 Z"
-                  fill="url(#chBodyGrad)" stroke="#3b82f6" stroke-width="1.6"/>
-
-            <!-- Остекление (контур салона) -->
-            <path class="chassis-cabin"
-                  d="M 325,180 Q 325,158 348,152 L 452,152 Q 475,158 475,180 L 468,318 Q 460,338 442,340 L 358,340 Q 340,338 332,318 Z"
-                  fill="none" stroke="#60a5fa" stroke-width="1" stroke-dasharray="5 4" opacity="0.7"/>
-
-            <!-- Силовой каркас -->
-            <g class="chassis-frame" fill="none" stroke="url(#chFrameGrad)" stroke-linecap="round" opacity="0.55">
-              <line x1="320" y1="120" x2="320" y2="440" stroke-width="6"/>
-              <line x1="480" y1="120" x2="480" y2="440" stroke-width="6"/>
-              <line x1="320" y1="200" x2="480" y2="200" stroke-width="3"/>
-              <line x1="320" y1="280" x2="480" y2="280" stroke-width="3"/>
-              <line x1="320" y1="360" x2="480" y2="360" stroke-width="3"/>
-            </g>
-
-            <!-- Швы капота и багажника -->
-            <g stroke="#60a5fa" stroke-width="0.8" opacity="0.5" fill="none">
-              <path d="M 290,140 Q 400,120 510,140"/>
-              <path d="M 300,440 Q 400,455 500,440"/>
-            </g>
-
-            <!-- РУЛЕВАЯ РЕЙКА -->
-            <g class="chassis-node" data-node="steering" data-presets="fwd,4wd,hybrid,electric">
-              <line x1="260" y1="150" x2="540" y2="150" stroke="#94a3b8" stroke-width="3" stroke-linecap="round"/>
-              <rect x="375" y="145" width="50" height="10" rx="2" fill="#64748b" stroke="#334155" stroke-width="1"/>
-              <line x1="260" y1="150" x2="225" y2="130" stroke="#94a3b8" stroke-width="1.5"/>
-              <line x1="540" y1="150" x2="575" y2="130" stroke="#94a3b8" stroke-width="1.5"/>
-              <circle cx="225" cy="130" r="4" fill="#64748b" stroke="#334155"/>
-              <circle cx="575" cy="130" r="4" fill="#64748b" stroke="#334155"/>
-            </g>
-
-            <!-- ВЫХЛОПНАЯ СИСТЕМА (ICE) -->
-            <g class="chassis-node" data-node="exhaust" data-presets="fwd,4wd,hybrid">
-              <path d="M 340,180 Q 340,260 355,340 Q 365,400 385,430 L 415,445"
-                    fill="none" stroke="#a8a29e" stroke-width="4" stroke-linecap="round" opacity="0.85"/>
-              <path d="M 460,180 Q 460,260 445,340 Q 435,400 415,430 L 385,445"
-                    fill="none" stroke="#a8a29e" stroke-width="4" stroke-linecap="round" opacity="0.85"/>
-              <rect x="370" y="415" width="60" height="20" rx="6" fill="#78716c" stroke="#44403c" stroke-width="1"/>
-              <circle cx="400" cy="448" r="6" fill="#57534e" stroke="#292524" stroke-width="1"/>
-            </g>
-
-            <!-- ЗАДНИЙ РЕДУКТОР (4WD) -->
-            <g class="chassis-node" data-node="rear-diff" data-presets="4wd">
-              <rect x="375" y="375" width="50" height="30" rx="4" fill="#94a3b8" stroke="#334155" stroke-width="1.5"/>
-              <circle cx="400" cy="390" r="8" fill="#64748b" stroke="#334155" stroke-width="1"/>
-              <line x1="375" y1="390" x2="225" y2="390" stroke="#475569" stroke-width="4" stroke-linecap="round"/>
-              <line x1="425" y1="390" x2="575" y2="390" stroke="#475569" stroke-width="4" stroke-linecap="round"/>
-            </g>
-
-            <!-- КАРДАННЫЙ ВАЛ (4WD) -->
-            <g class="chassis-node" data-node="driveshaft" data-presets="4wd">
-              <line x1="400" y1="220" x2="400" y2="380" stroke="#475569" stroke-width="5" stroke-linecap="round"/>
-              <line x1="400" y1="220" x2="400" y2="380" stroke="#94a3b8" stroke-width="2" stroke-dasharray="8 4"/>
-              <circle cx="400" cy="260" r="6" fill="#64748b" stroke="#334155" stroke-width="1"/>
-              <circle cx="400" cy="340" r="6" fill="#64748b" stroke="#334155" stroke-width="1"/>
-            </g>
-
-            <!-- МУФТА (4WD) -->
-            <g class="chassis-node" data-node="clutch" data-presets="4wd">
-              <circle cx="400" cy="210" r="22" fill="#78716c" stroke="#44403c" stroke-width="2"/>
-              <circle cx="400" cy="210" r="14" fill="none" stroke="#a8a29e" stroke-width="1.5" stroke-dasharray="3 3"/>
-              <circle cx="400" cy="210" r="5" fill="#e2e8f0"/>
-            </g>
-
-            <!-- ДВИГАТЕЛЬ -->
-            <g class="chassis-node" data-node="engine" data-presets="fwd,4wd,hybrid">
-              <rect x="290" y="175" width="220" height="70" rx="8"
-                    fill="url(#chEngineGrad)" stroke="#7f1d1d" stroke-width="1.8" filter="url(#chGlowFilter)"/>
-              <circle cx="330" cy="210" r="14" fill="none" stroke="#7f1d1d" stroke-width="2"/>
-              <circle cx="380" cy="210" r="14" fill="none" stroke="#7f1d1d" stroke-width="2"/>
-              <circle cx="430" cy="210" r="14" fill="none" stroke="#7f1d1d" stroke-width="2"/>
-              <circle cx="480" cy="210" r="14" fill="none" stroke="#7f1d1d" stroke-width="2"/>
-              <text x="400" y="167" text-anchor="middle" font-size="10" font-weight="800"
-                    fill="#991b1b" font-family="ui-monospace, monospace" letter-spacing="1">ENGINE</text>
-            </g>
-
-            <!-- КПП -->
-            <g class="chassis-node" data-node="transmission" data-presets="fwd,4wd,hybrid">
-              <rect x="510" y="190" width="40" height="50" rx="4"
-                    fill="url(#chTransGrad)" stroke="#78350f" stroke-width="1.5"/>
-              <line x1="512" y1="205" x2="548" y2="205" stroke="#78350f" stroke-width="1"/>
-              <line x1="512" y1="215" x2="548" y2="215" stroke="#78350f" stroke-width="1"/>
-              <line x1="512" y1="225" x2="548" y2="225" stroke="#78350f" stroke-width="1"/>
-              <text x="530" y="255" text-anchor="middle" font-size="8" font-weight="800"
-                    fill="#78350f" font-family="ui-monospace, monospace">КПП</text>
-            </g>
-
-            <!-- ГЕНЕРАТОР (hybrid) -->
-            <g class="chassis-node" data-node="generator" data-presets="hybrid">
-              <circle cx="510" cy="165" r="16" fill="url(#chMotorGrad)" stroke="#0e7490" stroke-width="1.5"/>
-              <text x="510" y="143" text-anchor="middle" font-size="8" font-weight="800"
-                    fill="#0e7490" font-family="ui-monospace, monospace">GEN</text>
-            </g>
-
-            <!-- БАТАРЕЯ -->
-            <g class="chassis-node" data-node="battery" data-presets="hybrid,electric">
-              <rect x="300" y="250" width="200" height="110" rx="6"
-                    fill="url(#chBatteryGrad)" stroke="#0e7490" stroke-width="1.8" filter="url(#chGlowFilter)"/>
-              <g stroke="#0e7490" stroke-width="1" opacity="0.6">
-                <line x1="340" y1="255" x2="340" y2="355"/>
-                <line x1="380" y1="255" x2="380" y2="355"/>
-                <line x1="420" y1="255" x2="420" y2="355"/>
-                <line x1="460" y1="255" x2="460" y2="355"/>
-                <line x1="305" y1="295" x2="495" y2="295"/>
-                <line x1="305" y1="320" x2="495" y2="320"/>
-              </g>
-              <text x="400" y="243" text-anchor="middle" font-size="9" font-weight="800"
-                    fill="#0e7490" font-family="ui-monospace, monospace" letter-spacing="1">BATTERY</text>
-            </g>
-
-            <!-- ПЕРЕДНИЙ ЭЛЕКТРОМОТОР -->
-            <g class="chassis-node" data-node="motor-front" data-presets="hybrid,electric">
-              <rect x="340" y="112" width="120" height="35" rx="6"
-                    fill="url(#chMotorGrad)" stroke="#0e7490" stroke-width="1.8" filter="url(#chGlowFilter)"/>
-              <circle cx="365" cy="129" r="8" fill="none" stroke="#0e7490" stroke-width="1.5"/>
-              <circle cx="400" cy="129" r="8" fill="none" stroke="#0e7490" stroke-width="1.5"/>
-              <circle cx="435" cy="129" r="8" fill="none" stroke="#0e7490" stroke-width="1.5"/>
-              <text x="400" y="103" text-anchor="middle" font-size="8" font-weight="800"
-                    fill="#0e7490" font-family="ui-monospace, monospace">E-MOTOR</text>
-            </g>
-
-            <!-- ЗАДНИЙ ЭЛЕКТРОМОТОР -->
-            <g class="chassis-node" data-node="motor-rear" data-presets="hybrid,electric">
-              <rect x="340" y="370" width="120" height="35" rx="6"
-                    fill="url(#chMotorGrad)" stroke="#0e7490" stroke-width="1.8" filter="url(#chGlowFilter)"/>
-              <circle cx="365" cy="387" r="8" fill="none" stroke="#0e7490" stroke-width="1.5"/>
-              <circle cx="400" cy="387" r="8" fill="none" stroke="#0e7490" stroke-width="1.5"/>
-              <circle cx="435" cy="387" r="8" fill="none" stroke="#0e7490" stroke-width="1.5"/>
-              <text x="400" y="418" text-anchor="middle" font-size="8" font-weight="800"
-                    fill="#0e7490" font-family="ui-monospace, monospace">E-MOTOR</text>
-            </g>
-
-            <!-- ЭНЕРГОПОТОКИ -->
-            <g class="energy-flows" data-presets="hybrid,electric">
-              <path class="energy-flow" d="M 400,248 Q 400,180 400,150"/>
-              <path class="energy-flow" d="M 400,362 Q 400,370 400,378"/>
-            </g>
-
-            <!-- КОЛЁСА -->
-            <g id="wheels">
-              <g class="wheel">
-                <rect x="200" y="90" width="50" height="80" rx="16" fill="#1e293b" stroke="#0f172a" stroke-width="1.5"/>
-                <circle cx="225" cy="130" r="22" fill="#334155" stroke="#1e293b" stroke-width="1.5"/>
-                <circle cx="225" cy="130" r="16" fill="none" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="3 2"/>
-                <circle cx="225" cy="130" r="5" fill="#cbd5e1"/>
-                <path d="M 225,108 A 22,22 0 0 1 247,130" fill="none" stroke="#ef4444" stroke-width="3"/>
-                <g class="torque torque-front" transform="translate(225, 65)">
-                  <path d="M 0,-12 L 8,0 L 3,0 L 3,20 L -3,20 L -3,0 L -8,0 Z"/>
-                </g>
-              </g>
-              <g class="wheel">
-                <rect x="550" y="90" width="50" height="80" rx="16" fill="#1e293b" stroke="#0f172a" stroke-width="1.5"/>
-                <circle cx="575" cy="130" r="22" fill="#334155" stroke="#1e293b" stroke-width="1.5"/>
-                <circle cx="575" cy="130" r="16" fill="none" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="3 2"/>
-                <circle cx="575" cy="130" r="5" fill="#cbd5e1"/>
-                <path d="M 575,108 A 22,22 0 0 1 597,130" fill="none" stroke="#ef4444" stroke-width="3"/>
-                <g class="torque torque-front" transform="translate(575, 65)">
-                  <path d="M 0,-12 L 8,0 L 3,0 L 3,20 L -3,20 L -3,0 L -8,0 Z"/>
-                </g>
-              </g>
-              <g class="wheel">
-                <rect x="200" y="350" width="50" height="80" rx="16" fill="#1e293b" stroke="#0f172a" stroke-width="1.5"/>
-                <circle cx="225" cy="390" r="22" fill="#334155" stroke="#1e293b" stroke-width="1.5"/>
-                <circle cx="225" cy="390" r="16" fill="none" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="3 2"/>
-                <circle cx="225" cy="390" r="5" fill="#cbd5e1"/>
-                <path d="M 225,368 A 22,22 0 0 1 247,390" fill="none" stroke="#ef4444" stroke-width="3"/>
-                <g class="torque torque-rear" transform="translate(225, 325)">
-                  <path d="M 0,-12 L 8,0 L 3,0 L 3,20 L -3,20 L -3,0 L -8,0 Z"/>
-                </g>
-              </g>
-              <g class="wheel">
-                <rect x="550" y="350" width="50" height="80" rx="16" fill="#1e293b" stroke="#0f172a" stroke-width="1.5"/>
-                <circle cx="575" cy="390" r="22" fill="#334155" stroke="#1e293b" stroke-width="1.5"/>
-                <circle cx="575" cy="390" r="16" fill="none" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="3 2"/>
-                <circle cx="575" cy="390" r="5" fill="#cbd5e1"/>
-                <path d="M 575,368 A 22,22 0 0 1 597,390" fill="none" stroke="#ef4444" stroke-width="3"/>
-                <g class="torque torque-rear" transform="translate(575, 325)">
-                  <path d="M 0,-12 L 8,0 L 3,0 L 3,20 L -3,20 L -3,0 L -8,0 Z"/>
-                </g>
-              </g>
-            </g>
-
-            <!-- Маркеры -->
-            <g font-family="ui-monospace, monospace" font-size="10" font-weight="700">
-              <text x="400" y="35" text-anchor="middle" fill="#3b82f6">FRONT ▲</text>
-              <text x="400" y="500" text-anchor="middle" fill="#94a3b8">REAR</text>
-              <text x="30" y="265" fill="#94a3b8">L</text>
-              <text x="770" y="265" fill="#94a3b8">R</text>
-            </g>
-          </svg>
-        </div>
-
-        <!-- Переключатель компоновок -->
-        <div class="layout-switcher" id="layoutSwitcher" role="tablist" aria-label="Компоновка шасси">
-          <button class="layout-btn active" data-preset="fwd" role="tab">ДВС + АКПП (FWD)</button>
-          <button class="layout-btn" data-preset="4wd" role="tab">Дизель + 4WD</button>
-          <button class="layout-btn" data-preset="hybrid" role="tab">Гибрид</button>
-          <button class="layout-btn" data-preset="electric" role="tab">Электро (e-AWD)</button>
-        </div>
-
-        <!-- Инженерная справка -->
-        <div class="node-info" id="nodeInfo" aria-live="polite">
-          <div class="node-info-empty" id="nodeInfoEmpty">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-              <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.7"/>
-              <path d="M12 11v5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
-              <circle cx="12" cy="8" r="1.1" fill="currentColor"/>
-            </svg>
-            <span>Нажмите на подсвеченный узел схемы — увидите инженерную справку</span>
+            <div class="step" data-step="priority">
+              <div class="step-head"><span class="step-num">4</span><h3>Главный приоритет</h3></div>
+              <div class="options">
+                <button class="option" data-step="priority" data-value="resource"><span class="dot"></span>Максимальный ресурс и дешёвый ремонт</button>
+                <button class="option" data-step="priority" data-value="dynamics"><span class="dot"></span>Динамика и технологии</button>
+                <button class="option" data-step="priority" data-value="economy"><span class="dot"></span>Минимальный расход</button>
+              </div>
+            </div>
           </div>
-          <div class="node-info-content" id="nodeInfoContent" hidden></div>
+
+          <div class="wizard-actions">
+            <button class="btn btn-primary" id="calcBtn" type="button">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z" fill="currentColor"/>
+              </svg>
+              Рассчитать конфигурацию
+            </button>
+            <span class="wizard-hint" id="wizardHint">Выберите по одному варианту в каждом шаге</span>
+          </div>
+
+          <div class="result-zone" id="resultZone" aria-live="polite"></div>
         </div>
       </div>
+
+      <!-- ПРАВАЯ КОЛОНКА: X-Ray конфигуратор (бывший Hero) -->
+      <aside class="wizard-side" id="hero">
+        <div class="blueprint-wrap">
+          <div class="blueprint-topbar">
+            <span>X-Ray шасси · инженерный конфигуратор</span>
+            <span class="blueprint-dots"><i></i><i></i><i></i></span>
+          </div>
+
+          <div class="chassis-stage">
+            <svg id="chassisSvg" class="chassis-svg preset-fwd" viewBox="0 0 800 520"
+                 role="img" aria-label="Интерактивная X-Ray схема шасси автомобиля">
+              <defs>
+                <pattern id="chGrid" width="32" height="32" patternUnits="userSpaceOnUse">
+                  <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#c6d8f2" stroke-width="0.6" opacity="0.5"/>
+                </pattern>
+                <radialGradient id="chGlow" cx="0.5" cy="0.5" r="0.6">
+                  <stop offset="0" stop-color="#3b82f6" stop-opacity="0.14"/>
+                  <stop offset="1" stop-color="#3b82f6" stop-opacity="0"/>
+                </radialGradient>
+                <linearGradient id="chBodyGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#93c5fd" stop-opacity="0.22"/>
+                  <stop offset="1" stop-color="#1e40af" stop-opacity="0.12"/>
+                </linearGradient>
+                <linearGradient id="chFrameGrad" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0" stop-color="#cbd5e1"/>
+                  <stop offset="0.5" stop-color="#e2e8f0"/>
+                  <stop offset="1" stop-color="#cbd5e1"/>
+                </linearGradient>
+                <linearGradient id="chEngineGrad" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stop-color="#fca5a5"/>
+                  <stop offset="1" stop-color="#b91c1c"/>
+                </linearGradient>
+                <linearGradient id="chTransGrad" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stop-color="#fde68a"/>
+                  <stop offset="1" stop-color="#b45309"/>
+                </linearGradient>
+                <linearGradient id="chBatteryGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#67e8f9"/>
+                  <stop offset="1" stop-color="#0891b2"/>
+                </linearGradient>
+                <linearGradient id="chMotorGrad" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stop-color="#a5f3fc"/>
+                  <stop offset="1" stop-color="#0e7490"/>
+                </linearGradient>
+                <linearGradient id="chTorqueGrad" x1="0" y1="1" x2="0" y2="0">
+                  <stop offset="0" stop-color="#ef4444" stop-opacity="0"/>
+                  <stop offset="1" stop-color="#ef4444" stop-opacity="1"/>
+                </linearGradient>
+                <filter id="chGlowFilter" x="-50%" y="-50%" width="200%" height="200%">
+                  <feGaussianBlur stdDeviation="2.5" result="b"/>
+                  <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+                </filter>
+              </defs>
+
+              <rect width="800" height="520" fill="url(#chGrid)"/>
+              <ellipse cx="400" cy="260" rx="380" ry="230" fill="url(#chGlow)"/>
+
+              <path class="chassis-body"
+                    d="M 400,55 Q 355,58 315,75 Q 280,95 268,135 Q 255,180 252,235 Q 250,300 255,355 Q 262,405 285,435 Q 320,465 380,472 L 420,472 Q 480,465 515,435 Q 538,405 545,355 Q 550,300 548,235 Q 545,180 532,135 Q 520,95 485,75 Q 445,58 400,55 Z"
+                    fill="url(#chBodyGrad)" stroke="#3b82f6" stroke-width="1.6"/>
+
+              <path class="chassis-cabin"
+                    d="M 325,180 Q 325,158 348,152 L 452,152 Q 475,158 475,180 L 468,318 Q 460,338 442,340 L 358,340 Q 340,338 332,318 Z"
+                    fill="none" stroke="#60a5fa" stroke-width="1" stroke-dasharray="5 4" opacity="0.7"/>
+
+              <g class="chassis-frame" fill="none" stroke="url(#chFrameGrad)" stroke-linecap="round" opacity="0.55">
+                <line x1="320" y1="120" x2="320" y2="440" stroke-width="6"/>
+                <line x1="480" y1="120" x2="480" y2="440" stroke-width="6"/>
+                <line x1="320" y1="200" x2="480" y2="200" stroke-width="3"/>
+                <line x1="320" y1="280" x2="480" y2="280" stroke-width="3"/>
+                <line x1="320" y1="360" x2="480" y2="360" stroke-width="3"/>
+              </g>
+
+              <g stroke="#60a5fa" stroke-width="0.8" opacity="0.5" fill="none">
+                <path d="M 290,140 Q 400,120 510,140"/>
+                <path d="M 300,440 Q 400,455 500,440"/>
+              </g>
+
+              <g class="chassis-node" data-node="steering" data-presets="fwd,4wd,hybrid,electric">
+                <line x1="260" y1="150" x2="540" y2="150" stroke="#94a3b8" stroke-width="3" stroke-linecap="round"/>
+                <rect x="375" y="145" width="50" height="10" rx="2" fill="#64748b" stroke="#334155" stroke-width="1"/>
+                <line x1="260" y1="150" x2="225" y2="130" stroke="#94a3b8" stroke-width="1.5"/>
+                <line x1="540" y1="150" x2="575" y2="130" stroke="#94a3b8" stroke-width="1.5"/>
+                <circle cx="225" cy="130" r="4" fill="#64748b" stroke="#334155"/>
+                <circle cx="575" cy="130" r="4" fill="#64748b" stroke="#334155"/>
+              </g>
+
+              <g class="chassis-node" data-node="exhaust" data-presets="fwd,4wd,hybrid">
+                <path d="M 340,180 Q 340,260 355,340 Q 365,400 385,430 L 415,445"
+                      fill="none" stroke="#a8a29e" stroke-width="4" stroke-linecap="round" opacity="0.85"/>
+                <path d="M 460,180 Q 460,260 445,340 Q 435,400 415,430 L 385,445"
+                      fill="none" stroke="#a8a29e" stroke-width="4" stroke-linecap="round" opacity="0.85"/>
+                <rect x="370" y="415" width="60" height="20" rx="6" fill="#78716c" stroke="#44403c" stroke-width="1"/>
+                <circle cx="400" cy="448" r="6" fill="#57534e" stroke="#292524" stroke-width="1"/>
+              </g>
+
+              <g class="chassis-node" data-node="rear-diff" data-presets="4wd">
+                <rect x="375" y="375" width="50" height="30" rx="4" fill="#94a3b8" stroke="#334155" stroke-width="1.5"/>
+                <circle cx="400" cy="390" r="8" fill="#64748b" stroke="#334155" stroke-width="1"/>
+                <line x1="375" y1="390" x2="225" y2="390" stroke="#475569" stroke-width="4" stroke-linecap="round"/>
+                <line x1="425" y1="390" x2="575" y2="390" stroke="#475569" stroke-width="4" stroke-linecap="round"/>
+              </g>
+
+              <g class="chassis-node" data-node="driveshaft" data-presets="4wd">
+                <line x1="400" y1="220" x2="400" y2="380" stroke="#475569" stroke-width="5" stroke-linecap="round"/>
+                <line x1="400" y1="220" x2="400" y2="380" stroke="#94a3b8" stroke-width="2" stroke-dasharray="8 4"/>
+                <circle cx="400" cy="260" r="6" fill="#64748b" stroke="#334155" stroke-width="1"/>
+                <circle cx="400" cy="340" r="6" fill="#64748b" stroke="#334155" stroke-width="1"/>
+              </g>
+
+              <g class="chassis-node" data-node="clutch" data-presets="4wd">
+                <circle cx="400" cy="210" r="22" fill="#78716c" stroke="#44403c" stroke-width="2"/>
+                <circle cx="400" cy="210" r="14" fill="none" stroke="#a8a29e" stroke-width="1.5" stroke-dasharray="3 3"/>
+                <circle cx="400" cy="210" r="5" fill="#e2e8f0"/>
+              </g>
+
+              <g class="chassis-node" data-node="engine" data-presets="fwd,4wd,hybrid">
+                <rect x="290" y="175" width="220" height="70" rx="8"
+                      fill="url(#chEngineGrad)" stroke="#7f1d1d" stroke-width="1.8" filter="url(#chGlowFilter)"/>
+                <circle cx="330" cy="210" r="14" fill="none" stroke="#7f1d1d" stroke-width="2"/>
+                <circle cx="380" cy="210" r="14" fill="none" stroke="#7f1d1d" stroke-width="2"/>
+                <circle cx="430" cy="210" r="14" fill="none" stroke="#7f1d1d" stroke-width="2"/>
+                <circle cx="480" cy="210" r="14" fill="none" stroke="#7f1d1d" stroke-width="2"/>
+                <text x="400" y="167" text-anchor="middle" font-size="10" font-weight="800"
+                      fill="#991b1b" font-family="ui-monospace, monospace" letter-spacing="1">ENGINE</text>
+              </g>
+
+              <g class="chassis-node" data-node="transmission" data-presets="fwd,4wd,hybrid">
+                <rect x="510" y="190" width="40" height="50" rx="4"
+                      fill="url(#chTransGrad)" stroke="#78350f" stroke-width="1.5"/>
+                <line x1="512" y1="205" x2="548" y2="205" stroke="#78350f" stroke-width="1"/>
+                <line x1="512" y1="215" x2="548" y2="215" stroke="#78350f" stroke-width="1"/>
+                <line x1="512" y1="225" x2="548" y2="225" stroke="#78350f" stroke-width="1"/>
+                <text x="530" y="255" text-anchor="middle" font-size="8" font-weight="800"
+                      fill="#78350f" font-family="ui-monospace, monospace">КПП</text>
+              </g>
+
+              <g class="chassis-node" data-node="generator" data-presets="hybrid">
+                <circle cx="510" cy="165" r="16" fill="url(#chMotorGrad)" stroke="#0e7490" stroke-width="1.5"/>
+                <text x="510" y="143" text-anchor="middle" font-size="8" font-weight="800"
+                      fill="#0e7490" font-family="ui-monospace, monospace">GEN</text>
+              </g>
+
+              <g class="chassis-node" data-node="battery" data-presets="hybrid,electric">
+                <rect x="300" y="250" width="200" height="110" rx="6"
+                      fill="url(#chBatteryGrad)" stroke="#0e7490" stroke-width="1.8" filter="url(#chGlowFilter)"/>
+                <g stroke="#0e7490" stroke-width="1" opacity="0.6">
+                  <line x1="340" y1="255" x2="340" y2="355"/>
+                  <line x1="380" y1="255" x2="380" y2="355"/>
+                  <line x1="420" y1="255" x2="420" y2="355"/>
+                  <line x1="460" y1="255" x2="460" y2="355"/>
+                  <line x1="305" y1="295" x2="495" y2="295"/>
+                  <line x1="305" y1="320" x2="495" y2="320"/>
+                </g>
+                <text x="400" y="243" text-anchor="middle" font-size="9" font-weight="800"
+                      fill="#0e7490" font-family="ui-monospace, monospace" letter-spacing="1">BATTERY</text>
+              </g>
+
+              <g class="chassis-node" data-node="motor-front" data-presets="hybrid,electric">
+                <rect x="340" y="112" width="120" height="35" rx="6"
+                      fill="url(#chMotorGrad)" stroke="#0e7490" stroke-width="1.8" filter="url(#chGlowFilter)"/>
+                <circle cx="365" cy="129" r="8" fill="none" stroke="#0e7490" stroke-width="1.5"/>
+                <circle cx="400" cy="129" r="8" fill="none" stroke="#0e7490" stroke-width="1.5"/>
+                <circle cx="435" cy="129" r="8" fill="none" stroke="#0e7490" stroke-width="1.5"/>
+                <text x="400" y="103" text-anchor="middle" font-size="8" font-weight="800"
+                      fill="#0e7490" font-family="ui-monospace, monospace">E-MOTOR</text>
+              </g>
+
+              <g class="chassis-node" data-node="motor-rear" data-presets="hybrid,electric">
+                <rect x="340" y="370" width="120" height="35" rx="6"
+                      fill="url(#chMotorGrad)" stroke="#0e7490" stroke-width="1.8" filter="url(#chGlowFilter)"/>
+                <circle cx="365" cy="387" r="8" fill="none" stroke="#0e7490" stroke-width="1.5"/>
+                <circle cx="400" cy="387" r="8" fill="none" stroke="#0e7490" stroke-width="1.5"/>
+                <circle cx="435" cy="387" r="8" fill="none" stroke="#0e7490" stroke-width="1.5"/>
+                <text x="400" y="418" text-anchor="middle" font-size="8" font-weight="800"
+                      fill="#0e7490" font-family="ui-monospace, monospace">E-MOTOR</text>
+              </g>
+
+              <g class="energy-flows" data-presets="hybrid,electric">
+                <path class="energy-flow" d="M 400,248 Q 400,180 400,150"/>
+                <path class="energy-flow" d="M 400,362 Q 400,370 400,378"/>
+              </g>
+
+              <g id="wheels">
+                <g class="wheel">
+                  <rect x="200" y="90" width="50" height="80" rx="16" fill="#1e293b" stroke="#0f172a" stroke-width="1.5"/>
+                  <circle cx="225" cy="130" r="22" fill="#334155" stroke="#1e293b" stroke-width="1.5"/>
+                  <circle cx="225" cy="130" r="16" fill="none" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="3 2"/>
+                  <circle cx="225" cy="130" r="5" fill="#cbd5e1"/>
+                  <path d="M 225,108 A 22,22 0 0 1 247,130" fill="none" stroke="#ef4444" stroke-width="3"/>
+                  <g class="torque torque-front" transform="translate(225, 65)">
+                    <path d="M 0,-12 L 8,0 L 3,0 L 3,20 L -3,20 L -3,0 L -8,0 Z"/>
+                  </g>
+                </g>
+                <g class="wheel">
+                  <rect x="550" y="90" width="50" height="80" rx="16" fill="#1e293b" stroke="#0f172a" stroke-width="1.5"/>
+                  <circle cx="575" cy="130" r="22" fill="#334155" stroke="#1e293b" stroke-width="1.5"/>
+                  <circle cx="575" cy="130" r="16" fill="none" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="3 2"/>
+                  <circle cx="575" cy="130" r="5" fill="#cbd5e1"/>
+                  <path d="M 575,108 A 22,22 0 0 1 597,130" fill="none" stroke="#ef4444" stroke-width="3"/>
+                  <g class="torque torque-front" transform="translate(575, 65)">
+                    <path d="M 0,-12 L 8,0 L 3,0 L 3,20 L -3,20 L -3,0 L -8,0 Z"/>
+                  </g>
+                </g>
+                <g class="wheel">
+                  <rect x="200" y="350" width="50" height="80" rx="16" fill="#1e293b" stroke="#0f172a" stroke-width="1.5"/>
+                  <circle cx="225" cy="390" r="22" fill="#334155" stroke="#1e293b" stroke-width="1.5"/>
+                  <circle cx="225" cy="390" r="16" fill="none" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="3 2"/>
+                  <circle cx="225" cy="390" r="5" fill="#cbd5e1"/>
+                  <path d="M 225,368 A 22,22 0 0 1 247,390" fill="none" stroke="#ef4444" stroke-width="3"/>
+                  <g class="torque torque-rear" transform="translate(225, 325)">
+                    <path d="M 0,-12 L 8,0 L 3,0 L 3,20 L -3,20 L -3,0 L -8,0 Z"/>
+                  </g>
+                </g>
+                <g class="wheel">
+                  <rect x="550" y="350" width="50" height="80" rx="16" fill="#1e293b" stroke="#0f172a" stroke-width="1.5"/>
+                  <circle cx="575" cy="390" r="22" fill="#334155" stroke="#1e293b" stroke-width="1.5"/>
+                  <circle cx="575" cy="390" r="16" fill="none" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="3 2"/>
+                  <circle cx="575" cy="390" r="5" fill="#cbd5e1"/>
+                  <path d="M 575,368 A 22,22 0 0 1 597,390" fill="none" stroke="#ef4444" stroke-width="3"/>
+                  <g class="torque torque-rear" transform="translate(575, 325)">
+                    <path d="M 0,-12 L 8,0 L 3,0 L 3,20 L -3,20 L -3,0 L -8,0 Z"/>
+                  </g>
+                </g>
+              </g>
+
+              <g font-family="ui-monospace, monospace" font-size="10" font-weight="700">
+                <text x="400" y="35" text-anchor="middle" fill="#3b82f6">FRONT ▲</text>
+                <text x="400" y="500" text-anchor="middle" fill="#94a3b8">REAR</text>
+                <text x="30" y="265" fill="#94a3b8">L</text>
+                <text x="770" y="265" fill="#94a3b8">R</text>
+              </g>
+            </svg>
+          </div>
+
+          <div class="layout-switcher" id="layoutSwitcher" role="tablist" aria-label="Компоновка шасси">
+            <button class="layout-btn active" data-preset="fwd" role="tab">ДВС + АКПП (FWD)</button>
+            <button class="layout-btn" data-preset="4wd" role="tab">Дизель + 4WD</button>
+            <button class="layout-btn" data-preset="hybrid" role="tab">Гибрид</button>
+            <button class="layout-btn" data-preset="electric" role="tab">Электро (e-AWD)</button>
+          </div>
+
+          <div class="node-info" id="nodeInfo" aria-live="polite">
+            <div class="node-info-empty" id="nodeInfoEmpty">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.7"/>
+                <path d="M12 11v5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+                <circle cx="12" cy="8" r="1.1" fill="currentColor"/>
+              </svg>
+              <span>Нажмите на подсвеченный узел схемы — увидите инженерную справку</span>
+            </div>
+            <div class="node-info-content" id="nodeInfoContent" hidden></div>
+          </div>
+        </div>
+      </aside>
 
     </div>
   </div>
 </section>
 
-<!-- ДВИГАТЕЛИ -->
-<section class="section section-alt" id="engines">
+<!-- ============================================================
+     ДВИГАТЕЛИ
+     ============================================================ -->
+<section class="section" id="engines">
   <div class="container">
     <div class="section-head">
       <div class="eyebrow">Быстрый анализ</div>
@@ -413,8 +416,10 @@
   </div>
 </section>
 
-<!-- ТРАНСМИССИИ -->
-<section class="section" id="transmissions">
+<!-- ============================================================
+     ТРАНСМИССИИ
+     ============================================================ -->
+<section class="section section-alt" id="transmissions">
   <div class="container">
     <div class="section-head">
       <div class="eyebrow">Сравнение трансмиссий</div>
@@ -460,72 +465,7 @@
   </div>
 </section>
 
-<!-- AI-МАСТЕР -->
-<section class="section section-alt" id="wizard">
-  <div class="container">
-    <div class="section-head">
-      <div class="eyebrow">AI-алгоритм</div>
-      <h2>Подбор идеальной связки двигатель + КПП + привод</h2>
-      <p>Ответьте на 4 вопроса о своём сценарии езды. Алгоритм сопоставит параметры
-        с инженерной базой знаний и выдаст персональную конфигурацию с обоснованием.</p>
-    </div>
-
-    <div class="wizard-shell">
-      <div class="wizard-grid" id="wizardGrid">
-        <div class="step" data-step="mode">
-          <div class="step-head"><span class="step-num">1</span><h3>Основной режим езды</h3></div>
-          <div class="options">
-            <button class="option" data-step="mode" data-value="city"><span class="dot"></span>Город с пробками</button>
-            <button class="option" data-step="mode" data-value="highway"><span class="dot"></span>Трасса</button>
-            <button class="option" data-step="mode" data-value="mixed"><span class="dot"></span>Смешанный цикл</button>
-            <button class="option" data-step="mode" data-value="offroad"><span class="dot"></span>Бездорожье</button>
-          </div>
-        </div>
-
-        <div class="step" data-step="charging">
-          <div class="step-head"><span class="step-num">2</span><h3>Доступ к розетке / зарядке</h3></div>
-          <div class="options">
-            <button class="option" data-step="charging" data-value="yes"><span class="dot"></span>Да, есть возможность заряжаться</button>
-            <button class="option" data-step="charging" data-value="no"><span class="dot"></span>Нет, только АЗС</button>
-          </div>
-        </div>
-
-        <div class="step" data-step="horizon">
-          <div class="step-head"><span class="step-num">3</span><h3>Горизонт владения</h3></div>
-          <div class="options">
-            <button class="option" data-step="horizon" data-value="short"><span class="dot"></span>1–2 года</button>
-            <button class="option" data-step="horizon" data-value="mid"><span class="dot"></span>3–5 лет</button>
-            <button class="option" data-step="horizon" data-value="long"><span class="dot"></span>5+ лет</button>
-          </div>
-        </div>
-
-        <div class="step" data-step="priority">
-          <div class="step-head"><span class="step-num">4</span><h3>Главный приоритет</h3></div>
-          <div class="options">
-            <button class="option" data-step="priority" data-value="resource"><span class="dot"></span>Максимальный ресурс и дешёвый ремонт</button>
-            <button class="option" data-step="priority" data-value="dynamics"><span class="dot"></span>Динамика и технологии</button>
-            <button class="option" data-step="priority" data-value="economy"><span class="dot"></span>Минимальный расход</button>
-          </div>
-        </div>
-      </div>
-
-      <div class="wizard-actions">
-        <button class="btn btn-primary" id="calcBtn" type="button">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z" fill="currentColor"/>
-          </svg>
-          Рассчитать конфигурацию
-        </button>
-        <span class="wizard-hint" id="wizardHint">Выберите по одному варианту в каждом шаге</span>
-      </div>
-
-      <div class="result-zone" id="resultZone" aria-live="polite"></div>
-    </div>
-  </div>
-</section>
-
 </main>
-
 <footer class="footer">
   <div class="container">
     <div class="footer-inner">
