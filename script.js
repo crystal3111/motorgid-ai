@@ -498,4 +498,165 @@
   function scoreEngines(s) {
     var sc = { petrol: 0, diesel: 0, hybrid: 0, electric: 0 };
     if (s.mode === "city")         { sc.petrol += 1; sc.hybrid += 3; sc.electric += 3; }
-    else if (s.mode === "highway") { sc.petrol += 2; sc.diesel += 3;
+    else if (s.mode === "highway") { sc.petrol += 2; sc.diesel += 3; sc.hybrid += 1; sc.electric += 1; }
+    else if (s.mode === "mixed")   { sc.petrol += 2; sc.diesel += 2; sc.hybrid += 2; sc.electric += 1; }
+    else if (s.mode === "offroad") { sc.petrol += 2; sc.diesel += 4; sc.electric -= 4; }
+
+    if (s.charging === "yes") { sc.electric += 4; sc.hybrid += 2; } else { sc.electric -= 6; }
+
+    if (s.horizon === "short")     { sc.hybrid += 1; sc.electric += 1; }
+    else if (s.horizon === "mid")  { sc.petrol += 1; sc.diesel += 1; }
+    else if (s.horizon === "long") { sc.petrol += 2; sc.diesel += 2; sc.electric -= 1; }
+
+    if (s.priority === "resource")      { sc.petrol += 2; sc.diesel += 2; sc.hybrid -= 1; }
+    else if (s.priority === "dynamics") { sc.petrol += 2; sc.electric += 2; sc.hybrid += 1; sc.diesel += 1; }
+    else if (s.priority === "economy")  { sc.hybrid += 3; sc.electric += 2; sc.diesel += 2; sc.petrol -= 1; }
+
+    var best = "petrol";
+    Object.keys(sc).forEach(function (k) { if (sc[k] > sc[best]) best = k; });
+    return best;
+  }
+
+  function pickGearbox(s, engine) {
+    if (engine === "electric") return "Одноступенчатый редуктор (у электромотора нет классической КПП)";
+    if (s.mode === "offroad") return "Классический гидротрансформаторный автомат (AT)";
+    if (s.priority === "dynamics") return "Робот DSG/DCT с двумя сцеплениями";
+    if (s.priority === "economy") {
+      return engine === "hybrid"
+        ? "Гибридная e-CVT (планетарный ряд + электромоторы)"
+        : "Вариатор CVT";
+    }
+    return "Классический автомат (AT)";
+  }
+
+  function pickDrivetrain(s, engine) {
+    if (s.mode === "offroad") return "Полный привод 4WD с понижающей передачей и блокировкой";
+    if (engine === "electric" && s.priority === "dynamics") return "Полный привод e-AWD (два электромотора, по одному на ось)";
+    if (engine === "electric") return "Задний привод RWD (мотор на задней оси)";
+    if (s.priority === "dynamics") return "Полный привод AWD";
+    if (s.priority === "economy") return "Передний привод FWD";
+    return "Передний привод FWD (для трассовых седанов допустим RWD)";
+  }
+
+  function pickChassisPreset(engine, mode) {
+    if (engine === "electric") return "electric";
+    if (engine === "hybrid") return "hybrid";
+    if (engine === "diesel" && mode === "offroad") return "4wd";
+    if (engine === "diesel") return "4wd";
+    return "fwd";
+  }
+
+  function buildReason(s, engine) {
+    var parts = [];
+    parts.push("Режим «" + MODE_TEXT[s.mode] + "» задаёт базовые требования к тяге, тепловому режиму и характеру работы агрегатов.");
+    parts.push(s.charging === "yes"
+      ? "Доступ к розетке позволяет заряжаться дома — это открывает электротягу и подключаемые гибриды без риска «пустого бака»."
+      : "Розетки нет — ставка на установку без внешней зарядки: инфраструктура АЗС полностью закрывает сценарий.");
+    if (s.priority === "resource") parts.push("Приоритет «ресурс и дешёвый ремонт» смещает выбор к простым, ремонтопригодным решениям.");
+    else if (s.priority === "dynamics") parts.push("Приоритет «динамика и технологии» требует быстрого отклика и современных алгоритмов управления.");
+    else parts.push("Приоритет «минимальный расход» выводит на первый план КПД установки и эффективность в частотном режиме движения.");
+    parts.push("Горизонт владения (" + HORIZON_TEXT[s.horizon] + ") учтён в оценке ресурса и остаточной стоимости.");
+    if (engine === "electric") parts.push("Итог: минимум обслуживания и самая низкая стоимость километра при регулярной зарядке.");
+    else if (engine === "hybrid") parts.push("Итог: лучший компромисс для города — электромотор берёт пробки и старты.");
+    else if (engine === "diesel") parts.push("Итог: максимальная тяга и минимальный расход на трассе и в тяжёлых условиях.");
+    else parts.push("Итог: сбалансированное решение с простым обслуживанием в любом сервисе.");
+    return parts.join(" ");
+  }
+
+  function validateWizard() {
+    var miss = [];
+    ["mode","charging","horizon","priority"].forEach(function (k) {
+      if (!state[k]) {
+        miss.push(k);
+        var box = wizardGrid.querySelector('.step[data-step="' + k + '"]');
+        if (box) box.classList.add("invalid");
+      }
+    });
+    return miss;
+  }
+
+  function renderResult(engine, preset) {
+    if (!resultZone) return;
+    var gearbox = pickGearbox(state, engine);
+    var drivetrain = pickDrivetrain(state, engine);
+    var reason = buildReason(state, engine);
+    var presetLabel = PRESET_LABEL[preset] || preset;
+
+    resultZone.innerHTML =
+      '<div class="result-card">' +
+        '<div class="result-head">' +
+          '<span class="badge-ico"><svg width="17" height="17" viewBox="0 0 24 24" fill="none"><path d="M12 2.5l2.2 6.1L20.5 10l-6.3 1.9L12 18l-2.2-6.1L3.5 10l6.3-1.4L12 2.5z" fill="#ffffff"/></svg></span>' +
+          '<div><small>Рекомендуемая связка</small><h3>Персональная конфигурация</h3></div>' +
+        '</div>' +
+        '<div class="result-grid">' +
+          '<div class="result-item"><span>Двигатель</span><strong>' + ENGINE_LABEL[engine] + '</strong></div>' +
+          '<div class="result-item"><span>Коробка передач</span><strong>' + gearbox + '</strong></div>' +
+          '<div class="result-item"><span>Привод</span><strong>' + drivetrain + '</strong></div>' +
+        '</div>' +
+        '<div class="result-reason"><b>Инженерное обоснование</b><p>' + reason + '</p></div>' +
+        '<div class="result-cta">' +
+          '<a href="engines.html" class="btn btn-ghost btn-sm">Разбор двигателей</a>' +
+          '<a href="transmissions.html" class="btn btn-ghost btn-sm">Разбор КПП</a>' +
+          '<a href="drivetrain.html" class="btn btn-ghost btn-sm">Разбор приводов</a>' +
+          '<a href="#hero" class="btn btn-primary btn-sm result-schema-link" data-preset="' + preset + '">Схема: ' + presetLabel + ' ↑</a>' +
+        '</div>' +
+      '</div>';
+
+    /* Привязка кнопки «Схема» */
+    var schemaLink = resultZone.querySelector(".result-schema-link");
+    if (schemaLink) {
+      schemaLink.addEventListener("click", function () {
+        setChassisPreset(preset);
+      });
+    }
+
+    /* Автоматически переключаем компоновку на рекомендованную */
+    setChassisPreset(preset);
+  }
+
+  function onCalcClick() {
+    var miss = validateWizard();
+    if (miss.length > 0) {
+      if (wizardHint) wizardHint.textContent = "Осталось ответить на " + miss.length + " вопрос(а)";
+      if (resultZone) resultZone.innerHTML = "";
+      var first = wizardGrid.querySelector('.step[data-step="' + miss[0] + '"]');
+      if (first) first.scrollIntoView({ behavior: "smooth", block: "center" });
+      return;
+    }
+
+    var orig = calcBtn.innerHTML;
+    calcBtn.disabled = true;
+    calcBtn.innerHTML = '<span class="spin"></span> AI анализирует…';
+    if (wizardHint) wizardHint.textContent = "Сопоставляем параметры с инженерной базой…";
+    if (resultZone) {
+      resultZone.innerHTML =
+        '<div class="analyzing"><span>Обработка 4 параметров…</span><span class="analyzing-bar"><i></i></span></div>';
+    }
+
+    setTimeout(function () {
+      var engine = scoreEngines(state);
+      var preset = pickChassisPreset(engine, state.mode);
+      renderResult(engine, preset);
+      calcBtn.disabled = false;
+      calcBtn.innerHTML = orig;
+      if (wizardHint) wizardHint.textContent = "Готово. Схема шасси в Hero обновлена под вашу конфигурацию.";
+      if (resultZone) resultZone.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }, 500);
+  }
+
+  /* =====================================================================
+     СТАРТ
+     ===================================================================== */
+  function initAll() {
+    initChassis();
+    initEngines();
+    initTransmissions();
+    initWizard();
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initAll);
+  } else {
+    initAll();
+  }
+})();
