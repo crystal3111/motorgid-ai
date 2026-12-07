@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Коробки передач — МоторГид AI: инженерная база знаний</title>
+  <meta name="description" content="Автомат, вариатор, робот, механика и гибридная e-CVT: физика работы, реальный ресурс, ресурс сцеплений и типичные риски без маркетинга.">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="common.css">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="transmissions.css">
+</head>
+<body>
+
+<header class="header">
+  <div class="header-inner">
+    <a class="logo" href="index.html" aria-label="МоторГид AI — на главную">
+      <svg class="logo-mark" viewBox="0 0 48 48" aria-hidden="true">
+        <defs>
+          <linearGradient id="logoGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#2563eb"/>
+            <stop offset="0.55" stop-color="#1d4ed8"/>
+            <stop offset="1" stop-color="#0ea5e9"/>
+          </linearGradient>
+        </defs>
+        <rect x="2" y="2" width="44" height="44" rx="13" fill="url(#logoGrad)"/>
+        <g stroke="#ffffff" stroke-width="2.1" stroke-linecap="round" fill="none">
+          <circle cx="24" cy="24" r="9.2"/>
+          <line x1="24" y1="6.6" x2="24" y2="11.2"/>
+          <line x1="24" y1="36.8" x2="24" y2="41.4"/>
+          <line x1="6.6" y1="24" x2="11.2" y2="24"/>
+          <line x1="36.8" y1="24" x2="41.4" y2="24"/>
+          <line x1="11.7" y1="11.7" x2="14.9" y2="14.9"/>
+          <line x1="33.1" y1="33.1" x2="36.3" y2="36.3"/>
+          <line x1="36.3" y1="11.7" x2="33.1" y2="14.9"/>
+          <line x1="14.9" y1="33.1" x2="11.7" y2="36.3"/>
+        </g>
+        <circle cx="24" cy="24" r="3.4" fill="#ffffff"/>
+      </svg>
+      <span class="logo-text">
+        <b>МоторГид</b>
+        <span>AI Engine Guide</span>
+      </span>
+    </a>
+
+    <nav class="nav" id="nav">
+      <a href="index.html" class="nav-link">Главная</a>
+      <a href="engines.html" class="nav-link">Двигатели</a>
+      <a href="transmissions.html" class="nav-link active">Коробки передач</a>
+      <a href="drivetrain.html" class="nav-link">Привод и подвеска</a>
+      <a href="index.html#wizard" class="btn btn-primary btn-sm">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z" fill="currentColor"/>
+        </svg>
+        AI-подбор связки
+      </a>
+    </nav>
+
+    <button class="burger" id="burger" aria-label="Открыть меню" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</header>
+
+<main>
+
+<!-- ============================================================
+     1. КОМПАКТНЫЙ HERO
+     ============================================================ -->
+<section class="trans-hero">
+  <div class="container">
+    <div class="badge">
+      <span class="badge-ico">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M12 2l2.2 6.1L20.4 10l-6.2 1.9L12 18l-2.2-6.1L3.6 10l6.2-1.9L12 2z" fill="#ffffff"/>
+        </svg>
+      </span>
+      Инженерная база · Трансмиссии
+    </div>
+
+    <h1>
+      Коробки передач: как момент доходит до колёс<br>
+      <span class="grad">и почему это важнее, чем кажется</span>
+    </h1>
+
+    <p class="trans-hero-sub">
+      Коробка передач решает не меньше, чем двигатель: именно от неё зависит
+      динамика в городе, расход на трассе и стоимость владения через 5 лет.
+      Разбираем пять типов трансмиссий без маркетинговой «воды»: физику,
+      ресурс сцеплений и типичные болячки на вторичке.
+    </p>
+
+    <div class="tabs trans-filter-tabs" id="transFilterTabs" role="group" aria-label="Фильтр типов КПП">
+      <button class="tab active" data-filter="all" aria-pressed="true">Все типы</button>
+      <button class="tab" data-filter="at" aria-pressed="false">Автомат (AT)</button>
+      <button class="tab" data-filter="cvt" aria-pressed="false">Вариатор (CVT)</button>
+      <button class="tab" data-filter="dct" aria-pressed="false">Робот (DSG / DCT)</button>
+      <button class="tab" data-filter="mt" aria-pressed="false">Механика (MT)</button>
+      <button class="tab" data-filter="hybrid" aria-pressed="false">Гибридная (e-CVT)</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     2. КАТАЛОГ ТРАНСМИССИЙ
+     ============================================================ -->
+<section class="section section-alt" id="catalog">
+  <div class="container">
+    <div class="section-head">
+      <div class="eyebrow">Интерактивный каталог</div>
+      <h2>Пять архитектур — пять характеров износа</h2>
+      <p>
+        Каждая карточка — короткая инженерная сводка: как передаётся момент,
+        из чего собран агрегат, сколько ходит до капремонта и что искать
+        при покупке на вторичке.
+      </p>
+    </div>
+
+    <div class="trans-grid" id="transGrid">
+      <!-- Карточки рендерятся из transmissions.js -->
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     3. ИНЖЕНЕРНЫЙ РЕНТГЕН
+     ============================================================ -->
+<section class="section" id="xray">
+  <div class="container">
+    <div class="section-head">
+      <div class="eyebrow">Инженерный рентген</div>
+      <h2>Четыре конструктивные развилки КПП</h2>
+      <p>
+        Решения, которые определяют ресурс, комфорт и стоимость ремонта.
+        Переключайтесь между парами и смотрите физику отличий.
+      </p>
+    </div>
+
+    <div class="tabs xray-tabs" id="xrayTabs" role="tablist" aria-label="Сравнение конструктивных решений КПП">
+      <button class="tab active" data-xray="clutch" role="tab" aria-selected="true">Сухое vs мокрое сцепление</button>
+      <button class="tab" data-xray="cvt" role="tab" aria-selected="false">Ремень vs цепь (CVT)</button>
+      <button class="tab" data-xray="at-vs-dct" role="tab" aria-selected="false">AT vs DCT</button>
+      <button class="tab" data-xray="lockup" role="tab" aria-selected="false">Блокировка гидротрансформатора</button>
+    </div>
+
+    <div class="xray-panel animate" id="xrayPanel" role="tabpanel" aria-live="polite"></div>
+  </div>
+</section>
+
+<!-- ============================================================
+     4. ПРАВИЛА ЭКСПЛУАТАЦИИ
+     ============================================================ -->
+<section class="section section-alt" id="rules">
+  <div class="container">
+    <div class="section-head">
+      <div class="eyebrow">Правила эксплуатации</div>
+      <h2>Четыре ошибки, которые убивают КПП раньше времени</h2>
+      <p>
+        Эти вещи не в регламенте, но именно они определяют, доживёт коробка
+        до 300 000 км или потребует капремонта к 120 000.
+      </p>
+    </div>
+
+    <div class="rules-grid">
+      <article class="rule-card">
+        <h3>«Масло залито на весь срок службы»</h3>
+        <div class="rule-myth"><b>Миф</b>ATF / CVT-жидкость залита на весь срок службы, менять не нужно</div>
+        <div class="rule-reality"><b>Реальность</b>«Lifetime» — это срок гарантии (100–150 тыс. км). ATF теряет свойства от нагрева, окисляется, накапливает продукты износа фрикционов. Замена каждые 60–80 тыс. км продлевает жизнь АКПП на 100+ тыс. км.</div>
+        <div class="rule-verdict"><b>Правило:</b> частичная замена каждые 60 тыс. км, полная с промывкой — каждые 120 тыс. Проверяйте цвет и запах ATF на щупе: тёмный + горелый = срочно менять.</div>
+      </article>
+
+      <article class="rule-card">
+        <h3>Перегрев в пробках и при буксировке</h3>
+        <div class="rule-myth"><b>Миф</b>Автомат рассчитан на любые нагрузки, ничего не будет</div>
+        <div class="rule-reality"><b>Реальность</b>Рабочая температура ATF — 80–95 °C. В пробке без обдува + буксировка прицепом = 120–140 °C. При 150 °C ATF деградирует за 30 минут, фрикционы горят за час. Штатный радиатор АКПП обязателен для буксировки.</div>
+        <div class="rule-verdict"><b>Правило:</b> перед буксировкой — проверьте наличие отдельного радиатора АКПП. В длинных пробках — переключайтесь в N на стоянках более 2 минут, а не держите D на тормозе.</div>
+      </article>
+
+      <article class="rule-card">
+        <h3>Парковка на уклоне: ручник → P</h3>
+        <div class="rule-myth"><b>Миф</b>Поставил на P — можно отпускать тормоз, машина никуда не денется</div>
+        <div class="rule-reality"><b>Реальность</b>Парковочная собачка P — это штифт в 5–8 мм, который держит 1.5–2 тонны на уклоне через зуб шестерни. Ударная нагрузка при скатывании — главная причина обрыва штифта и поломки АКПП на 100–150 тыс. км.</div>
+        <div class="rule-verdict"><b>Правило:</b> на уклоне: 1) педаль тормоза, 2) ручник, 3) отпустить тормоз (машина повиснет на ручнике), 4) только теперь P. На ровной поверхности — можно P сразу.</div>
+      </article>
+
+      <article class="rule-card">
+        <h3>Нейтраль на светофорах — миф о вреде</h3>
+        <div class="rule-myth"><b>Миф</b>Постоянные переключения D–N убивают АКПП</div>
+        <div class="rule-reality"><b>Реальность</b>Современные AT рассчитаны на 500 000+ переключений. Удержание в D с тормозом на 2+ минуты = нагрев ATF от проскальзывания гидротрансформатора — это вреднее, чем переключиться в N.</div>
+        <div class="rule-verdict"><b>Правило:</b> стоянка до 60 сек — держим D с тормозом. Больше 60 сек — переключаемся в N (но не в P). С Auto Hold / start-stop — D можно не трогать вообще.</div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     5. CTA
+     ============================================================ -->
+<section class="section" id="cta">
+  <div class="container">
+    <div class="wizard-shell cta-card">
+      <h2>Не уверены, какая КПП подойдёт под ваш сценарий?</h2>
+      <p>
+        Ответьте на 4 вопроса о режиме езды, доступе к зарядке и приоритетах —
+        AI-алгоритм сопоставит параметры с инженерной базой и предложит связку
+        «двигатель + КПП + привод» с обоснованием.
+      </p>
+      <a href="index.html#wizard" class="btn btn-primary">
+        Подобрать связку
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </a>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="footer">
+  <div class="container">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <a class="logo" href="index.html">
+          <svg class="logo-mark" viewBox="0 0 48 48" aria-hidden="true">
+            <rect x="2" y="2" width="44" height="44" rx="13" fill="url(#logoGrad)"/>
+            <g stroke="#ffffff" stroke-width="2.1" stroke-linecap="round" fill="none">
+              <circle cx="24" cy="24" r="9.2"/>
+              <line x1="24" y1="6.6" x2="24" y2="11.2"/>
+              <line x1="24" y1="36.8" x2="24" y2="41.4"/>
+              <line x1="6.6" y1="24" x2="11.2" y2="24"/>
+              <line x1="36.8" y1="24" x2="41.4" y2="24"/>
+              <line x1="11.7" y1="11.7" x2="14.9" y2="14.9"/>
+              <line x1="33.1" y1="33.1" x2="36.3" y2="36.3"/>
+              <line x1="36.3" y1="11.7" x2="33.1" y2="14.9"/>
+              <line x1="14.9" y1="33.1" x2="11.7" y2="36.3"/>
+            </g>
+            <circle cx="24" cy="24" r="3.4" fill="#ffffff"/>
+          </svg>
+          <span class="logo-text">
+            <b>МоторГид</b>
+            <span>AI Engine Guide</span>
+          </span>
+        </a>
+        <p>
+          МоторГид AI — независимая инженерная база знаний об устройстве автомобилей
+          и AI-алгоритм подбора связки «двигатель — коробка передач — привод».
+          Все материалы носят справочно-инженерный характер и не являются руководством
+          к ремонту или заменой профессиональной диагностики.
+        </p>
+      </div>
+
+      <nav class="footer-links" aria-label="Разделы сайта">
+        <a href="index.html">Главная</a>
+        <a href="engines.html">Двигатели</a>
+        <a href="transmissions.html">Коробки передач</a>
+        <a href="drivetrain.html">Привод и подвеска</a>
+        <a href="index.html#wizard">AI-подбор связки</a>
+      </nav>
+    </div>
+
+    <div class="footer-bottom">
+      <span>© <span id="year">2025</span> МоторГид AI. Инженерные знания — открыто.</span>
+      <span>Материалы носят справочно-инженерный характер.</span>
+    </div>
+  </div>
+</footer>
+
+<script src="common.js" defer></script>
+<script src="transmissions.js" defer></script>
+</body>
+</html>
