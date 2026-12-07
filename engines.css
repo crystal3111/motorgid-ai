@@ -1,0 +1,411 @@
+/* ==========================================================
+   ENGINES — только уникальные стили для engines.html
+   Базовые .tabs / .tab / .engine-panel / .engine-tag / .resource /
+   .list.pros / .list.cons / .metric / .bar / .wizard-shell / .badge
+   берутся из styles.css и common.css.
+   ========================================================== */
+
+/* ==========================================================
+   КОМПАКТНЫЙ HERO
+   ========================================================== */
+.engines-hero {
+  position: relative;
+  padding: 46px 0 40px;
+  overflow: hidden;
+}
+
+.engines-hero::before {
+  content: "";
+  position: absolute;
+  top: -220px;
+  right: -140px;
+  width: 540px;
+  height: 540px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 50%,
+              rgba(37, 99, 235, .12) 0%,
+              rgba(14, 165, 233, .06) 45%,
+              rgba(245, 248, 253, 0) 70%);
+  pointer-events: none;
+}
+
+.engines-hero .badge { position: relative; }
+
+.engines-hero h1 {
+  position: relative;
+  font-size: clamp(26px, 3.6vw, 42px);
+  letter-spacing: -0.035em;
+  line-height: 1.12;
+  margin-bottom: 16px;
+  max-width: 900px;
+}
+
+/* Тот же градиент, что у .hero h1 .grad на главной */
+.engines-hero h1 .grad {
+  background: linear-gradient(100deg, #2563eb 0%, #0ea5e9 52%, #1d4ed8 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+
+.engines-hero-sub {
+  position: relative;
+  font-size: 16.5px;
+  color: var(--muted);
+  max-width: 820px;
+  line-height: 1.62;
+  margin-bottom: 26px;
+}
+
+.engines-filter-tabs {
+  position: relative;
+  margin-bottom: 0;
+}
+
+/* ==========================================================
+   СЕТКА КАРТОЧЕК КАТАЛОГА
+   ========================================================== */
+.engines-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  gap: 20px;
+  align-items: start;
+}
+
+.engine-card {
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  transition: transform .2s ease, box-shadow .25s ease;
+}
+.engine-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 22px 48px -26px rgba(16, 35, 66, .42);
+}
+.engine-card.engine-hidden { display: none; }
+.engine-card.engine-showing { animation: cardFadeIn .35s ease; }
+
+@keyframes cardFadeIn {
+  0%   { opacity: 0; transform: translateY(6px) scale(.985); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.engine-card-head {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.engine-card-head .engine-tag { margin-bottom: 0; align-self: flex-start; }
+.engine-card-head h3 {
+  font-size: 19px;
+  letter-spacing: -0.025em;
+  line-height: 1.25;
+  color: var(--ink);
+}
+
+.engine-card-principle {
+  font-size: 14.5px;
+  color: var(--ink-2);
+  line-height: 1.62;
+}
+
+.engine-design {
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: rgba(37, 99, 235, .04);
+  border: 1px solid #dbe8fb;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--ink-2);
+}
+.engine-design b {
+  display: block;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: .11em;
+  text-transform: uppercase;
+  color: var(--blue-2);
+  margin-bottom: 5px;
+}
+
+/* --- Метрики внутри карточки --- */
+.engine-metrics {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px 16px;
+}
+.engine-metrics .metric {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 5px;
+  min-width: 0;
+}
+.engine-metrics .metric-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 6px;
+}
+.engine-metrics .metric-label {
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  line-height: 1.2;
+  text-align: left;
+  min-width: 0;
+}
+.engine-metrics .metric-value {
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  min-width: 0;
+}
+.engine-metrics .bar {
+  flex: none;
+  width: 100%;
+  height: 7px;
+  min-width: 0;
+}
+
+/* --- Списки плюсов / минусов --- */
+.engine-card .engine-lists {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+.engine-card .list {
+  padding: 12px 14px;
+}
+.engine-card .list h4 {
+  font-size: 10.8px;
+  margin-bottom: 8px;
+  letter-spacing: .09em;
+}
+.engine-card .list li {
+  font-size: 13.2px;
+  padding-left: 18px;
+  margin-bottom: 6px;
+  line-height: 1.45;
+}
+.engine-card .list li:last-child { margin-bottom: 0; }
+.engine-card .list li::before { top: 7px; width: 6px; height: 6px; }
+
+/* ==========================================================
+   X-RAY БЛОК
+   ========================================================== */
+.xray-tabs { margin-bottom: 22px; }
+
+.xray-panel {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 30px;
+}
+.xray-panel.animate {
+  animation: panelIn .4s cubic-bezier(.22, 1, .36, 1);
+}
+
+.xray-panel h3 {
+  font-size: 22px;
+  letter-spacing: -0.025em;
+  margin-bottom: 18px;
+  line-height: 1.25;
+}
+
+.xray-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.xray-block {
+  padding: 16px 18px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: #fbfdff;
+}
+.xray-block h4 {
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: .11em;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+}
+.xray-block p {
+  font-size: 14.2px;
+  color: var(--ink-2);
+  line-height: 1.66;
+}
+
+.xray-block.physics {
+  background: linear-gradient(180deg, #f2f7ff, #fbfdff);
+  border-color: #d8e6fb;
+}
+.xray-block.physics h4 { color: var(--blue-2); }
+
+.xray-block.choose {
+  background: linear-gradient(180deg, #f2fdf8, #fbfdff);
+  border-color: #d5f0e3;
+}
+.xray-block.choose h4 { color: #0f9d63; }
+
+.xray-block.risk {
+  background: linear-gradient(180deg, #fff6f6, #fbfdff);
+  border-color: #f7dede;
+  grid-column: 1 / -1;
+}
+.xray-block.risk h4 { color: #d94a4a; }
+
+/* ==========================================================
+   ПРАВИЛА ЭКСПЛУАТАЦИИ
+   ========================================================== */
+.rules-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 18px;
+}
+
+.rule-card {
+  padding: 22px;
+  border-radius: var(--radius);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  transition: transform .2s ease, box-shadow .25s ease;
+}
+.rule-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 22px 48px -26px rgba(16, 35, 66, .42);
+}
+.rule-card h3 {
+  font-size: 17px;
+  letter-spacing: -0.02em;
+  line-height: 1.32;
+}
+
+.rule-myth {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  font-size: 13px;
+  color: #991b1b;
+  line-height: 1.5;
+}
+.rule-myth b {
+  display: inline-block;
+  font-size: 9.5px;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  margin-right: 7px;
+  background: #ef4444;
+  color: #fff;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-weight: 800;
+  vertical-align: 1px;
+}
+
+.rule-reality {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #ecfdf5;
+  border: 1px solid #a7f3d0;
+  font-size: 13px;
+  color: #065f46;
+  line-height: 1.5;
+}
+.rule-reality b {
+  display: inline-block;
+  font-size: 9.5px;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  margin-right: 7px;
+  background: #10b981;
+  color: #fff;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-weight: 800;
+  vertical-align: 1px;
+}
+
+.rule-verdict {
+  font-size: 13px;
+  color: var(--ink-2);
+  line-height: 1.6;
+  padding-top: 10px;
+  border-top: 1px dashed var(--line-strong);
+  margin-top: auto;
+}
+.rule-verdict b {
+  color: var(--blue);
+  font-weight: 800;
+}
+
+/* ==========================================================
+   CTA
+   ========================================================== */
+.cta-card {
+  text-align: center;
+  padding: 52px 34px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+}
+.cta-card h2 {
+  font-size: clamp(24px, 3vw, 34px);
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+  max-width: 720px;
+}
+.cta-card p {
+  color: var(--muted);
+  font-size: 15.5px;
+  line-height: 1.62;
+  max-width: 640px;
+  margin-bottom: 6px;
+}
+
+/* ==========================================================
+   АДАПТИВ
+   ========================================================== */
+@media (max-width: 860px) {
+  .xray-grid { grid-template-columns: 1fr; }
+  .xray-block.risk { grid-column: 1; }
+}
+
+@media (max-width: 640px) {
+  .engines-hero { padding: 32px 0 30px; }
+  .engines-hero h1 { font-size: 26px; }
+  .engines-hero-sub { font-size: 15px; }
+
+  .engines-grid { grid-template-columns: 1fr; }
+
+  .engine-card { padding: 18px; gap: 12px; }
+  .engine-card-principle { font-size: 14px; }
+  .engine-design { padding: 10px 12px; font-size: 13px; }
+  .engine-card-head h3 { font-size: 17px; }
+
+  .engine-metrics { grid-template-columns: 1fr; gap: 8px; }
+  .engine-card .list { padding: 10px 12px; }
+  .engine-card .list li { font-size: 12.8px; }
+
+  .xray-panel { padding: 22px 18px; }
+  .xray-panel h3 { font-size: 19px; }
+
+  .rule-card { padding: 18px; }
+  .cta-card { padding: 30px 22px; }
+  .cta-card .btn { width: 100%; max-width: 320px; }
+}
