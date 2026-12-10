@@ -2,7 +2,7 @@
   "use strict";
 
   // Временно для теста
-  const WORKER_URL = "https://car-ai-search.crystal31.workers.dev/";
+  const WORKER_URL = "https://motorgid-ai-cyip.netlify.app/api/proxy"
   let CAR_DATABASE = {}; 
 
   const makeSelect = document.getElementById("make");
