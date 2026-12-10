@@ -113,12 +113,19 @@
       engine: engineSelect.value
     };
 
+    // Создаем контроллер для таймаута (15 секунд)
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 15000);
+
     try {
       const response = await fetch(WORKER_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
+        body: JSON.stringify(payload),
+        signal: controller.signal // Привязываем таймаут к запросу
       });
+
+      clearTimeout(timeoutId); // Если ответ пришел, отключаем таймаут
 
       if (!response.ok) {
         const err = await response.json().catch(() => ({}));
@@ -131,10 +138,16 @@
     } catch (error) {
       console.error(error);
       if (errorBox) {
-        errorBox.textContent = "Ошибка: " + (error.message || "Не удалось получить данные.");
+        if (error.name === 'AbortError') {
+          errorBox.textContent = "Сервер не отвечает. Возможно, запрос блокируется провайдером или воркер завис.";
+        } else {
+          errorBox.textContent = "Ошибка: " + (error.message || "Не удалось получить данные.");
+        }
         errorBox.hidden = false;
       }
     } finally {
+      // Железобетонная очистка UI при любом исходе
+      clearTimeout(timeoutId);
       if (loading) loading.hidden = true;
       checkBtn.disabled = false;
       checkBtn.innerHTML = originalBtnText;
