@@ -121,58 +121,61 @@
           </button>
         </div>
       </form>
-    </div>
 
-    <!-- Загрузка -->
-    <div id="loading" class="loading-container" hidden>
-      <div class="spinner"></div>
-      <p>AI анализирует историю ремонтов и инженерные данные…</p>
-    </div>
+      <!-- Блок ошибок -->
+      <div id="errorBox" class="error-box" hidden></div>
 
-    <!-- Результаты -->
-    <div id="results" class="results-container" hidden>
-      
-      <div class="results-header">
-        <h3 id="resultTitle">Анализ завершён</h3>
-        <p id="resultSubtitle">Оценка надёжности: <strong style="color: var(--green);">Высокая</strong></p>
+      <!-- Загрузка -->
+      <div id="loading" class="loading-container" hidden>
+        <div class="spinner"></div>
+        <p>AI анализирует историю ремонтов и инженерные данные…</p>
       </div>
 
-      <div class="results-grid">
-        <!-- Карточка 1 -->
-        <div class="result-card">
-          <div class="rc-icon">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
-          </div>
-          <h4>Двигатель</h4>
-          <p id="resEngine"></p>
+      <!-- Результаты -->
+      <div id="results" class="results-container" hidden>
+        
+        <div class="results-header">
+          <h3 id="resultTitle">Анализ завершён</h3>
         </div>
 
-        <!-- Карточка 2 -->
-        <div class="result-card">
-          <div class="rc-icon">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <div class="summary-box" id="resSummary"></div>
+
+        <div class="results-grid">
+          <!-- Двигатель -->
+          <div class="result-card">
+            <div class="rc-header">
+              <h4>Двигатель</h4>
+              <span id="resEngineStatus" class="badge-status"></span>
+            </div>
+            <p id="resEngineDetails"></p>
           </div>
-          <h4>Коробка и ходовая</h4>
-          <p id="resTransmission"></p>
+
+          <!-- Коробка и ходовая -->
+          <div class="result-card">
+            <div class="rc-header">
+              <h4>Коробка и ходовая</h4>
+              <span id="resTransStatus" class="badge-status"></span>
+            </div>
+            <p id="resTransDetails"></p>
+          </div>
         </div>
 
-        <!-- Карточка 3 -->
-        <div class="result-card">
-          <div class="rc-icon">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+        <!-- Чек-лист -->
+        <div class="result-card" style="margin-bottom: 24px;">
+          <div class="rc-header">
+            <h4>Чек-лист при покупке</h4>
           </div>
-          <h4>Чек-лист при покупке</h4>
           <ul id="resChecklist" class="checklist"></ul>
         </div>
-      </div>
 
-      <div class="sources-box">
-        <h4>Источники и ссылки на ремонт</h4>
-        <ul id="resSources" class="sources-list"></ul>
-      </div>
+        <!-- Источники -->
+        <div class="sources-box">
+          <h4>Источники и ссылки на ремонт</h4>
+          <div id="resSources" class="sources-list"></div>
+        </div>
 
+      </div>
     </div>
-
   </div>
 </section>
 
