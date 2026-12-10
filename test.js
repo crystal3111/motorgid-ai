@@ -1,7 +1,8 @@
 (function () {
   "use strict";
 
-  const WORKER_URL = "https://car-ai-search.crystal31.workers.dev/";
+  // Временно для теста
+  const WORKER_URL = "https://corsproxy.io/?https://car-ai-search.crystal31.workers.dev";
   let CAR_DATABASE = {}; 
 
   const makeSelect = document.getElementById("make");
