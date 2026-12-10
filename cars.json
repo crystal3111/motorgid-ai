@@ -1,0 +1,47 @@
+{
+  "Toyota": {
+    "Camry (XV70)": {
+      "2018–2021": ["2.0 (6AR-FSE)", "2.5 (2AR-FE)", "3.5 V6 (2GR-FKS)"],
+      "2021–2024": ["2.0 (M20A-FKS)", "2.5 (A25A-FKS)", "2.5 Hybrid (A25A-FXS)"]
+    },
+    "RAV4 (XA50)": {
+      "2019–2024": ["2.0 (M20A-FKS)", "2.5 (A25A-FKS)", "2.5 Hybrid (A25A-FXS)"]
+    }
+  },
+  "Kia": {
+    "Rio (IV)": {
+      "2017–2020": ["1.4 (G4LC)", "1.6 (G4FG)"],
+      "2020–2023": ["1.4 (G4LC)", "1.6 (G4FG)"]
+    },
+    "Sportage (V)": {
+      "2021–2024": ["1.6 T-GDI (G4FP)", "2.0 (G4NA)", "2.0 Diesel (D4HA)"]
+    }
+  },
+  "Volkswagen": {
+    "Tiguan (II)": {
+      "2016–2020": ["1.4 TSI (CZDA)", "2.0 TSI (CZPA)", "2.0 TDI (DFGA)"],
+      "2020–2024": ["1.4 TSI (DJKA)", "2.0 TSI (DNNA)", "2.0 TDI (DTUA)"]
+    },
+    "Polo (VI)": {
+      "2017–2023": ["1.6 MPI (CWVA)", "1.4 TSI (CZCA)"]
+    }
+  },
+  "Hyundai": {
+    "Solaris (II)": {
+      "2017–2022": ["1.4 (G4LC)", "1.6 (G4FG)"],
+      "2022–2024": ["1.4 (G4LC)", "1.6 (G4FG)"]
+    },
+    "Creta (I)": {
+      "2016–2021": ["1.6 (G4FG)", "2.0 (G4NA)"],
+      "2021–2024": ["1.6 (G4FG)", "2.0 (G4NA)"]
+    }
+  },
+  "Skoda": {
+    "Octavia (A7)": {
+      "2013–2020": ["1.4 TSI (CHPA)", "1.8 TSI (CJSA)", "2.0 TDI (CRVA)"]
+    },
+    "Kodiaq (I)": {
+      "2017–2024": ["1.4 TSI (CZDA)", "2.0 TSI (CZPB)", "2.0 TDI (DFGA)"]
+    }
+  }
+}
