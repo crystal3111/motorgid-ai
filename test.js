@@ -2,9 +2,8 @@
   "use strict";
 
   const WORKER_URL = "https://car-ai-search.crystal31.workers.dev/";
-  let CAR_DATABASE = {}; // Сюда загрузим данные из JSON
+  let CAR_DATABASE = {}; 
 
-  /* DOM-ЭЛЕМЕНТЫ */
   const makeSelect = document.getElementById("make");
   const modelSelect = document.getElementById("model");
   const yearSelect = document.getElementById("year");
@@ -16,16 +15,13 @@
   const loading = document.getElementById("loading");
   const results = document.getElementById("results");
 
-  /* 1. ЗАГРУЗКА ДАННЫХ ИЗ JSON */
   async function loadCarsData() {
     try {
-      // Загружаем файл cars.json (лежит рядом с test.html)
       const response = await fetch("cars.json");
       if (!response.ok) throw new Error("Не удалось загрузить базу автомобилей");
       
       CAR_DATABASE = await response.json();
       
-      // Инициализируем первый список марок
       Object.keys(CAR_DATABASE).forEach(make => {
         const opt = document.createElement("option");
         opt.value = make; 
@@ -35,15 +31,15 @@
     } catch (error) {
       console.error(error);
       makeSelect.innerHTML = '<option value="" disabled selected>Ошибка загрузки базы</option>';
-      errorBox.textContent = "Ошибка загрузки базы автомобилей. Проверьте наличие файла cars.json.";
-      errorBox.hidden = false;
+      if (errorBox) {
+        errorBox.textContent = "Ошибка загрузки cars.json. Убедитесь, что файл лежит рядом с test.html.";
+        errorBox.hidden = false;
+      }
     }
   }
 
-  // Запускаем загрузку при старте
   loadCarsData();
 
-  /* 2. КАСКАДНЫЕ СПИСКИ */
   makeSelect.addEventListener("change", function () {
     const make = this.value;
     modelSelect.innerHTML = '<option value="" disabled selected>Выберите модель</option>';
@@ -96,14 +92,13 @@
     checkBtn.disabled = !this.value;
   });
 
-  /* 3. ОТПРАВКА ФОРМЫ */
   form.addEventListener("submit", async function (e) {
     e.preventDefault();
     
-    errorBox.hidden = true;
-    results.hidden = true;
+    if (errorBox) errorBox.hidden = true;
+    if (results) results.hidden = true;
+    if (loading) loading.hidden = false;
     
-    loading.hidden = false;
     checkBtn.disabled = true;
     const originalBtnText = checkBtn.innerHTML;
     checkBtn.innerHTML = 'Проверяем...';
@@ -134,10 +129,12 @@
       
     } catch (error) {
       console.error(error);
-      errorBox.textContent = error.message || "Не удалось получить данные. Проверьте интернет и попробуйте снова.";
-      errorBox.hidden = false;
+      if (errorBox) {
+        errorBox.textContent = "Ошибка: " + (error.message || "Не удалось получить данные.");
+        errorBox.hidden = false;
+      }
     } finally {
-      loading.hidden = true;
+      if (loading) loading.hidden = true;
       checkBtn.disabled = false;
       checkBtn.innerHTML = originalBtnText;
       form.style.opacity = "1";
@@ -145,7 +142,6 @@
     }
   });
 
-  /* 4. РЕНДЕР РЕЗУЛЬТАТОВ */
   function renderResults(data, payload) {
     document.getElementById("resultTitle").textContent = `Анализ: ${payload.brand} ${payload.model}, ${payload.year}`;
     document.getElementById("resSummary").textContent = data.summary;
@@ -186,10 +182,12 @@
       });
     }
 
-    results.hidden = false;
-    setTimeout(() => {
-      results.scrollIntoView({ behavior: "smooth", block: "start" });
-    }, 100);
+    if (results) {
+      results.hidden = false;
+      setTimeout(() => {
+        results.scrollIntoView({ behavior: "smooth", block: "start" });
+      }, 100);
+    }
   }
 
   function getStatusText(status) {
