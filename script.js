@@ -859,6 +859,36 @@ var PRESET_LABEL = {
     loadCarsForPicks().then(function (db) {
       if (!db) return;
 
+      var engine = scoreEngines(answers);
+
+      // Если рекомендован электро, а в базе нет BEV — предупреждаем
+      if (engine === "electric") {
+        var hasEV = false;
+        Object.keys(db).forEach(function (mk) {
+          Object.keys(db[mk]).forEach(function (md) {
+            Object.keys(db[mk][md]).forEach(function (yr) {
+              db[mk][md][yr].forEach(function (eng) {
+                var fuel = typeof eng === "string" ? guessFuel(eng) : eng.fuel;
+                if (fuel === "electric") hasEV = true;
+              });
+            });
+          });
+        });
+        if (!hasEV) {
+          var zone = document.getElementById("resultZone");
+          if (zone) {
+            zone.insertAdjacentHTML("beforeend",
+              '<div class="picks-block">' +
+                '<div class="picks-head">' +
+                  '<h4>Автомобили под ваш сценарий</h4>' +
+                  '<span class="picks-sub">В базе пока нет электромобилей — выберите гибрид или ДВС для просмотра вариантов.</span>' +
+                '</div>' +
+              '</div>');
+          }
+          return;
+        }
+      }
+
       var picks = pickCarsForScenario(answers, db);
       if (!picks.length) return;
 
