@@ -682,3 +682,70 @@
 @media (max-width: 480px) {
   .options.options-row .option { min-width: 0; flex: 1 1 45%; }
 }
+/* ==========================================================
+   ПОДБОР АВТОМОБИЛЕЙ ПОД СЦЕНАРИЙ
+   ========================================================== */
+.picks-block {
+  margin-top: 24px;
+  padding: 22px 22px 24px;
+  border-radius: 18px;
+  background: linear-gradient(180deg, #f8fbff, #ffffff);
+  border: 1px solid #dbe8fb;
+}
+.picks-head {
+  margin-bottom: 16px;
+}
+.picks-head h4 {
+  font-size: 16px;
+  letter-spacing: -0.02em;
+  margin-bottom: 4px;
+  color: var(--ink);
+}
+.picks-sub {
+  display: block;
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+.picks-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 12px;
+}
+.pick-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 16px;
+  border-radius: 14px;
+  background: #fff;
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-sm);
+  transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+}
+.pick-card:hover {
+  transform: translateY(-2px);
+  border-color: #b9cdf0;
+  box-shadow: var(--shadow);
+}
+.pick-title {
+  font-size: 14.5px;
+  font-weight: 750;
+  color: var(--ink);
+  letter-spacing: -0.015em;
+  line-height: 1.3;
+}
+.pick-meta {
+  font-size: 12.5px;
+  color: var(--muted);
+  font-weight: 600;
+  line-height: 1.4;
+  margin-bottom: 8px;
+}
+.pick-btn {
+  margin-top: auto;
+  text-align: center;
+}
+@media (max-width: 520px) {
+  .picks-grid { grid-template-columns: 1fr; }
+}
