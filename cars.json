@@ -2,292 +2,1018 @@
   "Toyota": {
     "Camry (XV70)": {
       "2018–2021": [
-        { "name": "2.0 (6AR-FSE)", "fuel": "petrol", "drive": "fwd" },
-        { "name": "2.5 (2AR-FE)", "fuel": "petrol", "drive": "fwd" },
-        { "name": "3.5 V6 (2GR-FKS)", "fuel": "petrol", "drive": "fwd" }
+        {
+          "name": "2.0 (6AR-FSE)",
+          "fuel": "petrol",
+          "drive": "fwd"
+        },
+        {
+          "name": "2.5 (2AR-FE)",
+          "fuel": "petrol",
+          "drive": "fwd"
+        },
+        {
+          "name": "3.5 V6 (2GR-FKS)",
+          "fuel": "petrol",
+          "drive": "fwd"
+        }
       ],
       "2021–2024": [
-        { "name": "2.0 (M20A-FKS)", "fuel": "petrol", "drive": "fwd" },
-        { "name": "2.5 (A25A-FKS)", "fuel": "petrol", "drive": "fwd" },
-        { "name": "2.5 Hybrid (A25A-FXS)", "fuel": "hybrid", "drive": "fwd" }
+        {
+          "name": "2.0 (M20A-FKS)",
+          "fuel": "petrol",
+          "drive": "fwd"
+        },
+        {
+          "name": "2.5 (A25A-FKS)",
+          "fuel": "petrol",
+          "drive": "fwd"
+        },
+        {
+          "name": "2.5 Hybrid (A25A-FXS)",
+          "fuel": "hybrid",
+          "drive": "fwd"
+        }
       ]
     },
     "RAV4 (XA50)": {
       "2019–2024": [
-        { "name": "2.0 (M20A-FKS)", "fuel": "petrol", "drive": "awd" },
-        { "name": "2.5 (A25A-FKS)", "fuel": "petrol", "drive": "awd" },
-        { "name": "2.5 Hybrid (A25A-FXS)", "fuel": "hybrid", "drive": "awd" }
+        {
+          "name": "2.0 (M20A-FKS)",
+          "fuel": "petrol",
+          "drive": "awd"
+        },
+        {
+          "name": "2.5 (A25A-FKS)",
+          "fuel": "petrol",
+          "drive": "awd"
+        },
+        {
+          "name": "2.5 Hybrid (A25A-FXS)",
+          "fuel": "hybrid",
+          "drive": "awd"
+        },
+        {
+          "name": "2.5 Prime PHEV (A25A-FXS)",
+          "fuel": "hybrid",
+          "drive": "awd"
+        }
       ]
     },
     "Corolla (E210)": {
       "2019–2024": [
-        { "name": "1.6 (1ZR-FAE)", "fuel": "petrol", "drive": "fwd" },
-        { "name": "1.8 (2ZR-FAE)", "fuel": "petrol", "drive": "fwd" },
-        { "name": "1.8 Hybrid (2ZR-FXE)", "fuel": "hybrid", "drive": "fwd" }
+        {
+          "name": "1.6 (1ZR-FAE)",
+          "fuel": "petrol",
+          "drive": "fwd"
+        },
+        {
+          "name": "1.8 (2ZR-FAE)",
+          "fuel": "petrol",
+          "drive": "fwd"
+        },
+        {
+          "name": "1.8 Hybrid (2ZR-FXE)",
+          "fuel": "hybrid",
+          "drive": "fwd"
+        }
+      ]
+    },
+    "Prius (XW50)": {
+      "2015–2022": [
+        {
+          "name": "1.8 Hybrid (2ZR-FXE)",
+          "fuel": "hybrid",
+          "drive": "fwd"
+        },
+        {
+          "name": "1.8 Hybrid E-Four (2ZR-FXE)",
+          "fuel": "hybrid",
+          "drive": "awd"
+        }
+      ]
+    },
+    "Land Cruiser Prado (150)": {
+      "2017–2023": [
+        {
+          "name": "2.7 (2TR-FE)",
+          "fuel": "petrol",
+          "drive": "4wd"
+        },
+        {
+          "name": "2.8 Diesel (1GD-FTV)",
+          "fuel": "diesel",
+          "drive": "4wd"
+        },
+        {
+          "name": "4.0 V6 (1GR-FE)",
+          "fuel": "petrol",
+          "drive": "4wd"
+        }
+      ]
+    },
+    "bZ4X": {
+      "2022–2024": [
+        {
+          "name": "EV 150 kW (204 л.с.)",
+          "fuel": "electric",
+          "drive": "fwd"
+        },
+        {
+          "name": "EV AWD 160 kW (218 л.с.)",
+          "fuel": "electric",
+          "drive": "awd"
+        }
       ]
     }
   },
   "Kia": {
     "Rio (IV)": {
-      "2017–2020": [
-        { "name": "1.4 (G4LC)", "fuel": "petrol", "drive": "fwd" },
-        { "name": "1.6 (G4FG)", "fuel": "petrol", "drive": "fwd" }
-      ],
-      "2020–2023": [
-        { "name": "1.4 (G4LC)", "fuel": "petrol", "drive": "fwd" },
-        { "name": "1.6 (G4FG)", "fuel": "petrol", "drive": "fwd" }
+      "2017–2023": [
+        {
+          "name": "1.4 (G4LC)",
+          "fuel": "petrol",
+          "drive": "fwd"
+        },
+        {
+          "name": "1.6 (G4FG)",
+          "fuel": "petrol",
+          "drive": "fwd"
+        }
       ]
     },
     "Sportage (V)": {
       "2021–2024": [
-        { "name": "1.6 T-GDI (G4FP)", "fuel": "petrol", "drive": "awd" },
-        { "name": "2.0 (G4NA)", "fuel": "petrol", "drive": "awd" },
-        { "name": "2.0 Diesel (D4HA)", "fuel": "diesel", "drive": "awd" }
+        {
+          "name": "1.6 T-GDI (G4FP)",
+          "fuel": "petrol",
+          "drive": "awd"
+        },
+        {
+          "name": "2.0 (G4NA)",
+          "fuel": "petrol",
+          "drive": "awd"
+        },
+        {
+          "name": "2.0 Diesel (D4HA)",
+          "fuel": "diesel",
+          "drive": "awd"
+        },
+        {
+          "name": "1.6 T-GDI Hybrid (G4FT)",
+          "fuel": "hybrid",
+          "drive": "awd"
+        }
       ]
     },
     "Ceed (CD)": {
       "2018–2024": [
-        { "name": "1.4 (G4LC)", "fuel": "petrol", "drive": "fwd" },
-        { "name": "1.6 (G4FG)", "fuel": "petrol", "drive": "fwd" },
-        { "name": "1.6 T-GDI (G4FJ)", "fuel": "petrol", "drive": "fwd" }
+        {
+          "name": "1.4 (G4LC)",
+          "fuel": "petrol",
+          "drive": "fwd"
+        },
+        {
+          "name": "1.6 (G4FG)",
+          "fuel": "petrol",
+          "drive": "fwd"
+        },
+        {
+          "name": "1.6 T-GDI (G4FJ)",
+          "fuel": "petrol",
+          "drive": "fwd"
+        }
       ]
     },
     "Sorento (IV)": {
       "2020–2024": [
-        { "name": "2.5 (G4KN)", "fuel": "petrol", "drive": "awd" },
-        { "name": "2.5 T-GDI (G4KP)", "fuel": "petrol", "drive": "awd" },
-        { "name": "2.2 Diesel (D4HE)", "fuel": "diesel", "drive": "awd" }
+        {
+          "name": "2.5 (G4KN)",
+          "fuel": "petrol",
+          "drive": "awd"
+        },
+        {
+          "name": "2.5 T-GDI (G4KP)",
+          "fuel": "petrol",
+          "drive": "awd"
+        },
+        {
+          "name": "2.2 Diesel (D4HE)",
+          "fuel": "diesel",
+          "drive": "awd"
+        },
+        {
+          "name": "1.6 T-GDI Hybrid (G4FT)",
+          "fuel": "hybrid",
+          "drive": "awd"
+        }
+      ]
+    },
+    "EV6": {
+      "2021–2024": [
+        {
+          "name": "Standard Range RWD (170 л.с.)",
+          "fuel": "electric",
+          "drive": "rwd"
+        },
+        {
+          "name": "Long Range AWD (325 л.с.)",
+          "fuel": "electric",
+          "drive": "awd"
+        }
+      ]
+    }
+  },
+  "Hyundai": {
+    "Solaris (II)": {
+      "2017–2024": [
+        {
+          "name": "1.4 (G4LC)",
+          "fuel": "petrol",
+          "drive": "fwd"
+        },
+        {
+          "name": "1.6 (G4FG)",
+          "fuel": "petrol",
+          "drive": "fwd"
+        }
+      ]
+    },
+    "Creta (I)": {
+      "2016–2024": [
+        {
+          "name": "1.6 (G4FG)",
+          "fuel": "petrol",
+          "drive": "fwd"
+        },
+        {
+          "name": "2.0 (G4NA)",
+          "fuel": "petrol",
+          "drive": "awd"
+        }
+      ]
+    },
+    "Santa Fe (IV)": {
+      "2018–2024": [
+        {
+          "name": "2.4 (G4KJ)",
+          "fuel": "petrol",
+          "drive": "awd"
+        },
+        {
+          "name": "2.5 (G4KN)",
+          "fuel": "petrol",
+          "drive": "awd"
+        },
+        {
+          "name": "2.2 Diesel (D4HB)",
+          "fuel": "diesel",
+          "drive": "awd"
+        },
+        {
+          "name": "1.6 T-GDI Hybrid (G4FT)",
+          "fuel": "hybrid",
+          "drive": "awd"
+        }
+      ]
+    },
+    "Ioniq 5": {
+      "2021–2024": [
+        {
+          "name": "Long Range RWD (217 л.с.)",
+          "fuel": "electric",
+          "drive": "rwd"
+        },
+        {
+          "name": "Long Range AWD (305 л.с.)",
+          "fuel": "electric",
+          "drive": "awd"
+        }
       ]
     }
   },
   "Volkswagen": {
     "Tiguan (II)": {
       "2016–2020": [
-        { "name": "1.4 TSI (CZDA)", "fuel": "petrol", "drive": "fwd" },
-        { "name": "2.0 TSI (CZPA)", "fuel": "petrol", "drive": "awd" },
-        { "name": "2.0 TDI (DFGA)", "fuel": "diesel", "drive": "awd" }
+        {
+          "name": "1.4 TSI (CZDA)",
+          "fuel": "petrol",
+          "drive": "fwd"
+        },
+        {
+          "name": "2.0 TSI (CZPA)",
+          "fuel": "petrol",
+          "drive": "awd"
+        },
+        {
+          "name": "2.0 TDI (DFGA)",
+          "fuel": "diesel",
+          "drive": "awd"
+        }
       ],
       "2020–2024": [
-        { "name": "1.4 TSI (DJKA)", "fuel": "petrol", "drive": "fwd" },
-        { "name": "2.0 TSI (DNNA)", "fuel": "petrol", "drive": "awd" },
-        { "name": "2.0 TDI (DTUA)", "fuel": "diesel", "drive": "awd" }
+        {
+          "name": "1.4 TSI (DJKA)",
+          "fuel": "petrol",
+          "drive": "fwd"
+        },
+        {
+          "name": "2.0 TSI (DNNA)",
+          "fuel": "petrol",
+          "drive": "awd"
+        },
+        {
+          "name": "2.0 TDI (DTUA)",
+          "fuel": "diesel",
+          "drive": "awd"
+        }
       ]
     },
     "Polo (VI)": {
       "2017–2023": [
-        { "name": "1.6 MPI (CWVA)", "fuel": "petrol", "drive": "fwd" },
-        { "name": "1.4 TSI (CZCA)", "fuel": "petrol", "drive": "fwd" }
+        {
+          "name": "1.6 MPI (CWVA)",
+          "fuel": "petrol",
+          "drive": "fwd"
+        },
+        {
+          "name": "1.4 TSI (CZCA)",
+          "fuel": "petrol",
+          "drive": "fwd"
+        }
       ]
     },
     "Golf (VII)": {
       "2013–2020": [
-        { "name": "1.4 TSI (CHPA)", "fuel": "petrol", "drive": "fwd" },
-        { "name": "1.6 MPI (CWVA)", "fuel": "petrol", "drive": "fwd" },
-        { "name": "2.0 TSI (CHHB)", "fuel": "petrol", "drive": "fwd" }
-      ]
-    }
-  },
-  "Hyundai": {
-    "Solaris (II)": {
-      "2017–2022": [
-        { "name": "1.4 (G4LC)", "fuel": "petrol", "drive": "fwd" },
-        { "name": "1.6 (G4FG)", "fuel": "petrol", "drive": "fwd" }
-      ],
-      "2022–2024": [
-        { "name": "1.4 (G4LC)", "fuel": "petrol", "drive": "fwd" },
-        { "name": "1.6 (G4FG)", "fuel": "petrol", "drive": "fwd" }
-      ]
-    },
-    "Creta (I)": {
-      "2016–2021": [
-        { "name": "1.6 (G4FG)", "fuel": "petrol", "drive": "fwd" },
-        { "name": "2.0 (G4NA)", "fuel": "petrol", "drive": "awd" }
-      ],
-      "2021–2024": [
-        { "name": "1.6 (G4FG)", "fuel": "petrol", "drive": "fwd" },
-        { "name": "2.0 (G4NA)", "fuel": "petrol", "drive": "awd" }
+        {
+          "name": "1.4 TSI (CHPA)",
+          "fuel": "petrol",
+          "drive": "fwd"
+        },
+        {
+          "name": "1.6 MPI (CWVA)",
+          "fuel": "petrol",
+          "drive": "fwd"
+        },
+        {
+          "name": "2.0 TSI (CHHB)",
+          "fuel": "petrol",
+          "drive": "fwd"
+        }
       ]
     },
-    "Santa Fe (IV)": {
-      "2018–2024": [
-        { "name": "2.4 (G4KJ)", "fuel": "petrol", "drive": "awd" },
-        { "name": "2.0 T-GDI (G4KH)", "fuel": "petrol", "drive": "awd" },
-        { "name": "2.2 Diesel (D4HB)", "fuel": "diesel", "drive": "awd" }
+    "ID.4": {
+      "2020–2024": [
+        {
+          "name": "Pro RWD (204 л.с.)",
+          "fuel": "electric",
+          "drive": "rwd"
+        },
+        {
+          "name": "GTX AWD (299 л.с.)",
+          "fuel": "electric",
+          "drive": "awd"
+        }
       ]
     }
   },
   "Skoda": {
     "Octavia (A7)": {
       "2013–2020": [
-        { "name": "1.4 TSI (CHPA)", "fuel": "petrol", "drive": "fwd" },
-        { "name": "1.8 TSI (CJSA)", "fuel": "petrol", "drive": "fwd" },
-        { "name": "2.0 TDI (CRVA)", "fuel": "diesel", "drive": "fwd" }
+        {
+          "name": "1.4 TSI (CHPA)",
+          "fuel": "petrol",
+          "drive": "fwd"
+        },
+        {
+          "name": "1.8 TSI (CJSA)",
+          "fuel": "petrol",
+          "drive": "fwd"
+        },
+        {
+          "name": "2.0 TDI (CRVA)",
+          "fuel": "diesel",
+          "drive": "fwd"
+        }
       ]
     },
     "Kodiaq (I)": {
       "2017–2024": [
-        { "name": "1.4 TSI (CZDA)", "fuel": "petrol", "drive": "fwd" },
-        { "name": "2.0 TSI (CZPB)", "fuel": "petrol", "drive": "awd" },
-        { "name": "2.0 TDI (DFGA)", "fuel": "diesel", "drive": "awd" }
+        {
+          "name": "1.4 TSI (CZDA)",
+          "fuel": "petrol",
+          "drive": "fwd"
+        },
+        {
+          "name": "2.0 TSI (CZPB)",
+          "fuel": "petrol",
+          "drive": "awd"
+        },
+        {
+          "name": "2.0 TDI (DFGA)",
+          "fuel": "diesel",
+          "drive": "awd"
+        }
       ]
     },
     "Rapid": {
       "2014–2024": [
-        { "name": "1.6 MPI (CWVA)", "fuel": "petrol", "drive": "fwd" },
-        { "name": "1.4 TSI (CZCA)", "fuel": "petrol", "drive": "fwd" }
-      ]
-    }
-  },
-  "Renault": {
-    "Duster": {
-      "2010–2021": [
-        { "name": "1.6 (K4M)", "fuel": "petrol", "drive": "fwd" },
-        { "name": "2.0 (F4R)", "fuel": "petrol", "drive": "awd" },
-        { "name": "1.5 Diesel (K9K)", "fuel": "diesel", "drive": "awd" }
-      ],
-      "2021–2024": [
-        { "name": "1.6 (H4M)", "fuel": "petrol", "drive": "fwd" },
-        { "name": "1.3 TCE (H5Ht)", "fuel": "petrol", "drive": "awd" }
-      ]
-    },
-    "Logan": {
-      "2010–2024": [
-        { "name": "1.6 (K7M)", "fuel": "petrol", "drive": "fwd" },
-        { "name": "1.6 (K4M)", "fuel": "petrol", "drive": "fwd" }
-      ]
-    },
-    "Sandero": {
-      "2010–2024": [
-        { "name": "1.6 (K7M)", "fuel": "petrol", "drive": "fwd" },
-        { "name": "1.6 (K4M)", "fuel": "petrol", "drive": "fwd" }
-      ]
-    }
-  },
-  "Lada": {
-    "Vesta": {
-      "2015–2024": [
-        { "name": "1.6 (21129)", "fuel": "petrol", "drive": "fwd" },
-        { "name": "1.8 (21179)", "fuel": "petrol", "drive": "fwd" }
-      ]
-    },
-    "Granta": {
-      "2011–2024": [
-        { "name": "1.6 (11186)", "fuel": "petrol", "drive": "fwd" },
-        { "name": "1.6 (21127)", "fuel": "petrol", "drive": "fwd" }
-      ]
-    },
-    "Priora": {
-      "2010–2018": [
-        { "name": "1.6 (21126)", "fuel": "petrol", "drive": "fwd" },
-        { "name": "1.6 (21127)", "fuel": "petrol", "drive": "fwd" }
-      ]
-    },
-    "Niva Legend": {
-      "2010–2024": [
-        { "name": "1.7 (21214)", "fuel": "petrol", "drive": "4wd" }
+        {
+          "name": "1.6 MPI (CWVA)",
+          "fuel": "petrol",
+          "drive": "fwd"
+        },
+        {
+          "name": "1.4 TSI (CZCA)",
+          "fuel": "petrol",
+          "drive": "fwd"
+        }
       ]
     }
   },
   "Nissan": {
     "Qashqai (J11)": {
       "2014–2024": [
-        { "name": "1.2 T (HRA2DDT)", "fuel": "petrol", "drive": "fwd" },
-        { "name": "1.6 (HR16DE)", "fuel": "petrol", "drive": "fwd" },
-        { "name": "2.0 (MR20DD)", "fuel": "petrol", "drive": "awd" }
+        {
+          "name": "1.2 T (HRA2DDT)",
+          "fuel": "petrol",
+          "drive": "fwd"
+        },
+        {
+          "name": "1.6 (HR16DE)",
+          "fuel": "petrol",
+          "drive": "fwd"
+        },
+        {
+          "name": "2.0 (MR20DD)",
+          "fuel": "petrol",
+          "drive": "awd"
+        }
       ]
     },
     "X-Trail (T32)": {
       "2014–2024": [
-        { "name": "2.0 (MR20DD)", "fuel": "petrol", "drive": "fwd" },
-        { "name": "2.5 (QR25DE)", "fuel": "petrol", "drive": "awd" }
+        {
+          "name": "2.0 (MR20DD)",
+          "fuel": "petrol",
+          "drive": "fwd"
+        },
+        {
+          "name": "2.5 (QR25DE)",
+          "fuel": "petrol",
+          "drive": "awd"
+        },
+        {
+          "name": "2.0 Hybrid (MR20DD)",
+          "fuel": "hybrid",
+          "drive": "awd"
+        }
+      ]
+    },
+    "Leaf (ZE1)": {
+      "2017–2024": [
+        {
+          "name": "40 kWh (150 л.с.)",
+          "fuel": "electric",
+          "drive": "fwd"
+        },
+        {
+          "name": "e+ 62 kWh (218 л.с.)",
+          "fuel": "electric",
+          "drive": "fwd"
+        }
       ]
     }
   },
-  "Mazda": {
-    "CX-5 (KE/KF)": {
-      "2012–2024": [
-        { "name": "2.0 (PE-VPS)", "fuel": "petrol", "drive": "fwd" },
-        { "name": "2.5 (PY-VPS)", "fuel": "petrol", "drive": "awd" }
-      ]
-    },
-    "Mazda 6 (GJ)": {
-      "2013–2024": [
-        { "name": "2.0 (PE-VPS)", "fuel": "petrol", "drive": "fwd" },
-        { "name": "2.5 (PY-VPS)", "fuel": "petrol", "drive": "fwd" }
-      ]
-    }
-  },
-  "Ford": {
-    "Focus (III)": {
-      "2011–2024": [
-        { "name": "1.6 (Duratec Ti-VCT)", "fuel": "petrol", "drive": "fwd" },
-        { "name": "1.5 TDCi", "fuel": "diesel", "drive": "fwd" },
-        { "name": "2.0 (GDI)", "fuel": "petrol", "drive": "fwd" }
-      ]
-    },
-    "Kuga (II)": {
-      "2013–2024": [
-        { "name": "1.5 TDCi", "fuel": "diesel", "drive": "fwd" },
-        { "name": "2.0 TDCi", "fuel": "diesel", "drive": "awd" },
-        { "name": "1.5 EcoBoost", "fuel": "petrol", "drive": "awd" }
+  "Mitsubishi": {
+    "Outlander (III)": {
+      "2015–2022": [
+        {
+          "name": "2.0 (4B11)",
+          "fuel": "petrol",
+          "drive": "fwd"
+        },
+        {
+          "name": "2.4 (4B12)",
+          "fuel": "petrol",
+          "drive": "awd"
+        },
+        {
+          "name": "2.4 PHEV Hybrid (4B12)",
+          "fuel": "hybrid",
+          "drive": "awd"
+        }
       ]
     }
   },
-  "Chery": {
-    "Tiggo 4": {
-      "2019–2024": [
-        { "name": "1.5 T (SQRE4T15B)", "fuel": "petrol", "drive": "fwd" },
-        { "name": "1.5 T (SQRE4T15C)", "fuel": "petrol", "drive": "fwd" }
+  "Lixiang": {
+    "L7": {
+      "2023–2024": [
+        {
+          "name": "1.5 T EREV Hybrid (449 л.с.)",
+          "fuel": "hybrid",
+          "drive": "awd"
+        }
       ]
     },
-    "Tiggo 7 Pro": {
+    "L9": {
+      "2022–2024": [
+        {
+          "name": "1.5 T EREV Hybrid (449 л.с.)",
+          "fuel": "hybrid",
+          "drive": "awd"
+        }
+      ]
+    }
+  },
+  "Voyah": {
+    "Free": {
+      "2021–2024": [
+        {
+          "name": "1.5 T EREV Hybrid (490 л.с.)",
+          "fuel": "hybrid",
+          "drive": "awd"
+        },
+        {
+          "name": "EV 106 kWh (489 л.с.)",
+          "fuel": "electric",
+          "drive": "awd"
+        }
+      ]
+    },
+    "Dream": {
+      "2022–2024": [
+        {
+          "name": "1.5 T EREV Hybrid (394 л.с.)",
+          "fuel": "hybrid",
+          "drive": "awd"
+        },
+        {
+          "name": "EV 108.7 kWh (435 л.с.)",
+          "fuel": "electric",
+          "drive": "awd"
+        }
+      ]
+    }
+  },
+  "Zeekr": {
+    "001": {
+      "2021–2024": [
+        {
+          "name": "WE 100 kWh RWD (272 л.с.)",
+          "fuel": "electric",
+          "drive": "rwd"
+        },
+        {
+          "name": "YOU 100 kWh AWD (544 л.с.)",
+          "fuel": "electric",
+          "drive": "awd"
+        }
+      ]
+    },
+    "X": {
+      "2023–2024": [
+        {
+          "name": "66 kWh RWD (272 л.с.)",
+          "fuel": "electric",
+          "drive": "rwd"
+        },
+        {
+          "name": "66 kWh AWD (428 л.с.)",
+          "fuel": "electric",
+          "drive": "awd"
+        }
+      ]
+    }
+  },
+  "BYD": {
+    "Song Plus": {
+      "2021–2024": [
+        {
+          "name": "1.5 DM-i Hybrid (BYD472QA)",
+          "fuel": "hybrid",
+          "drive": "fwd"
+        },
+        {
+          "name": "EV 71.7 kWh (184 л.с.)",
+          "fuel": "electric",
+          "drive": "fwd"
+        }
+      ]
+    },
+    "Han": {
       "2020–2024": [
-        { "name": "1.5 T (SQRE4T15C)", "fuel": "petrol", "drive": "fwd" },
-        { "name": "1.6 T (SQRF4J16)", "fuel": "petrol", "drive": "fwd" }
-      ]
-    },
-    "Tiggo 8 Pro": {
-      "2021–2024": [
-        { "name": "1.6 T (SQRF4J16)", "fuel": "petrol", "drive": "fwd" },
-        { "name": "2.0 T (SQRF4J20)", "fuel": "petrol", "drive": "awd" }
+        {
+          "name": "1.5 T DM-i Hybrid",
+          "fuel": "hybrid",
+          "drive": "fwd"
+        },
+        {
+          "name": "EV 85.4 kWh AWD (517 л.с.)",
+          "fuel": "electric",
+          "drive": "awd"
+        }
       ]
     }
   },
-  "Haval": {
-    "Jolion": {
-      "2021–2024": [
-        { "name": "1.5 T (GW4G15F)", "fuel": "petrol", "drive": "fwd" },
-        { "name": "1.5 T (GW4B15A)", "fuel": "petrol", "drive": "fwd" }
-      ]
-    },
-    "F7": {
+  "Tesla": {
+    "Model 3": {
       "2019–2024": [
-        { "name": "1.5 T (GW4B15A)", "fuel": "petrol", "drive": "fwd" },
-        { "name": "2.0 T (GW4C20NT)", "fuel": "petrol", "drive": "awd" }
+        {
+          "name": "Standard Range RWD (283 л.с.)",
+          "fuel": "electric",
+          "drive": "rwd"
+        },
+        {
+          "name": "Long Range AWD (440 л.с.)",
+          "fuel": "electric",
+          "drive": "awd"
+        }
       ]
     },
-    "Dargo": {
-      "2021–2024": [
-        { "name": "2.0 T (GW4C20NT)", "fuel": "petrol", "drive": "4wd" }
+    "Model Y": {
+      "2020–2024": [
+        {
+          "name": "RWD (299 л.с.)",
+          "fuel": "electric",
+          "drive": "rwd"
+        },
+        {
+          "name": "Long Range AWD (514 л.с.)",
+          "fuel": "electric",
+          "drive": "awd"
+        }
       ]
     }
   },
   "Geely": {
     "Coolray": {
       "2019–2024": [
-        { "name": "1.5 T (JLH-3G15TD)", "fuel": "petrol", "drive": "fwd" },
-        { "name": "1.5 T (BHE15-EFZ)", "fuel": "petrol", "drive": "fwd" }
+        {
+          "name": "1.5 T (JLH-3G15TD)",
+          "fuel": "petrol",
+          "drive": "fwd"
+        },
+        {
+          "name": "1.5 T (BHE15-EFZ)",
+          "fuel": "petrol",
+          "drive": "fwd"
+        }
       ]
     },
     "Atlas Pro": {
       "2020–2024": [
-        { "name": "1.8 T (JLE-4G18TDC)", "fuel": "petrol", "drive": "fwd" },
-        { "name": "2.0 T (JLH-4G20TD)", "fuel": "petrol", "drive": "awd" }
+        {
+          "name": "1.8 T (JLE-4G18TDC)",
+          "fuel": "petrol",
+          "drive": "fwd"
+        },
+        {
+          "name": "2.0 T (JLH-4G20TD)",
+          "fuel": "petrol",
+          "drive": "awd"
+        },
+        {
+          "name": "1.5 T 48V EMS Mild Hybrid",
+          "fuel": "hybrid",
+          "drive": "awd"
+        }
       ]
     },
     "Monjaro": {
       "2022–2024": [
-        { "name": "2.0 T (JLH-4G20TDJ)", "fuel": "petrol", "drive": "awd" }
+        {
+          "name": "2.0 T (JLH-4G20TDJ)",
+          "fuel": "petrol",
+          "drive": "awd"
+        },
+        {
+          "name": "1.5 T Hi-P Hybrid (DHE15-ESZ)",
+          "fuel": "hybrid",
+          "drive": "fwd"
+        }
+      ]
+    },
+    "Geometry C": {
+      "2020–2024": [
+        {
+          "name": "EV 70 kWh (204 л.с.)",
+          "fuel": "electric",
+          "drive": "fwd"
+        }
+      ]
+    }
+  },
+  "Chery": {
+    "Tiggo 4": {
+      "2019–2024": [
+        {
+          "name": "1.5 T (SQRE4T15B)",
+          "fuel": "petrol",
+          "drive": "fwd"
+        },
+        {
+          "name": "1.5 T (SQRE4T15C)",
+          "fuel": "petrol",
+          "drive": "fwd"
+        }
+      ]
+    },
+    "Tiggo 7 Pro": {
+      "2020–2024": [
+        {
+          "name": "1.5 T (SQRE4T15C)",
+          "fuel": "petrol",
+          "drive": "fwd"
+        },
+        {
+          "name": "1.6 T (SQRF4J16)",
+          "fuel": "petrol",
+          "drive": "awd"
+        },
+        {
+          "name": "1.5 T Plug-in Hybrid (SQRE4T15C)",
+          "fuel": "hybrid",
+          "drive": "fwd"
+        }
+      ]
+    },
+    "Tiggo 8 Pro": {
+      "2021–2024": [
+        {
+          "name": "1.6 T (SQRF4J16)",
+          "fuel": "petrol",
+          "drive": "fwd"
+        },
+        {
+          "name": "2.0 T (SQRF4J20)",
+          "fuel": "petrol",
+          "drive": "awd"
+        },
+        {
+          "name": "1.5 T e+ Hybrid (SQRE4T15C)",
+          "fuel": "hybrid",
+          "drive": "fwd"
+        }
+      ]
+    }
+  },
+  "Haval": {
+    "Jolion": {
+      "2021–2024": [
+        {
+          "name": "1.5 T (GW4G15F)",
+          "fuel": "petrol",
+          "drive": "fwd"
+        },
+        {
+          "name": "1.5 T (GW4B15A)",
+          "fuel": "petrol",
+          "drive": "awd"
+        }
+      ]
+    },
+    "F7": {
+      "2019–2024": [
+        {
+          "name": "1.5 T (GW4B15A)",
+          "fuel": "petrol",
+          "drive": "fwd"
+        },
+        {
+          "name": "2.0 T (GW4C20NT)",
+          "fuel": "petrol",
+          "drive": "awd"
+        }
+      ]
+    },
+    "Dargo": {
+      "2021–2024": [
+        {
+          "name": "2.0 T (GW4C20NT)",
+          "fuel": "petrol",
+          "drive": "4wd"
+        }
+      ]
+    }
+  },
+  "Renault": {
+    "Duster": {
+      "2010–2021": [
+        {
+          "name": "1.6 (K4M)",
+          "fuel": "petrol",
+          "drive": "fwd"
+        },
+        {
+          "name": "2.0 (F4R)",
+          "fuel": "petrol",
+          "drive": "awd"
+        },
+        {
+          "name": "1.5 Diesel (K9K)",
+          "fuel": "diesel",
+          "drive": "awd"
+        }
+      ],
+      "2021–2024": [
+        {
+          "name": "1.6 (H4M)",
+          "fuel": "petrol",
+          "drive": "fwd"
+        },
+        {
+          "name": "1.3 TCE (H5Ht)",
+          "fuel": "petrol",
+          "drive": "awd"
+        }
+      ]
+    },
+    "Logan": {
+      "2010–2024": [
+        {
+          "name": "1.6 (K7M)",
+          "fuel": "petrol",
+          "drive": "fwd"
+        },
+        {
+          "name": "1.6 (K4M)",
+          "fuel": "petrol",
+          "drive": "fwd"
+        }
+      ]
+    },
+    "Sandero": {
+      "2010–2024": [
+        {
+          "name": "1.6 (K7M)",
+          "fuel": "petrol",
+          "drive": "fwd"
+        },
+        {
+          "name": "1.6 (K4M)",
+          "fuel": "petrol",
+          "drive": "fwd"
+        }
+      ]
+    }
+  },
+  "Lada": {
+    "Vesta": {
+      "2015–2024": [
+        {
+          "name": "1.6 (21129)",
+          "fuel": "petrol",
+          "drive": "fwd"
+        },
+        {
+          "name": "1.8 (21179)",
+          "fuel": "petrol",
+          "drive": "fwd"
+        }
+      ]
+    },
+    "Granta": {
+      "2011–2024": [
+        {
+          "name": "1.6 (11186)",
+          "fuel": "petrol",
+          "drive": "fwd"
+        },
+        {
+          "name": "1.6 (21127)",
+          "fuel": "petrol",
+          "drive": "fwd"
+        }
+      ]
+    },
+    "Priora": {
+      "2010–2018": [
+        {
+          "name": "1.6 (21126)",
+          "fuel": "petrol",
+          "drive": "fwd"
+        },
+        {
+          "name": "1.6 (21127)",
+          "fuel": "petrol",
+          "drive": "fwd"
+        }
+      ]
+    },
+    "Niva Legend": {
+      "2010–2024": [
+        {
+          "name": "1.7 (21214)",
+          "fuel": "petrol",
+          "drive": "4wd"
+        }
+      ]
+    }
+  },
+  "Mazda": {
+    "CX-5 (KE/KF)": {
+      "2012–2024": [
+        {
+          "name": "2.0 (PE-VPS)",
+          "fuel": "petrol",
+          "drive": "fwd"
+        },
+        {
+          "name": "2.5 (PY-VPS)",
+          "fuel": "petrol",
+          "drive": "awd"
+        }
+      ]
+    },
+    "Mazda 6 (GJ)": {
+      "2013–2024": [
+        {
+          "name": "2.0 (PE-VPS)",
+          "fuel": "petrol",
+          "drive": "fwd"
+        },
+        {
+          "name": "2.5 (PY-VPS)",
+          "fuel": "petrol",
+          "drive": "fwd"
+        }
+      ]
+    }
+  },
+  "Ford": {
+    "Focus (III)": {
+      "2011–2024": [
+        {
+          "name": "1.6 (Duratec Ti-VCT)",
+          "fuel": "petrol",
+          "drive": "fwd"
+        },
+        {
+          "name": "1.5 TDCi",
+          "fuel": "diesel",
+          "drive": "fwd"
+        },
+        {
+          "name": "2.0 (GDI)",
+          "fuel": "petrol",
+          "drive": "fwd"
+        }
+      ]
+    },
+    "Kuga (II)": {
+      "2013–2024": [
+        {
+          "name": "1.5 TDCi",
+          "fuel": "diesel",
+          "drive": "fwd"
+        },
+        {
+          "name": "2.0 TDCi",
+          "fuel": "diesel",
+          "drive": "awd"
+        },
+        {
+          "name": "1.5 EcoBoost",
+          "fuel": "petrol",
+          "drive": "awd"
+        }
+      ]
+    }
+  },
+  "Evolute": {
+    "i-PRO": {
+      "2022–2024": [
+        {
+          "name": "EV 53 kWh (150 л.с.)",
+          "fuel": "electric",
+          "drive": "fwd"
+        }
+      ]
+    },
+    "i-JOY": {
+      "2022–2024": [
+        {
+          "name": "EV 53 kWh (163 л.с.)",
+          "fuel": "electric",
+          "drive": "fwd"
+        }
+      ]
+    }
+  },
+  "Москвич": {
+    "3 / 3e": {
+      "2022–2024": [
+        {
+          "name": "1.5 T (HFC4GB2.4E)",
+          "fuel": "petrol",
+          "drive": "fwd"
+        },
+        {
+          "name": "3e EV 65.7 kWh (193 л.с.)",
+          "fuel": "electric",
+          "drive": "fwd"
+        }
       ]
     }
   }
