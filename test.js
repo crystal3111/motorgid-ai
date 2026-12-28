@@ -49,36 +49,10 @@
         opt.textContent = make;
         makeSelect.appendChild(opt);
       });
-          // Предзаполнение из query-параметров (переход с AI-подбора)
-      try {
-        var params = new URLSearchParams(location.search);
-        var qMake = params.get("make");
-        var qModel = params.get("model");
-        var qYear = params.get("year");
-        var qEngine = params.get("engine");
 
-        if (qMake && CAR_DATABASE[qMake]) {
-          makeSelect.value = qMake;
-          makeSelect.dispatchEvent(new Event("change"));
+      // Предзаполнение из query-параметров — отдельной функцией
+      applyQueryParams();
 
-          if (qModel && CAR_DATABASE[qMake][qModel]) {
-            modelSelect.value = qModel;
-            modelSelect.dispatchEvent(new Event("change"));
-
-            if (qYear && CAR_DATABASE[qMake][qModel][qYear]) {
-              yearSelect.value = qYear;
-              yearSelect.dispatchEvent(new Event("change"));
-
-              if (qEngine && CAR_DATABASE[qMake][qModel][qYear].indexOf(qEngine) !== -1) {
-                engineSelect.value = qEngine;
-                engineSelect.dispatchEvent(new Event("change"));
-              }
-            }
-          }
-        }
-      } catch (e) {
-        console.warn("Не удалось предзаполнить форму из URL:", e);
-      }
     } catch (error) {
       console.error(error);
       makeSelect.innerHTML = '<option value="" disabled selected>Ошибка загрузки базы</option>';
@@ -86,6 +60,43 @@
         errorBox.textContent = "Ошибка загрузки cars.json. Убедитесь, что файл лежит рядом с test.html.";
         errorBox.hidden = false;
       }
+    }
+  }
+
+  // Предзаполнение формы из URL (переход с AI-подбора)
+  function applyQueryParams() {
+    try {
+      const params = new URLSearchParams(location.search);
+      const qMake = params.get("make");
+      const qModel = params.get("model");
+      const qYear = params.get("year");
+      const qEngine = params.get("engine");
+
+      if (!qMake || !CAR_DATABASE[qMake]) return;
+
+      makeSelect.value = qMake;
+      makeSelect.dispatchEvent(new Event("change"));
+
+      if (!qModel || !CAR_DATABASE[qMake][qModel]) return;
+      modelSelect.value = qModel;
+      modelSelect.dispatchEvent(new Event("change"));
+
+      if (!qYear || !CAR_DATABASE[qMake][qModel][qYear]) return;
+      yearSelect.value = qYear;
+      yearSelect.dispatchEvent(new Event("change"));
+
+      if (!qEngine) return;
+
+      // Двигатели теперь объекты {name, fuel, drive} — сравниваем по .name
+      const engines = CAR_DATABASE[qMake][qModel][qYear];
+      const names = engines.map(e => typeof e === "string" ? e : e.name);
+
+      if (names.indexOf(qEngine) !== -1) {
+        engineSelect.value = qEngine;
+        engineSelect.dispatchEvent(new Event("change"));
+      }
+    } catch (e) {
+      console.warn("Не удалось предзаполнить форму из URL:", e);
     }
   }
 
@@ -134,8 +145,12 @@
 
     if (CAR_DATABASE[make]?.[model]?.[year]) {
       CAR_DATABASE[make][model][year].forEach(engine => {
+        // Двигатель — объект {name, fuel, drive} или строка
+        const name = typeof engine === "string" ? engine : engine.name;
+        if (!name) return;
         const opt = document.createElement("option");
-        opt.value = engine; opt.textContent = engine;
+        opt.value = name;        // в value — строка имени
+        opt.textContent = name;  // в текст — тоже имя
         engineSelect.appendChild(opt);
       });
       engineSelect.disabled = false;
