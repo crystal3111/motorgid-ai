@@ -834,33 +834,33 @@ var PRESET_LABEL = {
       });
     });
 
-picks.sort(function (a, b) { return b.score - a.score; });
+    picks.sort(function (a, b) { return b.score - a.score; });
 
-// Сначала — по одной модели от каждой марки
-var seenMake = {};
-var seenModel = {};
-var unique = [];
+    // Сначала — по одной модели от каждой марки
+    var seenMake = {};
+    var seenModel = {};
+    var unique = [];
 
-picks.forEach(function (p) {
-  var mKey = p.make + "|" + p.model;
-  if (seenModel[mKey]) return;
-  if (seenMake[p.make]) return; // одна модель на марку
-  seenModel[mKey] = true;
-  seenMake[p.make] = true;
-  unique.push(p);
-});
+    picks.forEach(function (p) {
+      var mKey = p.make + "|" + p.model;
+      if (seenModel[mKey]) return;
+      if (seenMake[p.make]) return; // одна модель на марку
+      seenModel[mKey] = true;
+      seenMake[p.make] = true;
+      unique.push(p);
+    });
 
-// Добираем остальные, если меньше 6
-picks.forEach(function (p) {
-  if (unique.length >= 6) return;
-  var mKey = p.make + "|" + p.model;
-  if (seenModel[mKey]) return;
-  seenModel[mKey] = true;
-  unique.push(p);
-});
+    // Добираем остальные, если меньше 6
+    picks.forEach(function (p) {
+      if (unique.length >= 6) return;
+      var mKey = p.make + "|" + p.model;
+      if (seenModel[mKey]) return;
+      seenModel[mKey] = true;
+      unique.push(p);
+    });
 
-return unique.slice(0, 6);
-  }
+    return unique.slice(0, 6);
+  }   // ← ЗАКРЫВАЮЩАЯ СКОБКА ФУНКЦИИ pickCarsForScenario
 
   // Фолбэк для старого формата (если попадётся строка)
   function guessFuel(name) {
