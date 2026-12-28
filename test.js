@@ -49,6 +49,36 @@
         opt.textContent = make;
         makeSelect.appendChild(opt);
       });
+          // Предзаполнение из query-параметров (переход с AI-подбора)
+      try {
+        var params = new URLSearchParams(location.search);
+        var qMake = params.get("make");
+        var qModel = params.get("model");
+        var qYear = params.get("year");
+        var qEngine = params.get("engine");
+
+        if (qMake && CAR_DATABASE[qMake]) {
+          makeSelect.value = qMake;
+          makeSelect.dispatchEvent(new Event("change"));
+
+          if (qModel && CAR_DATABASE[qMake][qModel]) {
+            modelSelect.value = qModel;
+            modelSelect.dispatchEvent(new Event("change"));
+
+            if (qYear && CAR_DATABASE[qMake][qModel][qYear]) {
+              yearSelect.value = qYear;
+              yearSelect.dispatchEvent(new Event("change"));
+
+              if (qEngine && CAR_DATABASE[qMake][qModel][qYear].indexOf(qEngine) !== -1) {
+                engineSelect.value = qEngine;
+                engineSelect.dispatchEvent(new Event("change"));
+              }
+            }
+          }
+        }
+      } catch (e) {
+        console.warn("Не удалось предзаполнить форму из URL:", e);
+      }
     } catch (error) {
       console.error(error);
       makeSelect.innerHTML = '<option value="" disabled selected>Ошибка загрузки базы</option>';
