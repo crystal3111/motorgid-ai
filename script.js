@@ -778,24 +778,35 @@ var PRESET_LABEL = {
         var years = models[model];
         Object.keys(years).forEach(function (yearRange) {
           var engines = years[yearRange];
-          engines.forEach(function (engine) {
-            var e = engine.toLowerCase();
-            var m = model.toLowerCase();
-            var mk = make.toLowerCase();
-
-            var isHybrid   = /hybrid/.test(e);
-            var isDiesel   = /diesel|tdi|dci|d4ha|k9k/.test(e);
-            var is4wd      = /4wd|awd|diesel|duster|niva|rav4|sportage|tiggo|dargo|kodiaq|santa/i.test(m + " " + e);
-            var isReliable = /toyota|mazda|honda|lexus/i.test(mk);
+          engines.forEach(function (eng) {
+            // Поддержка и старого (строка), и нового (объект) формата
+            var engineName = typeof eng === "string" ? eng : eng.name;
+            var fuel = typeof eng === "string" ? guessFuel(eng) : eng.fuel;
+            var drive = typeof eng === "string" ? guessDrive(eng) : eng.drive;
 
             var score = 0;
 
-            if (wantsHybrid && isHybrid) score += 4;
-            if (wants4wd && is4wd) score += 3;
-            if (wantsDiesel && isDiesel) score += 2;
-            if (wantsReliable && isReliable) score += 3;
-            if (answers.priority === "economy" && /1\.[46]|2\.0/.test(e) && !isDiesel) score += 1;
-            if (answers.mode === "city" && /1\.[46]|2\.0/.test(e)) score += 1;
+            // Гибрид / электро — только если реально есть
+            if (wantsHybrid && fuel === "hybrid") score += 4;
+            if (answers.mode === "city" && fuel === "hybrid") score += 1;
+
+            // Полный привод — по метаданным, а не по названию
+            if (wants4wd && (drive === "awd" || drive === "4wd")) score += 3;
+
+            // Дизель
+            if (wantsDiesel && fuel === "diesel") score += 2;
+
+            // Надёжность по марке
+            var mk = make.toLowerCase();
+            if (wantsReliable && /toyota|mazda|honda|lexus/i.test(mk)) score += 3;
+
+            // Экономичность: малый объём + не дизель
+            if (answers.priority === "economy" && /1\.[46]|2\.0/.test(engineName) && fuel !== "diesel") score += 1;
+
+            // Город: малый объём
+            if (answers.mode === "city" && /1\.[46]|2\.0/.test(engineName)) score += 1;
+
+            // Горизонт владения
             if (answers.horizon === "long" && /toyota|mazda|skoda|volkswagen/i.test(mk)) score += 2;
             if (answers.horizon === "short" && /kia|hyundai|chery|haval|geely/i.test(mk)) score += 2;
 
@@ -804,7 +815,9 @@ var PRESET_LABEL = {
                 make: make,
                 model: model,
                 year: yearRange,
-                engine: engine,
+                engine: engineName,
+                fuel: fuel,
+                drive: drive,
                 score: score
               });
             }
@@ -814,6 +827,7 @@ var PRESET_LABEL = {
     });
 
     picks.sort(function (a, b) { return b.score - a.score; });
+
     var seen = {};
     var unique = [];
     picks.forEach(function (p) {
@@ -825,6 +839,20 @@ var PRESET_LABEL = {
     });
 
     return unique.slice(0, 4);
+  }
+
+  // Фолбэк для старого формата (если попадётся строка)
+  function guessFuel(name) {
+    var s = String(name).toLowerCase();
+    if (/hybrid/.test(s)) return "hybrid";
+    if (/diesel|tdi|dci|d4ha|k9k|tdci/.test(s)) return "diesel";
+    if (/electric|ev|bev/.test(s)) return "electric";
+    return "petrol";
+  }
+  function guessDrive(name) {
+    var s = String(name).toLowerCase();
+    if (/4wd|awd/.test(s)) return "4wd";
+    return "fwd";
   }
 
   function renderCarPicks(answers) {
