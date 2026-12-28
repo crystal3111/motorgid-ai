@@ -846,7 +846,7 @@ var PRESET_LABEL = {
       }
     });
 
-    return unique.slice(0, 4);
+    return unique.slice(0, 6);
   }
 
   // Фолбэк для старого формата (если попадётся строка)
