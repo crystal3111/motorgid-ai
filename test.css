@@ -198,6 +198,10 @@
   font-weight: 800;
 }
 
+/* ==========================================================
+   ИСТОЧНИКИ — карточки, группы, пустое состояние
+   ========================================================== */
+
 .sources-box {
   background: #f8fbff;
   border: 1px solid #dbe8fb;
@@ -215,28 +219,126 @@
 
 .sources-list {
   display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
+  flex-direction: column;
+  gap: 20px;
 }
 
-.sources-list a {
+.sources-empty {
+  color: var(--muted);
+  font-size: 14px;
+  margin: 0;
+}
+
+/* Группа по категории */
+.source-group {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.source-group-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 2px;
+}
+
+.source-group-badge {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  background: #fff;
-  border: 1px solid var(--line);
-  padding: 8px 14px;
-  border-radius: 8px;
-  font-size: 13.5px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  color: #fff;
+  font-size: 0.78rem;
   font-weight: 600;
-  color: var(--blue);
-  transition: all 0.2s ease;
+  letter-spacing: 0.02em;
+  line-height: 1.4;
 }
 
-.sources-list a:hover {
-  border-color: var(--blue-2);
-  box-shadow: var(--shadow-sm);
+.source-group-count {
+  font-size: 0.78rem;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+/* Сетка карточек */
+.source-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 10px;
+}
+
+/* Карточка ссылки */
+.source-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--cat-color, var(--blue-2));
+  text-decoration: none;
+  color: inherit;
+  transition: background 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.source-card:hover {
+  background: #fff;
   transform: translateY(-1px);
+  box-shadow: var(--shadow-sm);
+}
+
+.source-card:focus-visible {
+  outline: 2px solid var(--cat-color, var(--blue-2));
+  outline-offset: 2px;
+}
+
+.source-icon {
+  font-size: 1.3rem;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.source-body {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+}
+
+.source-title {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--ink);
+  line-height: 1.3;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.source-site {
+  font-size: 0.75rem;
+  color: var(--muted);
+  margin-top: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.source-arrow {
+  font-size: 0.95rem;
+  color: #9ca3af;
+  flex-shrink: 0;
+  transition: color 0.15s ease, transform 0.15s ease;
+}
+
+.source-card:hover .source-arrow {
+  color: var(--cat-color, var(--blue-2));
+  transform: translate(2px, -2px);
 }
 
 /* Адаптив */
@@ -255,5 +357,17 @@
   }
   .car-form {
     grid-template-columns: 1fr;
+  }
+  .sources-box {
+    padding: 16px;
+  }
+  .source-cards {
+    grid-template-columns: 1fr;
+  }
+  .source-card {
+    padding: 10px 12px;
+  }
+  .source-title {
+    font-size: 0.85rem;
   }
 }
