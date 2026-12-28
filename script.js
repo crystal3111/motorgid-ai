@@ -736,7 +736,133 @@ var PRESET_LABEL = {
   hybrid: "Гибрид",
   electric: "Электро (e-AWD)"
 };
+  /* =====================================================================
+     5. ПОДБОР АВТОМОБИЛЕЙ ПОД СЦЕНАРИЙ (связка с test.html)
+     ===================================================================== */
 
+  var CARS_DB = null;
+
+  function loadCarsForPicks() {
+    if (CARS_DB) return Promise.resolve(CARS_DB);
+    return fetch("cars.json")
+      .then(function (res) {
+        if (!res.ok) throw new Error("cars.json not loaded");
+        return res.json();
+      })
+      .then(function (data) {
+        CARS_DB = data;
+        return data;
+      })
+      .catch(function (e) {
+        console.warn("Не удалось загрузить cars.json для подбора:", e);
+        return null;
+      });
+  }
+
+  function pickCarsForScenario(answers, db) {
+    if (!db) return [];
+
+    var wantsHybrid   = answers.charging === "yes" && answers.priority === "economy";
+    var wants4wd      = answers.mode === "offroad" || answers.load === "heavy" || answers.climate === "harsh";
+    var wantsReliable = answers.priority === "resource";
+    var wantsDiesel   = answers.mode === "highway" || answers.load === "heavy";
+
+    var picks = [];
+
+    Object.keys(db).forEach(function (make) {
+      var models = db[make];
+      Object.keys(models).forEach(function (model) {
+        var years = models[model];
+        Object.keys(years).forEach(function (yearRange) {
+          var engines = years[yearRange];
+          engines.forEach(function (engine) {
+            var e = engine.toLowerCase();
+            var m = model.toLowerCase();
+            var mk = make.toLowerCase();
+
+            var isHybrid   = /hybrid/.test(e);
+            var isDiesel   = /diesel|tdi|dci|d4ha|k9k/.test(e);
+            var is4wd      = /4wd|awd|diesel|duster|niva|rav4|sportage|tiggo|dargo|kodiaq|santa/i.test(m + " " + e);
+            var isReliable = /toyota|mazda|honda|lexus/i.test(mk);
+
+            var score = 0;
+
+            if (wantsHybrid && isHybrid) score += 4;
+            if (wants4wd && is4wd) score += 3;
+            if (wantsDiesel && isDiesel) score += 2;
+            if (wantsReliable && isReliable) score += 3;
+            if (answers.priority === "economy" && /1\.[46]|2\.0/.test(e) && !isDiesel) score += 1;
+            if (answers.mode === "city" && /1\.[46]|2\.0/.test(e)) score += 1;
+            if (answers.horizon === "long" && /toyota|mazda|skoda|volkswagen/i.test(mk)) score += 2;
+            if (answers.horizon === "short" && /kia|hyundai|chery|haval|geely/i.test(mk)) score += 2;
+
+            if (score >= 3) {
+              picks.push({
+                make: make,
+                model: model,
+                year: yearRange,
+                engine: engine,
+                score: score
+              });
+            }
+          });
+        });
+      });
+    });
+
+    picks.sort(function (a, b) { return b.score - a.score; });
+    var seen = {};
+    var unique = [];
+    picks.forEach(function (p) {
+      var key = p.make + "|" + p.model;
+      if (!seen[key]) {
+        seen[key] = true;
+        unique.push(p);
+      }
+    });
+
+    return unique.slice(0, 4);
+  }
+
+  function renderCarPicks(answers) {
+    loadCarsForPicks().then(function (db) {
+      if (!db) return;
+
+      var picks = pickCarsForScenario(answers, db);
+      if (!picks.length) return;
+
+      var zone = document.getElementById("resultZone");
+      if (!zone) return;
+
+      var old = zone.querySelector(".picks-block");
+      if (old) old.remove();
+
+      var html =
+        '<div class="picks-block">' +
+          '<div class="picks-head">' +
+            '<h4>Автомобили под ваш сценарий</h4>' +
+            '<span class="picks-sub">Нажмите «Проверить надёжность» — откроется детальный разбор с отзывами и ссылками</span>' +
+          '</div>' +
+          '<div class="picks-grid">' +
+            picks.map(function (p) {
+              var href = "test.html?make=" + encodeURIComponent(p.make) +
+                         "&model=" + encodeURIComponent(p.model) +
+                         "&year=" + encodeURIComponent(p.year) +
+                         "&engine=" + encodeURIComponent(p.engine);
+              return (
+                '<div class="pick-card">' +
+                  '<div class="pick-title">' + p.make + ' ' + p.model + '</div>' +
+                  '<div class="pick-meta">' + p.year + ' · ' + p.engine + '</div>' +
+                  '<a class="btn btn-primary btn-sm pick-btn" href="' + href + '">Проверить надёжность</a>' +
+                '</div>'
+              );
+            }).join("") +
+          '</div>' +
+        '</div>';
+
+      zone.insertAdjacentHTML("beforeend", html);
+    });
+  }
   /* =====================================================================
      СТАРТ
      ===================================================================== */
