@@ -860,6 +860,7 @@ picks.forEach(function (p) {
 });
 
 return unique.slice(0, 6);
+  }
 
   // Фолбэк для старого формата (если попадётся строка)
   function guessFuel(name) {
