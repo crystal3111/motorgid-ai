@@ -152,7 +152,6 @@
     chassis.infoContent = document.getElementById("nodeInfoContent");
     chassis.nodes = $$(".chassis-node", svg);
 
-    /* Переключатель компоновок */
     switcher.addEventListener("click", function (e) {
       var btn = e.target.closest(".layout-btn");
       if (!btn) return;
@@ -161,7 +160,6 @@
       setChassisPreset(preset);
     });
 
-    /* Клик по узлу */
     chassis.nodes.forEach(function (node) {
       node.addEventListener("click", function (e) {
         e.stopPropagation();
@@ -171,14 +169,12 @@
       });
     });
 
-    /* Клик по пустому месту SVG — снимаем выделение */
     svg.addEventListener("click", function (e) {
       if (!e.target.closest(".chassis-node")) {
         clearChassisSelection();
       }
     });
 
-    /* Стартовое состояние */
     setChassisPreset("fwd");
   }
 
@@ -189,7 +185,6 @@
     chassis.svg.classList.remove("preset-fwd", "preset-4wd", "preset-hybrid", "preset-electric");
     chassis.svg.classList.add("preset-" + preset);
 
-    /* Видимость узлов */
     chassis.nodes.forEach(function (node) {
       var list = (node.getAttribute("data-presets") || "").split(",");
       var show = list.indexOf(preset) !== -1;
@@ -197,14 +192,12 @@
       node.style.pointerEvents = show ? "auto" : "none";
     });
 
-    /* Энергопотоки */
     $$(".energy-flows", chassis.svg).forEach(function (flow) {
       var list = (flow.getAttribute("data-presets") || "").split(",");
       var show = list.indexOf(preset) !== -1;
       flow.style.opacity = show ? "1" : "0";
     });
 
-    /* Векторы тяги */
     $$(".torque-front", chassis.svg).forEach(function (t) {
       t.style.opacity = "1";
       t.classList.toggle("torque-electric", preset === "electric" || preset === "hybrid");
@@ -215,14 +208,12 @@
       t.classList.toggle("torque-electric", preset === "electric" || preset === "hybrid");
     });
 
-    /* UI переключателя */
     $$(".layout-btn", chassis.switcher).forEach(function (btn) {
       var isActive = btn.getAttribute("data-preset") === preset;
       btn.classList.toggle("active", isActive);
       btn.setAttribute("aria-selected", isActive ? "true" : "false");
     });
 
-    /* Если выбранный узел больше не виден — снимаем выделение */
     if (chassis.activeNode) {
       var activeEl = chassis.svg.querySelector('.chassis-node[data-node="' + chassis.activeNode + '"]');
       var list = activeEl ? (activeEl.getAttribute("data-presets") || "").split(",") : [];
@@ -474,7 +465,6 @@ var ENGINE_LABEL = {
 
 var WIZARD_STEPS = ["mode", "charging", "horizon", "climate", "load", "priority"];
 
-/* --- Инициализация обработчика кликов --- */
 function initWizard() {
   if (!wizardGrid) return;
 
@@ -499,48 +489,41 @@ function initWizard() {
   }
 }
 
-/* --- Скоринг двигателей с учётом климата и нагрузки --- */
 function scoreEngines(s) {
   var sc = { petrol: 0, diesel: 0, hybrid: 0, electric: 0 };
 
-  /* Режим езды */
   if (s.mode === "city")         { sc.petrol += 1; sc.hybrid += 3; sc.electric += 3; }
   else if (s.mode === "highway") { sc.petrol += 2; sc.diesel += 3; sc.hybrid += 1; sc.electric += 1; }
   else if (s.mode === "mixed")   { sc.petrol += 2; sc.diesel += 2; sc.hybrid += 2; sc.electric += 1; }
   else if (s.mode === "offroad") { sc.petrol += 2; sc.diesel += 4; sc.electric -= 4; }
 
-  /* Розетка */
   if (s.charging === "yes") { sc.electric += 4; sc.hybrid += 2; }
   else { sc.electric -= 6; }
 
-  /* Горизонт */
   if (s.horizon === "short")      { sc.hybrid += 1; sc.electric += 1; }
   else if (s.horizon === "mid")   { sc.petrol += 1; sc.diesel += 1; }
   else if (s.horizon === "long")  { sc.petrol += 2; sc.diesel += 2; sc.electric -= 1; }
 
-  /* Климат */
   if (s.climate === "harsh") {
-    sc.electric -= 4;   // −30–40% хода + проблемы зарядки
-    sc.diesel += 1;     // дизель тянет, но нужен подогреватель
-    sc.petrol += 1;     // у бензина проще холодный пуск
-    sc.hybrid -= 1;     // батарея теряет ёмкость, но не критично
+    sc.electric -= 4;
+    sc.diesel += 1;
+    sc.petrol += 1;
+    sc.hybrid -= 1;
   } else {
     sc.electric += 1;
     sc.hybrid += 1;
   }
 
-  /* Нагрузка */
   if (s.load === "heavy") {
     sc.diesel += 2;
     sc.petrol += 1;
     sc.hybrid -= 1;
-    sc.electric -= 2;   // запас хода под нагрузкой падает
+    sc.electric -= 2;
   } else {
     sc.hybrid += 1;
     sc.electric += 1;
   }
 
-  /* Приоритет */
   if (s.priority === "resource")      { sc.petrol += 2; sc.diesel += 2; sc.hybrid -= 1; }
   else if (s.priority === "dynamics") { sc.petrol += 2; sc.electric += 2; sc.hybrid += 1; sc.diesel += 1; }
   else if (s.priority === "economy")  { sc.hybrid += 3; sc.electric += 2; sc.diesel += 2; sc.petrol -= 1; }
@@ -550,12 +533,10 @@ function scoreEngines(s) {
   return best;
 }
 
-/* --- КПП с учётом нагрузки и морозов --- */
 function pickGearbox(s, engine) {
   if (engine === "electric") return "Одноступенчатый редуктор (у электромотора нет классической КПП)";
   if (s.mode === "offroad") return "Классический гидротрансформаторный автомат (AT)";
 
-  /* Морозы и тяжёлая нагрузка исключают CVT — только AT или DCT */
   var avoidCVT = (s.load === "heavy" || s.climate === "harsh");
 
   if (s.priority === "dynamics") {
@@ -573,13 +554,11 @@ function pickGearbox(s, engine) {
   return "Классический автомат (AT) с дополнительным радиатором";
 }
 
-/* --- Привод с учётом климата и нагрузки --- */
 function pickDrivetrain(s, engine) {
   if (s.mode === "offroad") {
     return "Полный привод 4WD с понижающей передачей и блокировкой";
   }
 
-  /* Морозы или тяжёлая нагрузка — приоритет полному приводу */
   if (s.climate === "harsh" || s.load === "heavy") {
     if (engine === "electric") return "Полный привод e-AWD (два электромотора на осях)";
     return "Полный привод AWD (муфта или Torsen)";
@@ -592,17 +571,14 @@ function pickDrivetrain(s, engine) {
   return "Передний привод FWD (для трассовых седанов допустим RWD)";
 }
 
-/* --- Пресет X-Ray схемы --- */
 function pickChassisPreset(engine, mode, climate, load) {
   if (engine === "electric") return "electric";
   if (engine === "hybrid") return "hybrid";
   if (engine === "diesel") return "4wd";
-  /* Бензин + суровые условия → показываем 4WD схему */
   if (climate === "harsh" || load === "heavy" || mode === "offroad") return "4wd";
   return "fwd";
 }
 
-/* --- Инженерное обоснование --- */
 function buildReason(s, engine) {
   var parts = [];
 
@@ -649,7 +625,6 @@ function buildReason(s, engine) {
   return parts.join(" ");
 }
 
-/* --- Валидация --- */
 function validateWizard() {
   var miss = [];
   WIZARD_STEPS.forEach(function (k) {
@@ -662,7 +637,6 @@ function validateWizard() {
   return miss;
 }
 
-/* --- Карточка результата --- */
 function renderResult(engine, preset) {
   if (!resultZone) return;
   var gearbox = pickGearbox(state, engine);
@@ -697,11 +671,9 @@ function renderResult(engine, preset) {
 
   setChassisPreset(preset);
 
-  // Подбор автомобилей под сценарий (после рендера результата)
-  renderCarPicks(state);
+  renderCarPicks(state, engine);
 }
 
-/* --- Обработчик «Рассчитать» --- */
 function onCalcClick() {
   var miss = validateWizard();
   if (miss.length > 0) {
@@ -732,13 +704,13 @@ function onCalcClick() {
   }, 500);
 }
 
-/* --- Связь с X-Ray схемой (без изменений) --- */
 var PRESET_LABEL = {
   fwd: "ДВС + АКПП (FWD)",
   "4wd": "Дизель + 4WD",
   hybrid: "Гибрид",
   electric: "Электро (e-AWD)"
 };
+
   /* =====================================================================
      5. ПОДБОР АВТОМОБИЛЕЙ ПОД СЦЕНАРИЙ (связка с test.html)
      ===================================================================== */
@@ -762,7 +734,20 @@ var PRESET_LABEL = {
       });
   }
 
-  function pickCarsForScenario(answers, db) {
+  function guessFuel(name) {
+    var s = String(name).toLowerCase();
+    if (/hybrid/.test(s)) return "hybrid";
+    if (/diesel|tdi|dci|d4ha|k9k|tdci/.test(s)) return "diesel";
+    if (/electric|ev|bev/.test(s)) return "electric";
+    return "petrol";
+  }
+  function guessDrive(name) {
+    var s = String(name).toLowerCase();
+    if (/4wd|awd/.test(s)) return "4wd";
+    return "fwd";
+  }
+
+  function pickCarsForScenario(answers, db, recommendedEngine) {
     if (!db) return [];
 
     var wantsHybrid   = answers.charging === "yes" && answers.priority === "economy";
@@ -788,33 +773,23 @@ var PRESET_LABEL = {
 
             var score = 0;
 
-            // Электро — сильный приоритет, если сценарий это позволяет
             if (wantsElectric && fuel === "electric") score += 5;
-            // Если электро не желанно, но всё же попалось — не даём ему выиграть
             if (!wantsElectric && fuel === "electric") score -= 2;
 
-            // Гибрид
             if (wantsHybrid && fuel === "hybrid") score += 4;
             if (answers.mode === "city" && fuel === "hybrid") score += 1;
 
-            // Полный привод
             if (wants4wd && (drive === "awd" || drive === "4wd")) score += 3;
-
-            // Дизель
             if (wantsDiesel && fuel === "diesel") score += 2;
 
-            // Надёжность по марке
             var mk = make.toLowerCase();
             if (wantsReliable && /toyota|mazda|honda|lexus/i.test(mk)) score += 3;
 
-            // Экономичность
             if (answers.priority === "economy" && fuel !== "diesel" && fuel !== "electric" &&
                 /1\.[46]|2\.0/.test(engineName)) score += 1;
 
-            // Город
             if (answers.mode === "city" && /1\.[46]|2\.0/.test(engineName)) score += 1;
 
-            // Горизонт владения
             if (answers.horizon === "long" && /toyota|mazda|skoda|volkswagen/i.test(mk)) score += 2;
             if (answers.horizon === "short" && /kia|hyundai|chery|haval|geely/i.test(mk)) score += 2;
 
@@ -834,6 +809,15 @@ var PRESET_LABEL = {
       });
     });
 
+    // Если карточка результата рекомендует электро или гибрид —
+    // оставляем только соответствующие двигатели, даже если сценарий
+    // (например, трасса) не даёт им бонусов.
+    if (recommendedEngine === "electric") {
+      picks = picks.filter(function (p) { return p.fuel === "electric"; });
+    } else if (recommendedEngine === "hybrid") {
+      picks = picks.filter(function (p) { return p.fuel === "hybrid"; });
+    }
+
     picks.sort(function (a, b) { return b.score - a.score; });
 
     // Сначала — по одной модели от каждой марки
@@ -844,7 +828,7 @@ var PRESET_LABEL = {
     picks.forEach(function (p) {
       var mKey = p.make + "|" + p.model;
       if (seenModel[mKey]) return;
-      if (seenMake[p.make]) return; // одна модель на марку
+      if (seenMake[p.make]) return;
       seenModel[mKey] = true;
       seenMake[p.make] = true;
       unique.push(p);
@@ -860,29 +844,14 @@ var PRESET_LABEL = {
     });
 
     return unique.slice(0, 6);
-  }   // ← ЗАКРЫВАЮЩАЯ СКОБКА ФУНКЦИИ pickCarsForScenario
-
-  // Фолбэк для старого формата (если попадётся строка)
-  function guessFuel(name) {
-    var s = String(name).toLowerCase();
-    if (/hybrid/.test(s)) return "hybrid";
-    if (/diesel|tdi|dci|d4ha|k9k|tdci/.test(s)) return "diesel";
-    if (/electric|ev|bev/.test(s)) return "electric";
-    return "petrol";
-  }
-  function guessDrive(name) {
-    var s = String(name).toLowerCase();
-    if (/4wd|awd/.test(s)) return "4wd";
-    return "fwd";
   }
 
-  function renderCarPicks(answers) {
+  function renderCarPicks(answers, recommendedEngine) {
     loadCarsForPicks().then(function (db) {
       if (!db) return;
 
-      var engine = scoreEngines(answers);
+      var engine = recommendedEngine || scoreEngines(answers);
 
-      // Если рекомендован электро, а в базе нет BEV — предупреждаем
       if (engine === "electric") {
         var hasEV = false;
         Object.keys(db).forEach(function (mk) {
@@ -896,9 +865,9 @@ var PRESET_LABEL = {
           });
         });
         if (!hasEV) {
-          var zone = document.getElementById("resultZone");
-          if (zone) {
-            zone.insertAdjacentHTML("beforeend",
+          var zone0 = document.getElementById("resultZone");
+          if (zone0) {
+            zone0.insertAdjacentHTML("beforeend",
               '<div class="picks-block">' +
                 '<div class="picks-head">' +
                   '<h4>Автомобили под ваш сценарий</h4>' +
@@ -910,7 +879,7 @@ var PRESET_LABEL = {
         }
       }
 
-      var picks = pickCarsForScenario(answers, db);
+      var picks = pickCarsForScenario(answers, db, engine);
       if (!picks.length) return;
 
       var zone = document.getElementById("resultZone");
@@ -945,6 +914,7 @@ var PRESET_LABEL = {
       zone.insertAdjacentHTML("beforeend", html);
     });
   }
+
   /* =====================================================================
      СТАРТ
      ===================================================================== */
