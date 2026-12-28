@@ -2,8 +2,8 @@
   "use strict";
 
   // Временно для теста
-  const WORKER_URL = "https://motorgid-ai-cyip.netlify.app/api/proxy"
-  let CAR_DATABASE = {}; 
+  const WORKER_URL = "https://motorgid-ai-cyip.netlify.app/api/proxy";
+  let CAR_DATABASE = {};
 
   const makeSelect = document.getElementById("make");
   const modelSelect = document.getElementById("model");
@@ -11,21 +11,40 @@
   const engineSelect = document.getElementById("engine");
   const checkBtn = document.getElementById("checkBtn");
   const form = document.getElementById("carForm");
-  
+
   const errorBox = document.getElementById("errorBox");
   const loading = document.getElementById("loading");
   const results = document.getElementById("results");
 
+  // ============================================================
+  // Метаданные категорий источников
+  // ============================================================
+  const CATEGORY_META = {
+    reviews:     { label: "Отзывы",     icon: "💬", color: "#2563eb" },
+    catalog:     { label: "Каталог",    icon: "📚", color: "#0ea5e9" },
+    classifieds: { label: "Объявления", icon: "🏷️", color: "#16a34a" },
+    video:       { label: "Видео",      icon: "🎬", color: "#dc2626" }
+  };
+
+  // Белый список хостов — защита от битых/фишинговых ссылок
+  const ALLOWED_HOSTS = [
+    "drive2.ru", "drom.ru", "otzyvy.drom.ru",
+    "auto.ru", "avito.ru", "youtube.com"
+  ];
+
+  // ============================================================
+  // Загрузка базы автомобилей
+  // ============================================================
   async function loadCarsData() {
     try {
       const response = await fetch("cars.json");
       if (!response.ok) throw new Error("Не удалось загрузить базу автомобилей");
-      
+
       CAR_DATABASE = await response.json();
-      
+
       Object.keys(CAR_DATABASE).forEach(make => {
         const opt = document.createElement("option");
-        opt.value = make; 
+        opt.value = make;
         opt.textContent = make;
         makeSelect.appendChild(opt);
       });
@@ -41,6 +60,9 @@
 
   loadCarsData();
 
+  // ============================================================
+  // Каскадные селекты
+  // ============================================================
   makeSelect.addEventListener("change", function () {
     const make = this.value;
     modelSelect.innerHTML = '<option value="" disabled selected>Выберите модель</option>';
@@ -93,16 +115,19 @@
     checkBtn.disabled = !this.value;
   });
 
+  // ============================================================
+  // Отправка формы
+  // ============================================================
   form.addEventListener("submit", async function (e) {
     e.preventDefault();
-    
+
     if (errorBox) errorBox.hidden = true;
     if (results) results.hidden = true;
     if (loading) loading.hidden = false;
-    
+
     checkBtn.disabled = true;
     const originalBtnText = checkBtn.innerHTML;
-    checkBtn.innerHTML = 'Проверяем...';
+    checkBtn.innerHTML = "Проверяем...";
     form.style.opacity = "0.6";
     form.style.pointerEvents = "none";
 
@@ -113,19 +138,18 @@
       engine: engineSelect.value
     };
 
-    // Создаем контроллер для таймаута (15 секунд)
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), 15000);
 
     try {
       const response = await fetch(WORKER_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
-        signal: controller.signal // Привязываем таймаут к запросу
+        signal: controller.signal
       });
 
-      clearTimeout(timeoutId); // Если ответ пришел, отключаем таймаут
+      clearTimeout(timeoutId);
 
       if (!response.ok) {
         const err = await response.json().catch(() => ({}));
@@ -134,11 +158,11 @@
 
       const data = await response.json();
       renderResults(data, payload);
-      
+
     } catch (error) {
       console.error(error);
       if (errorBox) {
-        if (error.name === 'AbortError') {
+        if (error.name === "AbortError") {
           errorBox.textContent = "Сервер не отвечает. Возможно, запрос блокируется провайдером или воркер завис.";
         } else {
           errorBox.textContent = "Ошибка: " + (error.message || "Не удалось получить данные.");
@@ -146,7 +170,6 @@
         errorBox.hidden = false;
       }
     } finally {
-      // Железобетонная очистка UI при любом исходе
       clearTimeout(timeoutId);
       if (loading) loading.hidden = true;
       checkBtn.disabled = false;
@@ -156,19 +179,23 @@
     }
   });
 
+  // ============================================================
+  // Рендер результатов
+  // ============================================================
   function renderResults(data, payload) {
-    document.getElementById("resultTitle").textContent = `Анализ: ${payload.brand} ${payload.model}, ${payload.year}`;
-    document.getElementById("resSummary").textContent = data.summary;
+    document.getElementById("resultTitle").textContent =
+      `Анализ: ${payload.brand} ${payload.model}, ${payload.year}`;
+    document.getElementById("resSummary").textContent = data.summary || "";
 
     const engStatus = document.getElementById("resEngineStatus");
-    document.getElementById("resEngineDetails").textContent = data.engine.details;
-    engStatus.textContent = getStatusText(data.engine.status);
-    engStatus.className = `badge-status status-${data.engine.status}`;
+    document.getElementById("resEngineDetails").textContent = data.engine?.details || "—";
+    engStatus.textContent = getStatusText(data.engine?.status);
+    engStatus.className = `badge-status status-${data.engine?.status || "warning"}`;
 
     const transStatus = document.getElementById("resTransStatus");
-    document.getElementById("resTransDetails").textContent = data.transmission.details;
-    transStatus.textContent = getStatusText(data.transmission.status);
-    transStatus.className = `badge-status status-${data.transmission.status}`;
+    document.getElementById("resTransDetails").textContent = data.transmission?.details || "—";
+    transStatus.textContent = getStatusText(data.transmission?.status);
+    transStatus.className = `badge-status status-${data.transmission?.status || "warning"}`;
 
     const checklistUl = document.getElementById("resChecklist");
     checklistUl.innerHTML = "";
@@ -178,23 +205,19 @@
       checklistUl.appendChild(li);
     });
 
-    const sourcesContainer = document.getElementById("resSources");
-    sourcesContainer.innerHTML = "";
-    const allSources = [...(data.engine.sources || []), ...(data.transmission.sources || [])];
-    const uniqueSources = Array.from(new Map(allSources.map(s => [s.url, s])).values());
-
-    if (uniqueSources.length === 0) {
-      sourcesContainer.innerHTML = "<p style='color: var(--muted); font-size: 14px;'>Ссылки на источники не найдены.</p>";
-    } else {
-      uniqueSources.forEach(source => {
-        const a = document.createElement("a");
-        a.href = source.url;
-        a.textContent = source.title || "Перейти к статье";
-        a.target = "_blank";
-        a.rel = "noopener noreferrer";
-        sourcesContainer.appendChild(a);
-      });
+    // ---- Источники: поддерживаем и новую, и старую структуру ----
+    const allSources = [];
+    if (Array.isArray(data.sources)) {
+      allSources.push(...data.sources);
     }
+    if (Array.isArray(data.engine?.sources)) {
+      allSources.push(...data.engine.sources);
+    }
+    if (Array.isArray(data.transmission?.sources)) {
+      allSources.push(...data.transmission.sources);
+    }
+
+    renderSources(allSources);
 
     if (results) {
       results.hidden = false;
@@ -204,12 +227,90 @@
     }
   }
 
+  // ============================================================
+  // Отрисовка источников: группировка по категориям + карточки
+  // ============================================================
+  function renderSources(sources) {
+    const container = document.getElementById("resSources");
+    if (!container) return;
+
+    // 1. Фильтрация мусора
+    const list = (Array.isArray(sources) ? sources : []).filter(s => {
+      if (!s || typeof s !== "object") return false;
+      if (typeof s.url !== "string" || !s.url.startsWith("https://")) return false;
+      if (typeof s.title !== "string" || !s.title.trim()) return false;
+      if (!CATEGORY_META[s.category]) return false;
+      if (/[\sА-Яа-яЁё]/.test(s.url)) return false; // URL должен быть закодирован
+      try {
+        const host = new URL(s.url).hostname;
+        return ALLOWED_HOSTS.some(h => host === h || host.endsWith("." + h));
+      } catch { return false; }
+    });
+
+    // 2. Дедупликация по URL
+    const unique = Array.from(new Map(list.map(s => [s.url, s])).values());
+
+    if (!unique.length) {
+      container.innerHTML =
+        "<p class='sources-empty'>Источники недоступны. Попробуйте другой автомобиль.</p>";
+      return;
+    }
+
+    // 3. Группировка по категориям
+    const groups = { reviews: [], catalog: [], classifieds: [], video: [] };
+    unique.forEach(s => groups[s.category].push(s));
+
+    // 4. Рендер
+    const html = Object.entries(groups)
+      .filter(([, arr]) => arr.length > 0)
+      .map(([cat, arr]) => {
+        const meta = CATEGORY_META[cat];
+        const cards = arr.map(s => {
+          const url = escapeHtml(s.url);
+          const title = escapeHtml(s.title);
+          const site = escapeHtml(s.site || "");
+          return `
+            <a class="source-card" href="${url}" target="_blank" rel="noopener noreferrer"
+               style="--cat-color: ${meta.color};">
+              <span class="source-icon" aria-hidden="true">${meta.icon}</span>
+              <span class="source-body">
+                <span class="source-title">${title}</span>
+                ${site ? `<span class="source-site">${site}</span>` : ""}
+              </span>
+              <span class="source-arrow" aria-hidden="true">↗</span>
+            </a>`;
+        }).join("");
+
+        return `
+          <div class="source-group" data-category="${cat}">
+            <div class="source-group-head">
+              <span class="source-group-badge" style="background:${meta.color}">
+                ${meta.icon} ${meta.label}
+              </span>
+              <span class="source-group-count">${arr.length}</span>
+            </div>
+            <div class="source-cards">${cards}</div>
+          </div>`;
+      }).join("");
+
+    container.innerHTML = html;
+  }
+
+  // ============================================================
+  // Утилиты
+  // ============================================================
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    }[c]));
+  }
+
   function getStatusText(status) {
-    switch(status) {
-      case 'good': return 'Хорошо';
-      case 'warning': return 'Внимание';
-      case 'bad': return 'Плохо';
-      default: return 'Нет данных';
+    switch (status) {
+      case "good": return "Хорошо";
+      case "warning": return "Внимание";
+      case "bad": return "Плохо";
+      default: return "Нет данных";
     }
   }
 
