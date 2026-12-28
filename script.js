@@ -696,6 +696,9 @@ function renderResult(engine, preset) {
   }
 
   setChassisPreset(preset);
+
+  // Подбор автомобилей под сценарий (после рендера результата)
+  renderCarPicks(state);
 }
 
 /* --- Обработчик «Рассчитать» --- */
