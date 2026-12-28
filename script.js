@@ -766,6 +766,9 @@ var PRESET_LABEL = {
     if (!db) return [];
 
     var wantsHybrid   = answers.charging === "yes" && answers.priority === "economy";
+    var wantsElectric = answers.charging === "yes" &&
+                        (answers.mode === "city" || answers.mode === "mixed") &&
+                        answers.climate !== "harsh";
     var wants4wd      = answers.mode === "offroad" || answers.load === "heavy" || answers.climate === "harsh";
     var wantsReliable = answers.priority === "resource";
     var wantsDiesel   = answers.mode === "highway" || answers.load === "heavy";
@@ -779,18 +782,22 @@ var PRESET_LABEL = {
         Object.keys(years).forEach(function (yearRange) {
           var engines = years[yearRange];
           engines.forEach(function (eng) {
-            // Поддержка и старого (строка), и нового (объект) формата
             var engineName = typeof eng === "string" ? eng : eng.name;
             var fuel = typeof eng === "string" ? guessFuel(eng) : eng.fuel;
             var drive = typeof eng === "string" ? guessDrive(eng) : eng.drive;
 
             var score = 0;
 
-            // Гибрид / электро — только если реально есть
+            // Электро — сильный приоритет, если сценарий это позволяет
+            if (wantsElectric && fuel === "electric") score += 5;
+            // Если электро не желанно, но всё же попалось — не даём ему выиграть
+            if (!wantsElectric && fuel === "electric") score -= 2;
+
+            // Гибрид
             if (wantsHybrid && fuel === "hybrid") score += 4;
             if (answers.mode === "city" && fuel === "hybrid") score += 1;
 
-            // Полный привод — по метаданным, а не по названию
+            // Полный привод
             if (wants4wd && (drive === "awd" || drive === "4wd")) score += 3;
 
             // Дизель
@@ -800,10 +807,11 @@ var PRESET_LABEL = {
             var mk = make.toLowerCase();
             if (wantsReliable && /toyota|mazda|honda|lexus/i.test(mk)) score += 3;
 
-            // Экономичность: малый объём + не дизель
-            if (answers.priority === "economy" && /1\.[46]|2\.0/.test(engineName) && fuel !== "diesel") score += 1;
+            // Экономичность
+            if (answers.priority === "economy" && fuel !== "diesel" && fuel !== "electric" &&
+                /1\.[46]|2\.0/.test(engineName)) score += 1;
 
-            // Город: малый объём
+            // Город
             if (answers.mode === "city" && /1\.[46]|2\.0/.test(engineName)) score += 1;
 
             // Горизонт владения
