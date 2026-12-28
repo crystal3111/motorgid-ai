@@ -2,8 +2,8 @@
   "use strict";
 
   // Временно для теста
-  const WORKER_URL = "https://motorgid-ai-cyip.netlify.app/api/proxy"
-  let CAR_DATABASE = {}; 
+  const WORKER_URL = "https://motorgid-ai-cyip.netlify.app/api/proxy";
+  let CAR_DATABASE = {};
 
   const makeSelect = document.getElementById("make");
   const modelSelect = document.getElementById("model");
@@ -11,21 +11,41 @@
   const engineSelect = document.getElementById("engine");
   const checkBtn = document.getElementById("checkBtn");
   const form = document.getElementById("carForm");
-  
+
   const errorBox = document.getElementById("errorBox");
   const loading = document.getElementById("loading");
   const results = document.getElementById("results");
 
+  // ============================================================
+  // Метаданные категорий и белый список хостов
+  // ============================================================
+  const CATEGORY_META = {
+    reviews:     { label: "Отзывы",     icon: "💬", color: "#2563eb" },
+    catalog:     { label: "Каталог",    icon: "📚", color: "#0ea5e9" },
+    classifieds: { label: "Объявления", icon: "🏷️", color: "#16a34a" },
+    video:       { label: "Видео",      icon: "🎬", color: "#dc2626" }
+  };
+
+  const ALLOWED_HOSTS = [
+    "drive2.ru", "drive2.com",
+    "drom.ru", "otzyvy.drom.ru",
+    "auto.ru", "avito.ru", "youtube.com",
+    "zr.ru", "otoba.ru", "wikimotors.ru"
+  ];
+
+  // ============================================================
+  // Загрузка базы автомобилей
+  // ============================================================
   async function loadCarsData() {
     try {
       const response = await fetch("cars.json");
       if (!response.ok) throw new Error("Не удалось загрузить базу автомобилей");
-      
+
       CAR_DATABASE = await response.json();
-      
+
       Object.keys(CAR_DATABASE).forEach(make => {
         const opt = document.createElement("option");
-        opt.value = make; 
+        opt.value = make;
         opt.textContent = make;
         makeSelect.appendChild(opt);
       });
@@ -41,6 +61,9 @@
 
   loadCarsData();
 
+  // ============================================================
+  // Каскадные селекты
+  // ============================================================
   makeSelect.addEventListener("change", function () {
     const make = this.value;
     modelSelect.innerHTML = '<option value="" disabled selected>Выберите модель</option>';
@@ -93,39 +116,42 @@
     checkBtn.disabled = !this.value;
   });
 
+  // ============================================================
+  // Отправка формы
+  // ============================================================
   form.addEventListener("submit", async function (e) {
     e.preventDefault();
-    
+
     if (errorBox) errorBox.hidden = true;
     if (results) results.hidden = true;
     if (loading) loading.hidden = false;
-    
+
     checkBtn.disabled = true;
     const originalBtnText = checkBtn.innerHTML;
-    checkBtn.innerHTML = 'Проверяем...';
+    checkBtn.innerHTML = "Проверяем...";
     form.style.opacity = "0.6";
     form.style.pointerEvents = "none";
 
     const payload = {
       brand: makeSelect.value,
+      make: makeSelect.value,      // дубль для воркера (он ждёт make)
       model: modelSelect.value,
       year: yearSelect.value,
       engine: engineSelect.value
     };
 
-    // Создаем контроллер для таймаута (15 секунд)
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), 15000);
 
     try {
       const response = await fetch(WORKER_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
-        signal: controller.signal // Привязываем таймаут к запросу
+        signal: controller.signal
       });
 
-      clearTimeout(timeoutId); // Если ответ пришел, отключаем таймаут
+      clearTimeout(timeoutId);
 
       if (!response.ok) {
         const err = await response.json().catch(() => ({}));
@@ -134,11 +160,11 @@
 
       const data = await response.json();
       renderResults(data, payload);
-      
+
     } catch (error) {
       console.error(error);
       if (errorBox) {
-        if (error.name === 'AbortError') {
+        if (error.name === "AbortError") {
           errorBox.textContent = "Сервер не отвечает. Возможно, запрос блокируется провайдером или воркер завис.";
         } else {
           errorBox.textContent = "Ошибка: " + (error.message || "Не удалось получить данные.");
@@ -146,7 +172,6 @@
         errorBox.hidden = false;
       }
     } finally {
-      // Железобетонная очистка UI при любом исходе
       clearTimeout(timeoutId);
       if (loading) loading.hidden = true;
       checkBtn.disabled = false;
@@ -156,8 +181,12 @@
     }
   });
 
+  // ============================================================
+  // Рендер результатов
+  // ============================================================
   function renderResults(data, payload) {
-    document.getElementById("resultTitle").textContent = `Анализ: ${payload.brand} ${payload.model}, ${payload.year}`;
+    document.getElementById("resultTitle").textContent =
+      `Анализ: ${payload.brand} ${payload.model}, ${payload.year}`;
     document.getElementById("resSummary").textContent = data.summary || "";
 
     const engStatus = document.getElementById("resEngineStatus");
@@ -178,54 +207,15 @@
       checklistUl.appendChild(li);
     });
 
-    // ---- Собираем ВСЕ источники из любой возможной структуры ----
+    // ---- Собираем все источники из любой структуры ----
     const allSources = [];
     if (Array.isArray(data.sources)) allSources.push(...data.sources);
     if (Array.isArray(data.engine?.sources)) allSources.push(...data.engine.sources);
     if (Array.isArray(data.transmission?.sources)) allSources.push(...data.transmission.sources);
 
-    // Отладка: смотрим, что реально пришло
-    console.log("RAW data.sources:", data.sources);
-    console.log("RAW data.engine.sources:", data.engine?.sources);
-    console.log("RAW data.transmission.sources:", data.transmission?.sources);
-    console.log("ALL collected sources:", allSources);
+    console.log("RAW sources:", allSources);
 
-    // Дедупликация по url (но не фильтруем!)
-    const uniqueSources = Array.from(new Map(
-      allSources
-        .filter(s => s && typeof s.url === "string")
-        .map(s => [s.url, s])
-    ).values());
-
-    const sourcesContainer = document.getElementById("resSources");
-    sourcesContainer.innerHTML = "";
-
-    if (uniqueSources.length === 0) {
-      sourcesContainer.innerHTML =
-        "<p style='color: var(--muted); font-size: 14px;'>Ссылки на источники не найдены.</p>";
-    } else {
-      uniqueSources.forEach(source => {
-        const a = document.createElement("a");
-        a.href = source.url;
-        a.textContent = source.title || "Перейти к статье";
-        a.target = "_blank";
-        a.rel = "noopener noreferrer";
-        // Показываем категорию и площадку прямо в тексте, чтобы видеть структуру
-        if (source.site || source.category) {
-          a.title = `${source.site || ""} • ${source.category || ""}`.trim();
-        }
-        // Визуально отделяем ссылки
-        a.style.display = "block";
-        a.style.marginBottom = "6px";
-        sourcesContainer.appendChild(a);
-      });
-
-      // Дополнительно: выводим счётчик
-      const counter = document.createElement("p");
-      counter.style.cssText = "color: var(--muted); font-size: 13px; margin-top: 8px;";
-      counter.textContent = `Всего источников: ${uniqueSources.length}`;
-      sourcesContainer.appendChild(counter);
-    }
+    renderSources(allSources);
 
     if (results) {
       results.hidden = false;
@@ -235,12 +225,115 @@
     }
   }
 
+  // ============================================================
+  // Нормализация одной ссылки
+  // ============================================================
+  function normalizeSource(s) {
+    if (!s || typeof s !== "object") return null;
+    if (typeof s.url !== "string" || !s.url.startsWith("https://")) return null;
+
+    const catRaw = String(s.category || "").toLowerCase().trim();
+    let category = null;
+    if (CATEGORY_META[catRaw]) category = catRaw;
+    else if (/отзыв|review/.test(catRaw)) category = "reviews";
+    else if (/каталог|catalog/.test(catRaw)) category = "catalog";
+    else if (/объяв|classified|avito|auto\.ru/.test(catRaw)) category = "classifieds";
+    else if (/видео|video|youtube/.test(catRaw)) category = "video";
+    else category = "reviews";
+
+    let url = s.url;
+    if (/[\sА-Яа-яЁё]/.test(url)) {
+      try {
+        const u = new URL(url);
+        u.pathname = encodeURI(decodeURI(u.pathname));
+        u.search = encodeURI(decodeURI(u.search));
+        url = u.toString();
+      } catch { return null; }
+    }
+
+    let host;
+    try { host = new URL(url).hostname.toLowerCase(); } catch { return null; }
+    const okHost = ALLOWED_HOSTS.some(h => host === h || host.endsWith("." + h));
+    if (!okHost) return null;
+
+    const title = String(s.title || "").trim();
+    if (!title) return null;
+
+    return {
+      title: title.slice(0, 140),
+      site: String(s.site || new URL(url).hostname).slice(0, 60),
+      category,
+      url
+    };
+  }
+
+  // ============================================================
+  // Отрисовка источников
+  // ============================================================
+  function renderSources(sources) {
+    const container = document.getElementById("resSources");
+    if (!container) return;
+
+    const raw = Array.isArray(sources) ? sources : [];
+    const list = raw.map(normalizeSource).filter(Boolean);
+    console.log("NORMALIZED sources:", list);
+
+    const unique = Array.from(new Map(list.map(s => [s.url, s])).values());
+
+    if (!unique.length) {
+      container.innerHTML =
+        "<p class='sources-empty'>Источники недоступны. Попробуйте другой автомобиль.</p>";
+      return;
+    }
+
+    const groups = { reviews: [], catalog: [], classifieds: [], video: [] };
+    unique.forEach(s => groups[s.category].push(s));
+
+    const html = Object.entries(groups)
+      .filter(([, arr]) => arr.length > 0)
+      .map(([cat, arr]) => {
+        const meta = CATEGORY_META[cat];
+        const cards = arr.map(s => `
+          <a class="source-card" href="${escapeHtml(s.url)}" target="_blank" rel="noopener noreferrer"
+             style="--cat-color: ${meta.color};">
+            <span class="source-icon" aria-hidden="true">${meta.icon}</span>
+            <span class="source-body">
+              <span class="source-title">${escapeHtml(s.title)}</span>
+              <span class="source-site">${escapeHtml(s.site)}</span>
+            </span>
+            <span class="source-arrow" aria-hidden="true">↗</span>
+          </a>`).join("");
+
+        return `
+          <div class="source-group" data-category="${cat}">
+            <div class="source-group-head">
+              <span class="source-group-badge" style="background:${meta.color}">
+                ${meta.icon} ${meta.label}
+              </span>
+              <span class="source-group-count">${arr.length}</span>
+            </div>
+            <div class="source-cards">${cards}</div>
+          </div>`;
+      }).join("");
+
+    container.innerHTML = html;
+  }
+
+  // ============================================================
+  // Утилиты
+  // ============================================================
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    }[c]));
+  }
+
   function getStatusText(status) {
-    switch(status) {
-      case 'good': return 'Хорошо';
-      case 'warning': return 'Внимание';
-      case 'bad': return 'Плохо';
-      default: return 'Нет данных';
+    switch (status) {
+      case "good": return "Хорошо";
+      case "warning": return "Внимание";
+      case "bad": return "Плохо";
+      default: return "Нет данных";
     }
   }
 
